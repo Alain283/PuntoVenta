@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using PuntoVenta.Services;
 using PuntoVenta.ViewModels;
 using PuntoVenta.Views;
 
@@ -15,6 +16,8 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        DataBaseConnection.Connect();
+        
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow
@@ -22,7 +25,6 @@ public partial class App : Application
                 DataContext = new MainViewModel(),
             };
         }
-
         base.OnFrameworkInitializationCompleted();
     }
 }
