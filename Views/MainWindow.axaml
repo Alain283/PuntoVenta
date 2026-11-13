@@ -20,17 +20,29 @@
             <TextBlock Margin="5"
                        HorizontalAlignment="Center"
                        FontSize="24"
-                       Text="Temperature Converter">
+                       Text="Prueba para tarea">
             </TextBlock>
         </Border>
-        <Grid ShowGridLines="True" Margin="5" 
-              ColumnDefinitions="120, 100"
-              RowDefinitions="Auto, Auto">
-            <TextBlock Grid.Row="0" Grid.Column="0">Tabla 1</TextBlock>
-            <TextBox Grid.Row="0" Grid.Column="1" Name="Tab"></TextBox>
+        <Grid ShowGridLines="True" Margin="5" ColumnDefinitions="Auto, Auto, Auto, Auto" RowDefinitions="Auto, Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Name="Tabla1"></TextBlock>
+            <TextBox Grid.Row="1" Grid.Column="0">a</TextBox>
             
+            <TextBlock Grid.Row="0" Grid.Column="1" Name="Tabla2"></TextBlock>
+            <TextBox Grid.Row="1" Grid.Column="1">b</TextBox>
+            
+            <TextBlock Grid.Row="0" Grid.Column="2" Name="Tabla3"></TextBlock>
+            <TextBox Grid.Row="1" Grid.Column="2">c</TextBox>
         </Grid>
-        <Button HorizontalAlignment="Center" Click="Button_OnClick">Calculate</Button>
+        
+        <Button HorizontalAlignment="Center" Click="Button_OnClick" Name="ButtonTab">Mostrar</Button>
+        
+        <ItemsControl ItemsSource="{Binding Elementos}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Content="{Binding}" Margin="2"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
     </StackPanel>
     
 </Window>

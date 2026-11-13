@@ -1,12 +1,13 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using System.Diagnostics;
 using PuntoVenta.Services;
 
 namespace PuntoVenta.Views;
 
 public partial class MainWindow : Window
 {
+    readonly string[] _tablaExistente = Tablas.Obtener();
+    
     public MainWindow()
     {
         InitializeComponent();
@@ -14,7 +15,8 @@ public partial class MainWindow : Window
     
     private void Button_OnClick(object? sender, RoutedEventArgs e)
     {
-        string[] tablaExistente = Tablas.Obtener();
-        Tab.Text =  tablaExistente[1];
+        Tabla1.Text = _tablaExistente[0];
+        Tabla2.Text = _tablaExistente[1];
+        Tabla3.Text = _tablaExistente[2];
     }
 }
