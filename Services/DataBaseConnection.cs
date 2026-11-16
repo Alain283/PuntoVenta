@@ -16,6 +16,12 @@ public static class DataBaseConnection
             string pathSchema = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Services", "schema.sql");
             
             myConnection.Open();
+            
+            using (var pragma = myConnection.CreateCommand())
+            {
+                pragma.CommandText = "PRAGMA foreign_keys = ON;";
+                pragma.ExecuteNonQuery();
+            }
 
             if (File.Exists(pathSchema))
             {

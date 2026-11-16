@@ -1,38 +1,64 @@
--- 1. Tabla de Categorías
-CREATE TABLE categorias (
-                            id INT AUTO_INCREMENT PRIMARY KEY,
-                            nombre VARCHAR(100) NOT NULL,
-                            descripcion TEXT
+-- 1. Tabla principal
+CREATE TABLE IF NOT EXISTS productos (
+                                         id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                         categoria VARCHAR,
+                                         tipo_vehiculo VARCHAR
 );
 
--- 2. Tabla de Proveedores
-CREATE TABLE proveedores (
-                             id INT AUTO_INCREMENT PRIMARY KEY,
-                             nombre VARCHAR(100) NOT NULL,
-                             telefono VARCHAR(20),
-                             email VARCHAR(100),
-                             direccion TEXT
+-- 2. Cámaras para motocicleta
+CREATE TABLE IF NOT EXISTS camaras_motocicleta (
+                                                   id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                                   producto_id INTEGER,
+                                                   marca VARCHAR,
+                                                   tamano VARCHAR,
+                                                   FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
--- 3. Tabla de Productos (Relacionada con Categorías y Proveedores)
-CREATE TABLE productos (
-                           id INT AUTO_INCREMENT PRIMARY KEY,
-                           nombre VARCHAR(150) NOT NULL,
-                           descripcion TEXT,
-                           precio DECIMAL(10, 2) NOT NULL CHECK (precio >= 0),
-                           stock INT NOT NULL DEFAULT 0 CHECK (stock >= 0),
-                           categoria_id INT,
-                           proveedor_id INT,
-                           fecha_creacion DATETIME DEFAULT CURRENT_TIMESTAMP,
+-- 3. Cámaras para bicicleta
+CREATE TABLE IF NOT EXISTS camaras_bicicleta (
+                                                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                                 producto_id INTEGER,
+                                                 marca VARCHAR,
+                                                 tamano VARCHAR,
+                                                 FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
+);
 
-    -- Claves foráneas (Relaciones)
-                           CONSTRAINT fk_productos_categorias
-                               FOREIGN KEY (categoria_id) REFERENCES categorias(id)
-                                   ON DELETE SET NULL
-                                   ON UPDATE CASCADE,
+-- 4. Llantas para motocicleta
+CREATE TABLE IF NOT EXISTS llantas_motocicleta (
+                                                   id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                                   producto_id INTEGER,
+                                                   marca VARCHAR,
+                                                   tamano VARCHAR,
+                                                   numero_capas VARCHAR,
+                                                   modelo VARCHAR,
+                                                   FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
+);
 
-                           CONSTRAINT fk_productos_proveedores
-                               FOREIGN KEY (proveedor_id) REFERENCES proveedores(id)
-                                   ON DELETE SET NULL
-                                   ON UPDATE CASCADE
+-- 5. Llantas para carro
+CREATE TABLE IF NOT EXISTS llantas_carro (
+                                             id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                             producto_id INTEGER,
+                                             marca VARCHAR,
+                                             tamano VARCHAR,
+                                             capacidad_maxima VARCHAR,
+                                             psi INTEGER,
+                                             FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
+);
+
+-- 6. Llantas para bicicleta
+CREATE TABLE IF NOT EXISTS llantas_bicicleta (
+                                                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                                 producto_id INTEGER,
+                                                 marca VARCHAR,
+                                                 tipo VARCHAR CHECK (tipo IN ('Circular', 'Cuadrado')),
+                                                 medida VARCHAR,
+                                                 FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
+);
+
+-- 7. Tabla de Usuarios (Admin y Vendedor)
+CREATE TABLE IF NOT EXISTS Usuarios (
+                                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                        nombre_usuario VARCHAR NOT NULL UNIQUE, -- El UNIQUE evita que haya dos usuarios con el mismo nombre
+                                        contrasena VARCHAR NOT NULL,
+                                        rol VARCHAR NOT NULL CHECK (rol IN ('Admin', 'Vendedor')) -- Solo permite estos dos roles
 );
