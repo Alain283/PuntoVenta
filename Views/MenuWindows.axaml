@@ -1,0 +1,11 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PuntoVenta.Views.MenuWindow"
+        Width="800" Height="450"
+        Title="Punto de Venta - Menú">
+    
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock Text="¡Bienvenido al sistema!" FontSize="24" />
+    </StackPanel>
+    
+</Window>

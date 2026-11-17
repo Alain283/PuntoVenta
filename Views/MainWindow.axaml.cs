@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Media;
 using PuntoVenta.Services;
 
 namespace PuntoVenta.Views;
@@ -16,7 +15,9 @@ public partial class MainWindow : Window
     {
         if (Password.Text == Authenticate.Access())
         {
-            Block.Text = "Contraseña correcta";
+            var menuWindow = new MenuWindow();
+            menuWindow.Show();
+            this.Close();
         }
         else if (Password.Text == null)
         {
