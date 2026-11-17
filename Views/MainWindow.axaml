@@ -15,34 +15,10 @@
         <vm:MainViewModel />
     </Design.DataContext>
     
-    <StackPanel>
-        <Border Margin="5" CornerRadius="10" Background="LightBlue">
-            <TextBlock Margin="5"
-                       HorizontalAlignment="Center"
-                       FontSize="24"
-                       Text="Prueba para tarea">
-            </TextBlock>
-        </Border>
-        <Grid ShowGridLines="True" Margin="5" ColumnDefinitions="Auto, Auto, Auto, Auto" RowDefinitions="Auto, Auto">
-            <TextBlock Grid.Row="0" Grid.Column="0" Name="Tabla1"></TextBlock>
-            <TextBox Grid.Row="1" Grid.Column="0">a</TextBox>
-            
-            <TextBlock Grid.Row="0" Grid.Column="1" Name="Tabla2"></TextBlock>
-            <TextBox Grid.Row="1" Grid.Column="1">b</TextBox>
-            
-            <TextBlock Grid.Row="0" Grid.Column="2" Name="Tabla3"></TextBlock>
-            <TextBox Grid.Row="1" Grid.Column="2">c</TextBox>
-        </Grid>
-        
-        <Button HorizontalAlignment="Center" Click="Button_OnClick" Name="ButtonTab">Mostrar</Button>
-        
-        <ItemsControl ItemsSource="{Binding Elementos}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Button Content="{Binding}" Margin="2"/>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
+    <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="Bienvenido" HorizontalAlignment="Center"></TextBlock>
+        <TextBox PasswordChar="*" PlaceholderText="Ingrese su contraseña" Margin="20" Name="Password"></TextBox>
+        <TextBlock Name="Block" HorizontalAlignment="Center"></TextBlock>
+        <Button HorizontalAlignment="Center" Click="Button_OnClick">Aceptar</Button>
     </StackPanel>
-    
 </Window>
