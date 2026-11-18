@@ -1,11 +1,151 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="PuntoVenta.Views.MenuWindow"
-        Width="800" Height="450"
-        Title="Punto de Venta - Menú">
-    
-    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-        <TextBlock Text="¡Bienvenido al sistema!" FontSize="24" />
-    </StackPanel>
-    
+        Width="1200" Height="750"
+        MinWidth="900" MinHeight="550"
+        WindowStartupLocation="CenterScreen"
+        Background="#0B111E"
+        Title="Punto de Venta | Menú Principal">
+
+    <Window.Styles>
+        <Style Selector="Button.navBtn">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Height" Value="46"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.navBtn:pointerover">
+            <Setter Property="Background" Value="#1E293B"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="Auto, *">
+
+        <!-- ========================================== -->
+        <!-- BARRA LATERAL (SOLO NAVEGACIÓN Y VÍNCULOS) -->
+        <!-- ========================================== -->
+        <Border x:Name="Sidebar"
+                Grid.Column="0"
+                Width="70"
+                Background="#0D1526"
+                BorderBrush="#1E293B"
+                BorderThickness="0,0,1,0"
+                ClipToBounds="True">
+
+            <Border.Transitions>
+                <Transitions>
+                    <DoubleTransition Property="Width" Duration="0:0:0.2"/>
+                </Transitions>
+            </Border.Transitions>
+
+            <Grid RowDefinitions="Auto, *, Auto" Margin="10,14">
+
+                <!-- BOTÓN PARA DESPLEGAR / CONTRAER BARRA -->
+                <Button Grid.Row="0"
+                        Click="ToggleSidebar_Click"
+                        ToolTip.Tip="Desplegar / Contraer menú"
+                        Classes="navBtn"
+                        Margin="0,0,0,12">
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <PathIcon Data="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"
+                                  Width="20" Height="20" Foreground="#60A5FA"/>
+                        <TextBlock Text="Menú" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- VÍNCULOS A CADA MÓDULO -->
+                <ScrollViewer Grid.Row="1">
+                    <StackPanel Spacing="6">
+
+                        <!-- Panel Principal -->
+                        <Button Click="IrDashboard_Click" ToolTip.Tip="Panel Principal" Classes="navBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <PathIcon Data="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"
+                                          Width="20" Height="20" Foreground="#60A5FA"/>
+                                <TextBlock Text="Panel Principal" Foreground="White" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Llantas Carro -->
+                        <Button Click="IrLlantasCarro_Click" ToolTip.Tip="Llantas Carro" Classes="navBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <PathIcon Data="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.04 3H5.81l1.04-3zM19 17H5v-4.66l.12-.34h13.77l.11.34V17z"
+                                          Width="20" Height="20" Foreground="#60A5FA"/>
+                                <TextBlock Text="Llantas Carro" Foreground="White" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Llantas Moto -->
+                        <Button Click="IrLlantasMoto_Click" ToolTip.Tip="Llantas Motocicleta" Classes="navBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <PathIcon Data="M19.44 9.03L15.41 5H11v2h3.59l2 2H5c-2.8 0-5 2.2-5 5s2.2 5 5 5c2.46 0 4.45-1.69 4.9-4h4.2c.45 2.31 2.44 4 4.9 4 2.8 0 5-2.2 5-5 0-2.5-1.84-4.57-4.24-4.93l-.32-.04zM5 17c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm14 0c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"
+                                          Width="20" Height="20" Foreground="#C084FC"/>
+                                <TextBlock Text="Llantas Moto" Foreground="White" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Llantas Bici -->
+                        <Button Click="IrLlantasBici_Click" ToolTip.Tip="Llantas Bicicleta" Classes="navBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <PathIcon Data="M15.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM5 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5zm7.8-10l-1.4-2.4c-.4-.7-1.1-1.1-1.9-1.1H5v2h4.1l1.8 3-2.3 3.8C8.1 14.5 7.1 14 6 14v2c1.1 0 2 .9 2 2s-.9 2-2 2v2c2.2 0 4-1.8 4-4 0-.4-.1-.7-.2-1l2.4-4h2.9l-1.9 4.3c-.3.6-.1 1.4.4 1.8l3.1 2.3c.3.2.7.3 1.1.3s.8-.1 1.1-.3l3.5-2.6-1.2-1.6-2.9 2.2-2.3-1.7 2.2-4.9c.3-.7.1-1.5-.5-1.9l-3.3-2.5h-1.5zM19 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5z"
+                                          Width="20" Height="20" Foreground="#34D399"/>
+                                <TextBlock Text="Llantas Bici" Foreground="White" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Cámaras Moto -->
+                        <Button Click="IrCamarasMoto_Click" ToolTip.Tip="Cámaras Motocicleta" Classes="navBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <PathIcon Data="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 16c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm0-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+                                          Width="20" Height="20" Foreground="#FBBF24"/>
+                                <TextBlock Text="Cámaras Moto" Foreground="White" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Cámaras Bici -->
+                        <Button Click="IrCamarasBici_Click" ToolTip.Tip="Cámaras Bicicleta" Classes="navBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <PathIcon Data="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 16c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm0-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+                                          Width="20" Height="20" Foreground="#FBBF24"/>
+                                <TextBlock Text="Cámaras Bici" Foreground="White" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Usuarios -->
+                        <Button Click="IrUsuarios_Click" ToolTip.Tip="Usuarios" Classes="navBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <PathIcon Data="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"
+                                          Width="20" Height="20" Foreground="#60A5FA"/>
+                                <TextBlock Text="Usuarios" Foreground="White" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- CERRAR SESIÓN -->
+                <Button Grid.Row="2"
+                        Click="Logout_Click"
+                        ToolTip.Tip="Cerrar Sesión"
+                        Classes="navBtn">
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <PathIcon Data="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"
+                                  Width="20" Height="20" Foreground="#F87171"/>
+                        <TextBlock Text="Cerrar Sesión" Foreground="#F87171" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+            </Grid>
+        </Border>
+
+        <!-- ========================================== -->
+        <!-- CONTENEDOR EXCLUSIVO PARA CARGAR MÓDULOS   -->
+        <!-- ========================================== -->
+        <ContentControl Grid.Column="1" x:Name="ModuleContainer" />
+
+    </Grid>
+
 </Window>

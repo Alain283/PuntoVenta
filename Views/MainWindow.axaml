@@ -98,6 +98,7 @@
                             <TextBox x:Name="Password"
                                      PasswordChar="•"
                                      PlaceholderText="Ingresa tu contraseña"
+                                     KeyDown="Password_OnKeyDown"
                                      Background="Transparent"
                                      BorderThickness="0"
                                      Padding="12,10"
@@ -108,12 +109,30 @@
                     </StackPanel>
 
                     <!-- MENSAJE DE ERROR -->
-                    <TextBlock x:Name="Block"
-                               Text=""
-                               Foreground="#F87171"
-                               FontSize="12"
-                               TextWrapping="Wrap"
-                               IsVisible="False"/>
+                    <Border x:Name="ErrorContainer"
+                            Background="#291417"
+                            BorderBrush="#7F1D1D"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,10"
+                            IsVisible="False">
+                        <Grid ColumnDefinitions="Auto, *">
+                            <PathIcon Grid.Column="0"
+                                      Data="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"
+                                      Foreground="#F87171"
+                                      Width="14" Height="14"
+                                      Margin="0,0,8,0"
+                                      VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1"
+                                       x:Name="Block"
+                                       Text=""
+                                       Foreground="#FCA5A5"
+                                       FontSize="12"
+                                       FontWeight="Medium"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
 
                     <!-- BOTÓN PRINCIPAL -->
                     <Button Classes="primary"
