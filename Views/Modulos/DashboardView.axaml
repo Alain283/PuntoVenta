@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PuntoVenta.Views.Modulos.DashboardView">
+
+    <Border Padding="24" Background="#0B111E">
+        <StackPanel Spacing="20">
+            <!-- Encabezado del Módulo -->
+            <Border Background="#111722"
+                    BorderBrush="#1F293A"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20">
+                <Grid ColumnDefinitions="Auto, *">
+                    <Border Grid.Column="0"
+                            Background="#162338"
+                            CornerRadius="10"
+                            Width="44" Height="44"
+                            Margin="0,0,16,0">
+                        <PathIcon Data="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"
+                                  Foreground="#60A5FA"
+                                  Width="20" Height="20"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock Text="Panel Principal (Dashboard)"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="White"/>
+                        <TextBlock Text="Vista general del sistema, accesos directos e indicadores clave."
+                                   FontSize="12"
+                                   Foreground="#94A3B8"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Contenedor vacío listo para diseño / vinculación -->
+            <Border Background="#111722"
+                    BorderBrush="#1F293A"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="40"
+                    MinHeight="350">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                    <TextBlock Text=""
+                               FontSize="40"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="Espacio del Panel Principal"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="Este módulo está listo para recibir componentes visuales, estadísticas o accesos directos."
+                               FontSize="12"
+                               Foreground="#64748B"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Border>
+
+</UserControl>

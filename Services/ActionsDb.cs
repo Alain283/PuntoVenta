@@ -36,7 +36,7 @@ public static class Authenticate
 {
     public static string? Access()
     {
-        string password=null;
+        string? password=null;
         
         string dbSource = "Data Source=tienda.db";
 

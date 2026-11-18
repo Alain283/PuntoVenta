@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PuntoVenta.Views.Modulos.UsuariosView">
+
+    <Border Padding="24" Background="#0B111E">
+        <StackPanel Spacing="20">
+            <!-- Encabezado del Módulo -->
+            <Border Background="#111722"
+                    BorderBrush="#1F293A"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20">
+                <Grid ColumnDefinitions="Auto, *">
+                    <Border Grid.Column="0"
+                            Background="#162338"
+                            CornerRadius="10"
+                            Width="44" Height="44"
+                            Margin="0,0,16,0">
+                        <PathIcon Data="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"
+                                  Foreground="#60A5FA"
+                                  Width="20" Height="20"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock Text="Módulo: Gestión de Usuarios"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="White"/>
+                        <TextBlock Text="Correspondiente a la tabla: Usuarios (nombre_usuario, contraseña, rol: Admin / Vendedor)."
+                                   FontSize="12"
+                                   Foreground="#94A3B8"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Contenedor modular -->
+            <Border Background="#111722"
+                    BorderBrush="#1F293A"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="40"
+                    MinHeight="350">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                    <TextBlock Text=""
+                               FontSize="40"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="Módulo de Usuarios y Permisos"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="Archivo independiente listo para diseñar la tabla de usuarios, roles y contraseñas."
+                               FontSize="12"
+                               Foreground="#64748B"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Border>
+
+</UserControl>

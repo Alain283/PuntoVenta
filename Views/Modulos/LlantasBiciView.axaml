@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PuntoVenta.Views.Modulos.LlantasBiciView">
+
+    <Border Padding="24" Background="#0B111E">
+        <StackPanel Spacing="20">
+            <!-- Encabezado del Módulo -->
+            <Border Background="#111722"
+                    BorderBrush="#1F293A"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20">
+                <Grid ColumnDefinitions="Auto, *">
+                    <Border Grid.Column="0"
+                            Background="#1E3836"
+                            CornerRadius="10"
+                            Width="44" Height="44"
+                            Margin="0,0,16,0">
+                        <PathIcon Data="M15.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM5 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5zm7.8-10l-1.4-2.4c-.4-.7-1.1-1.1-1.9-1.1H5v2h4.1l1.8 3-2.3 3.8C8.1 14.5 7.1 14 6 14v2c1.1 0 2 .9 2 2s-.9 2-2 2v2c2.2 0 4-1.8 4-4 0-.4-.1-.7-.2-1l2.4-4h2.9l-1.9 4.3c-.3.6-.1 1.4.4 1.8l3.1 2.3c.3.2.7.3 1.1.3s.8-.1 1.1-.3l3.5-2.6-1.2-1.6-2.9 2.2-2.3-1.7 2.2-4.9c.3-.7.1-1.5-.5-1.9l-3.3-2.5h-1.5zM19 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5z"
+                                  Foreground="#34D399"
+                                  Width="20" Height="20"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock Text="Módulo: Llantas de Bicicleta"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="White"/>
+                        <TextBlock Text="Correspondiente a la tabla: llantas_bicicleta (marca, tipo circular/cuadrado, medida)."
+                                   FontSize="12"
+                                   Foreground="#94A3B8"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Contenedor modular -->
+            <Border Background="#111722"
+                    BorderBrush="#1F293A"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="40"
+                    MinHeight="350">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
+                    <TextBlock Text=""
+                               FontSize="40"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="Módulo de Llantas para Bicicleta"
+                               FontSize="16"
+                               FontWeight="SemiBold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="Archivo independiente listo para diseñar la interfaz de llantas de bicicleta."
+                               FontSize="12"
+                               Foreground="#64748B"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Border>
+
+</UserControl>

@@ -3,22 +3,157 @@
         xmlns:vm="using:PuntoVenta.ViewModels"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        mc:Ignorable="d"
         x:Class="PuntoVenta.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Icon="/Assets/avalonia-logo.ico"
-        Title="PuntoVenta">
+        Width="1000"
+        Height="650"
+        MinWidth="850"
+        MinHeight="550"
+        WindowStartupLocation="CenterScreen"
+        Background="#0B111E"
+        Title="Refaccionaria POS | Iniciar sesión">
 
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainViewModel />
     </Design.DataContext>
-    
-    <StackPanel VerticalAlignment="Center">
-        <TextBlock Text="Bienvenido" HorizontalAlignment="Center"></TextBlock>
-        <TextBox PasswordChar="*" PlaceholderText="Ingrese su contraseña" Margin="20" Name="Password"></TextBox>
-        <TextBlock Name="Block" HorizontalAlignment="Center"></TextBlock>
-        <Button HorizontalAlignment="Center" Click="Button_OnClick">Aceptar</Button>
-    </StackPanel>
+
+    <!-- Efecto hover en el botón principal -->
+    <Window.Styles>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1D4ED8"/>
+        </Style>
+    </Window.Styles>
+
+    <!-- Fondo oscuro con degradado radial -->
+    <Grid>
+        <Grid.Background>
+            <RadialGradientBrush Center="50%,35%" RadiusX="0.7" RadiusY="0.7">
+                <GradientStop Color="#141E30" Offset="0"/>
+                <GradientStop Color="#0A0F1A" Offset="1"/>
+            </RadialGradientBrush>
+        </Grid.Background>
+
+        <!-- TARJETA CENTRAL DE LOGIN -->
+        <Border Width="420"
+                Background="#111722"
+                BorderBrush="#1F293A"
+                BorderThickness="1"
+                CornerRadius="16"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                BoxShadow="0 20 50 0 #80000000">
+
+            <StackPanel>
+
+                <!-- ENCABEZADO (Ícono + Título + Subtítulo) -->
+                <StackPanel Margin="32,32,32,24"
+                            HorizontalAlignment="Center"
+                            Spacing="8">
+
+                    <Border Width="48"
+                            Height="48"
+                            CornerRadius="12"
+                            Background="#162338"
+                            BorderBrush="#243B61"
+                            BorderThickness="1"
+                            HorizontalAlignment="Center"
+                            Margin="0,0,0,6">
+                        <TextBlock Text="🔧"
+                                   FontSize="20"
+                                   Foreground="#60A5FA"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Border>
+
+                    <TextBlock Text="Refaccionaria POS"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="White"
+                               HorizontalAlignment="Center"/>
+
+                    <TextBlock Text="Sistema de Punto de Venta e Inventario"
+                               FontSize="12"
+                               Foreground="#7A869A"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- LÍNEA DIVISORIA SUPERIOR -->
+                <Border Height="1" Background="#1D2636"/>
+
+                <!-- FORMULARIO -->
+                <StackPanel Margin="32,24,32,28" Spacing="16">
+
+                    <!-- CAMPO CONTRASEÑA -->
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Contraseña"
+                                   FontSize="12"
+                                   FontWeight="Medium"
+                                   Foreground="#94A3B8"/>
+
+                        <Border Background="#1D2533"
+                                BorderBrush="#2A3548"
+                                BorderThickness="1"
+                                CornerRadius="8">
+                            <TextBox x:Name="Password"
+                                     PasswordChar="•"
+                                     PlaceholderText="Ingresa tu contraseña"
+                                     KeyDown="Password_OnKeyDown"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     Padding="12,10"
+                                     FontSize="13.5"
+                                     Foreground="#E2E8F0"
+                                     CaretBrush="White"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- MENSAJE DE ERROR -->
+                    <Border x:Name="ErrorContainer"
+                            Background="#291417"
+                            BorderBrush="#7F1D1D"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="12,10"
+                            IsVisible="False">
+                        <Grid ColumnDefinitions="Auto, *">
+                            <PathIcon Grid.Column="0"
+                                      Data="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"
+                                      Foreground="#F87171"
+                                      Width="14" Height="14"
+                                      Margin="0,0,8,0"
+                                      VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="1"
+                                       x:Name="Block"
+                                       Text=""
+                                       Foreground="#FCA5A5"
+                                       FontSize="12"
+                                       FontWeight="Medium"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- BOTÓN PRINCIPAL -->
+                    <Button Classes="primary"
+                            Content="Iniciar Sesión"
+                            Click="Button_OnClick"
+                            Height="44"
+                            Margin="0,4,0,0"
+                            Background="#2563EB"
+                            Foreground="White"
+                            FontSize="14"
+                            FontWeight="SemiBold"
+                            CornerRadius="8"
+                            HorizontalAlignment="Stretch"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            Cursor="Hand"/>
+
+                </StackPanel>
+
+
+            </StackPanel>
+        </Border>
+    </Grid>
 </Window>
