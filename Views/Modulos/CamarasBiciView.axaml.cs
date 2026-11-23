@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Avalonia.Controls;
+using PuntoVenta.Services;
 
 namespace PuntoVenta.Views.Modulos;
 

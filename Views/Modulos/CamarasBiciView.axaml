@@ -31,29 +31,6 @@
                     </StackPanel>
                 </Grid>
             </Border>
-
-            <!-- Contenedor modular -->
-            <Border Background="#111722"
-                    BorderBrush="#1F293A"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="40"
-                    MinHeight="350">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
-                    <TextBlock Text=""
-                               FontSize="40"
-                               HorizontalAlignment="Center"/>
-                    <TextBlock Text="Módulo de Cámaras para Bicicleta"
-                               FontSize="16"
-                               FontWeight="SemiBold"
-                               Foreground="White"
-                               HorizontalAlignment="Center"/>
-                    <TextBlock Text="Archivo independiente listo para diseñar la interfaz de cámaras de bicicleta."
-                               FontSize="12"
-                               Foreground="#64748B"
-                               HorizontalAlignment="Center"/>
-                </StackPanel>
-            </Border>
         </StackPanel>
     </Border>
 
