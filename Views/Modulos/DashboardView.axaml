@@ -3,58 +3,114 @@
              x:Class="PuntoVenta.Views.Modulos.DashboardView">
 
     <Border Padding="24" Background="#0B111E">
-        <StackPanel Spacing="20">
-            <!-- Encabezado del Módulo -->
-            <Border Background="#111722"
-                    BorderBrush="#1F293A"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="20">
-                <Grid ColumnDefinitions="Auto, *">
-                    <Border Grid.Column="0"
-                            Background="#162338"
-                            CornerRadius="10"
-                            Width="44" Height="44"
-                            Margin="0,0,16,0">
-                        <PathIcon Data="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"
-                                  Foreground="#60A5FA"
-                                  Width="20" Height="20"/>
-                    </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
-                        <TextBlock Text="Panel Principal (Dashboard)"
-                                   FontSize="18"
-                                   FontWeight="Bold"
-                                   Foreground="White"/>
-                        <TextBlock Text="Vista general del sistema, accesos directos e indicadores clave."
-                                   FontSize="12"
-                                   Foreground="#94A3B8"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
+        <ScrollViewer>
+            <StackPanel Spacing="20">
+                <!-- Encabezado del Módulo -->
+                <Border Background="#111722"
+                        BorderBrush="#1F293A"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="20">
+                    <Grid ColumnDefinitions="Auto, *, Auto">
+                        <Border Grid.Column="0"
+                                Background="#162338"
+                                CornerRadius="10"
+                                Width="44" Height="44"
+                                Margin="0,0,16,0">
+                            <PathIcon Data="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"
+                                      Foreground="#60A5FA"
+                                      Width="20" Height="20"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                            <TextBlock Text="Panel Principal (Dashboard)"
+                                       FontSize="18"
+                                       FontWeight="Bold"
+                                       Foreground="White"/>
+                            <TextBlock Text="Resumen en tiempo real del inventario y usuarios registrados en la base de datos."
+                                       FontSize="12"
+                                       Foreground="#94A3B8"/>
+                        </StackPanel>
+                        <Button Grid.Column="2"
+                                Content="Actualizar"
+                                Background="#1E293B"
+                                Foreground="#E2E8F0"
+                                Padding="12,8"
+                                CornerRadius="8"
+                                Cursor="Hand"
+                                VerticalAlignment="Center"
+                                Click="RefreshButton_Click"/>
+                    </Grid>
+                </Border>
 
-            <!-- Contenedor vacío listo para diseño / vinculación -->
-            <Border Background="#111722"
-                    BorderBrush="#1F293A"
-                    BorderThickness="1"
-                    CornerRadius="12"
-                    Padding="40"
-                    MinHeight="350">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
-                    <TextBlock Text=""
-                               FontSize="40"
-                               HorizontalAlignment="Center"/>
-                    <TextBlock Text="Espacio del Panel Principal"
-                               FontSize="16"
-                               FontWeight="SemiBold"
-                               Foreground="White"
-                               HorizontalAlignment="Center"/>
-                    <TextBlock Text="Este módulo está listo para recibir componentes visuales, estadísticas o accesos directos."
-                               FontSize="12"
-                               Foreground="#64748B"
-                               HorizontalAlignment="Center"/>
-                </StackPanel>
-            </Border>
-        </StackPanel>
+                <!-- Tarjetas de Resumen -->
+                <WrapPanel Orientation="Horizontal">
+
+                    <Border Background="#111722" BorderBrush="#1F293A" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="TOTAL PRODUCTOS" FontSize="11" FontWeight="Bold" Foreground="#94A3B8"/>
+                            <TextBlock x:Name="TotalProductosText" Text="0" FontSize="28" FontWeight="Bold" Foreground="#60A5FA"/>
+                            <TextBlock Text="Tabla: productos" FontSize="11" Foreground="#64748B"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="#111722" BorderBrush="#1F293A" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="LLANTAS CARRO" FontSize="11" FontWeight="Bold" Foreground="#94A3B8"/>
+                            <TextBlock x:Name="LlantasCarroText" Text="0" FontSize="28" FontWeight="Bold" Foreground="#60A5FA"/>
+                            <TextBlock Text="Tabla: llantas_carro" FontSize="11" Foreground="#64748B"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="#111722" BorderBrush="#1F293A" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="LLANTAS MOTOCICLETA" FontSize="11" FontWeight="Bold" Foreground="#94A3B8"/>
+                            <TextBlock x:Name="LlantasMotoText" Text="0" FontSize="28" FontWeight="Bold" Foreground="#C084FC"/>
+                            <TextBlock Text="Tabla: llantas_motocicleta" FontSize="11" Foreground="#64748B"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="#111722" BorderBrush="#1F293A" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="LLANTAS BICICLETA" FontSize="11" FontWeight="Bold" Foreground="#94A3B8"/>
+                            <TextBlock x:Name="LlantasBiciText" Text="0" FontSize="28" FontWeight="Bold" Foreground="#34D399"/>
+                            <TextBlock Text="Tabla: llantas_bicicleta" FontSize="11" Foreground="#64748B"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="#111722" BorderBrush="#1F293A" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="CÁMARAS MOTOCICLETA" FontSize="11" FontWeight="Bold" Foreground="#94A3B8"/>
+                            <TextBlock x:Name="CamarasMotoText" Text="0" FontSize="28" FontWeight="Bold" Foreground="#FBBF24"/>
+                            <TextBlock Text="Tabla: camaras_motocicleta" FontSize="11" Foreground="#64748B"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="#111722" BorderBrush="#1F293A" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="CÁMARAS BICICLETA" FontSize="11" FontWeight="Bold" Foreground="#94A3B8"/>
+                            <TextBlock x:Name="CamarasBiciText" Text="0" FontSize="28" FontWeight="Bold" Foreground="#FBBF24"/>
+                            <TextBlock Text="Tabla: camaras_bicicleta" FontSize="11" Foreground="#64748B"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="#111722" BorderBrush="#1F293A" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="USUARIOS" FontSize="11" FontWeight="Bold" Foreground="#94A3B8"/>
+                            <TextBlock x:Name="UsuariosText" Text="0" FontSize="28" FontWeight="Bold" Foreground="#60A5FA"/>
+                            <TextBlock Text="Tabla: Usuarios" FontSize="11" Foreground="#64748B"/>
+                        </StackPanel>
+                    </Border>
+
+                </WrapPanel>
+            </StackPanel>
+        </ScrollViewer>
     </Border>
 
 </UserControl>

@@ -1,0 +1,244 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PuntoVenta.Views.Components.CrudTableView">
+
+    <UserControl.Styles>
+        <Style Selector="Button.primaryBtn">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.primaryBtn:pointerover">
+            <Setter Property="Background" Value="#3B82F6"/>
+        </Style>
+
+        <Style Selector="Button.secondaryBtn">
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.secondaryBtn:pointerover">
+            <Setter Property="Background" Value="#334155"/>
+        </Style>
+
+        <Style Selector="Button.editRowBtn">
+            <Setter Property="Background" Value="#1E3A8A"/>
+            <Setter Property="Foreground" Value="#93C5FD"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.editRowBtn:pointerover">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <Style Selector="Button.deleteRowBtn">
+            <Setter Property="Background" Value="#451A1A"/>
+            <Setter Property="Foreground" Value="#FCA5A5"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.deleteRowBtn:pointerover">
+            <Setter Property="Background" Value="#DC2626"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Padding="24" Background="#0B111E">
+        <Grid RowDefinitions="Auto, Auto, Auto, *">
+
+            <!-- 1. Encabezado del Módulo -->
+            <Border Grid.Row="0"
+                    Background="#111722"
+                    BorderBrush="#1F293A"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20"
+                    Margin="0,0,0,16">
+                <Grid ColumnDefinitions="Auto, *, Auto">
+                    <Border x:Name="IconBadge"
+                            Grid.Column="0"
+                            Background="#1E2A44"
+                            CornerRadius="10"
+                            Width="44" Height="44"
+                            Margin="0,0,16,0">
+                        <PathIcon x:Name="HeaderIcon"
+                                  Foreground="#60A5FA"
+                                  Width="20" Height="20"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock x:Name="TitleText"
+                                   Text="Módulo"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="White"/>
+                        <TextBlock x:Name="SubtitleText"
+                                   Text="Tabla"
+                                   FontSize="12"
+                                   Foreground="#94A3B8"/>
+                    </StackPanel>
+                    <Border Grid.Column="2"
+                            Background="#162338"
+                            CornerRadius="8"
+                            Padding="12,6"
+                            VerticalAlignment="Center">
+                        <TextBlock x:Name="CountText"
+                                   Text="0 registros"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="#60A5FA"/>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- 2. Barra de Herramientas -->
+            <Grid Grid.Row="1" ColumnDefinitions="*, Auto, Auto" Margin="0,0,0,16">
+                <TextBox x:Name="SearchBox"
+                         Grid.Column="0"
+                         PlaceholderText="Buscar en la tabla..."
+                         Background="#111722"
+                         BorderBrush="#1F293A"
+                         Foreground="White"
+                         CornerRadius="8"
+                         Padding="12,8"
+                         Margin="0,0,12,0"
+                         TextChanged="SearchBox_TextChanged"/>
+                <Button Grid.Column="1"
+                        Content="Actualizar"
+                        Classes="secondaryBtn"
+                        Margin="0,0,10,0"
+                        Click="RefreshButton_Click"/>
+                <Button x:Name="AddButton"
+                        Grid.Column="2"
+                        Content="+ Agregar"
+                        Classes="primaryBtn"
+                        Click="AddButton_Click"/>
+            </Grid>
+
+            <!-- 3. Formulario de Agregar / Editar y Confirmación de Eliminación -->
+            <StackPanel Grid.Row="2" Spacing="12" Margin="0,0,0,16">
+
+                <!-- Panel Formulario -->
+                <Border x:Name="FormPanel"
+                        IsVisible="False"
+                        Background="#111722"
+                        BorderBrush="#2563EB"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="20">
+                    <StackPanel Spacing="14">
+                        <TextBlock x:Name="FormTitleText"
+                                   Text="Agregar registro"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="White"/>
+
+                        <WrapPanel x:Name="FormFieldsPanel"
+                                   Orientation="Horizontal"/>
+
+                        <Border x:Name="FormErrorBorder"
+                                IsVisible="False"
+                                Background="#3B1219"
+                                BorderBrush="#EF4444"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,8">
+                            <TextBlock x:Name="FormErrorText"
+                                       Foreground="#FCA5A5"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"/>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Content="Cancelar"
+                                    Classes="secondaryBtn"
+                                    Click="CancelForm_Click"/>
+                            <Button Content="Guardar"
+                                    Classes="primaryBtn"
+                                    Click="SaveForm_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Panel Confirmación de Eliminación -->
+                <Border x:Name="DeleteConfirmPanel"
+                        IsVisible="False"
+                        Background="#2A1215"
+                        BorderBrush="#DC2626"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="16">
+                    <Grid ColumnDefinitions="*, Auto, Auto">
+                        <TextBlock x:Name="DeleteConfirmText"
+                                   Grid.Column="0"
+                                   Text="¿Seguro que deseas eliminar este registro?"
+                                   Foreground="#FECACA"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                        <Button Grid.Column="1"
+                                Content="Cancelar"
+                                Classes="secondaryBtn"
+                                Margin="12,0,8,0"
+                                Click="CancelDelete_Click"/>
+                        <Button Grid.Column="2"
+                                Content="Confirmar Eliminar"
+                                Background="#DC2626"
+                                Foreground="White"
+                                Padding="12,8"
+                                CornerRadius="8"
+                                FontWeight="SemiBold"
+                                Cursor="Hand"
+                                Click="ConfirmDelete_Click"/>
+                    </Grid>
+                </Border>
+
+            </StackPanel>
+
+            <!-- 4. Tabla de Datos -->
+            <Border Grid.Row="3"
+                    Background="#111722"
+                    BorderBrush="#1F293A"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    ClipToBounds="True">
+                <Grid RowDefinitions="Auto, *">
+                    <!-- Encabezados de Columnas -->
+                    <Border Grid.Row="0"
+                            Background="#162032"
+                            BorderBrush="#1F293A"
+                            BorderThickness="0,0,0,1"
+                            Padding="16,12">
+                        <Grid x:Name="TableHeaderGrid"/>
+                    </Border>
+
+                    <!-- Filas -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="RowsContainer"/>
+                    </ScrollViewer>
+
+                    <!-- Estado vacío -->
+                    <TextBlock x:Name="EmptyText"
+                               Grid.Row="1"
+                               IsVisible="False"
+                               Text="No hay registros para mostrar."
+                               Foreground="#64748B"
+                               FontSize="14"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Margin="24"/>
+                </Grid>
+            </Border>
+
+        </Grid>
+    </Border>
+</UserControl>

@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS camaras_motocicleta (
                                                    producto_id INTEGER,
                                                    marca VARCHAR,
                                                    tamano VARCHAR,
+                                                   precio REAL NOT NULL DEFAULT 0,
                                                    FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -20,6 +21,7 @@ CREATE TABLE IF NOT EXISTS camaras_bicicleta (
                                                  producto_id INTEGER,
                                                  marca VARCHAR,
                                                  tamano VARCHAR,
+                                                 precio REAL NOT NULL DEFAULT 0,
                                                  FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -31,6 +33,7 @@ CREATE TABLE IF NOT EXISTS llantas_motocicleta (
                                                    tamano VARCHAR,
                                                    numero_capas VARCHAR,
                                                    modelo VARCHAR,
+                                                   precio REAL NOT NULL DEFAULT 0,
                                                    FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -42,6 +45,7 @@ CREATE TABLE IF NOT EXISTS llantas_carro (
                                              tamano VARCHAR,
                                              capacidad_maxima VARCHAR,
                                              psi INTEGER,
+                                             precio REAL NOT NULL DEFAULT 0,
                                              FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -52,6 +56,7 @@ CREATE TABLE IF NOT EXISTS llantas_bicicleta (
                                                  marca VARCHAR,
                                                  tipo VARCHAR CHECK (tipo IN ('Circular', 'Cuadrado')),
                                                  medida VARCHAR,
+                                                 precio REAL NOT NULL DEFAULT 0,
                                                  FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 

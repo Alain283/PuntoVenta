@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using Microsoft.Data.Sqlite;
 using System.IO;
 
@@ -7,6 +6,15 @@ namespace PuntoVenta.Services;
 
 public static class DataBaseConnection
 {
+    private static readonly string[] ProductTables =
+    {
+        "camaras_motocicleta",
+        "camaras_bicicleta",
+        "llantas_motocicleta",
+        "llantas_carro",
+        "llantas_bicicleta"
+    };
+
     public static void Connect()
     {
         string connection = "Data Source=tienda.db";
@@ -37,6 +45,36 @@ public static class DataBaseConnection
             else
             {
                 Console.WriteLine($"Schema not found at: {pathSchema}");
+            }
+
+            EnsurePrecioColumns(myConnection);
+        }
+    }
+
+    private static void EnsurePrecioColumns(SqliteConnection conn)
+    {
+        foreach (var table in ProductTables)
+        {
+            bool hasPrecio = false;
+            using (var checkCmd = conn.CreateCommand())
+            {
+                checkCmd.CommandText = $"PRAGMA table_info({table});";
+                using var reader = checkCmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    if (string.Equals(reader.GetString(1), "precio", StringComparison.OrdinalIgnoreCase))
+                    {
+                        hasPrecio = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!hasPrecio)
+            {
+                using var alterCmd = conn.CreateCommand();
+                alterCmd.CommandText = $"ALTER TABLE {table} ADD COLUMN precio REAL NOT NULL DEFAULT 0;";
+                alterCmd.ExecuteNonQuery();
             }
         }
     }
