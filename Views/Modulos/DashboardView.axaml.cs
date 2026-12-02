@@ -22,6 +22,8 @@ public partial class DashboardView : UserControl
         CamarasMotoText.Text = summary.CamarasMoto.ToString();
         CamarasBiciText.Text = summary.CamarasBici.ToString();
         UsuariosText.Text = summary.Usuarios.ToString();
+        TotalVentasText.Text = summary.TotalVentas.ToString();
+        IngresosTotalesText.Text = $"${summary.IngresosTotales:N2}";
     }
 
     private void RefreshButton_Click(object? sender, RoutedEventArgs e)

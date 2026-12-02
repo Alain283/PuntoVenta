@@ -1,0 +1,289 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PuntoVenta.Views.Modulos.VentasView">
+
+    <UserControl.Styles>
+        <Style Selector="Button.tabBtn">
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.tabBtn.active">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.primaryBtn">
+            <Setter Property="Background" Value="#10B981"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.primaryBtn:pointerover">
+            <Setter Property="Background" Value="#059669"/>
+        </Style>
+        <Style Selector="Button.secondaryBtn">
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="TextBox.posInput">
+            <Setter Property="Background" Value="#0B111E"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#334155"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="10,8"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Padding="24" Background="#0B111E">
+        <Grid RowDefinitions="Auto, *">
+
+            <!-- ENCABEZADO DEL MÓDULO -->
+            <Border Grid.Row="0"
+                    Background="#111722"
+                    BorderBrush="#1F293A"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20"
+                    Margin="0,0,0,16">
+                <Grid ColumnDefinitions="Auto, *, Auto">
+                    <Border Grid.Column="0"
+                            Background="#14332B"
+                            CornerRadius="10"
+                            Width="44" Height="44"
+                            Margin="0,0,16,0">
+                        <PathIcon Data="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.9 2 1.99 2 2-.9 2-2-.9-2-2-2z"
+                                  Foreground="#34D399"
+                                  Width="20" Height="20"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock Text="Módulo: Punto de Venta (Ventas)"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="White"/>
+                        <TextBlock Text="Selecciona productos del catálogo, gestiona el carrito y registra ventas con descuento automático de stock."
+                                   FontSize="12"
+                                   Foreground="#94A3B8"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button x:Name="TabPosBtn"
+                                Content="Nueva Venta"
+                                Classes="tabBtn active"
+                                Click="TabPos_Click"/>
+                        <Button x:Name="TabHistorialBtn"
+                                Content="Historial"
+                                Classes="tabBtn"
+                                Click="TabHistorial_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- PANEL 1: NUEVA VENTA (POS) -->
+            <Grid x:Name="PosPanel" Grid.Row="1" ColumnDefinitions="1.3*, 16, 1*">
+
+                <!-- COLUMNA IZQUIERDA: CATÁLOGO DE PRODUCTOS -->
+                <Border Grid.Column="0"
+                        Background="#111722"
+                        BorderBrush="#1F293A"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="16">
+                    <Grid RowDefinitions="Auto, Auto, *">
+                        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,12">
+                            <TextBlock Text="Catálogo de Productos"
+                                       FontSize="15"
+                                       FontWeight="Bold"
+                                       Foreground="White"
+                                       VerticalAlignment="Center"/>
+                            <Button Grid.Column="1"
+                                    Content="Actualizar"
+                                    Classes="secondaryBtn"
+                                    Click="RefreshCatalogo_Click"/>
+                        </Grid>
+
+                        <Grid Grid.Row="1" ColumnDefinitions="*, 180" Margin="0,0,0,12">
+                            <TextBox x:Name="CatalogSearchBox"
+                                     Grid.Column="0"
+                                     Classes="posInput"
+                                     PlaceholderText="Buscar por código, marca, tamaño o modelo..."
+                                     TextChanged="CatalogFilter_Changed"
+                                     Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CategoryFilterBox"
+                                      Grid.Column="1"
+                                      HorizontalAlignment="Stretch"
+                                      Background="#0B111E"
+                                      Foreground="White"
+                                      BorderBrush="#334155"
+                                      CornerRadius="8"
+                                      SelectionChanged="CategoryFilter_Changed">
+                                <ComboBoxItem Content="Todas" IsSelected="True"/>
+                                <ComboBoxItem Content="Llantas Carro"/>
+                                <ComboBoxItem Content="Llantas Moto"/>
+                                <ComboBoxItem Content="Llantas Bici"/>
+                                <ComboBoxItem Content="Cámaras Moto"/>
+                                <ComboBoxItem Content="Cámaras Bici"/>
+                            </ComboBox>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="2">
+                            <StackPanel x:Name="CatalogContainer" Spacing="8"/>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- COLUMNA DERECHA: CARRITO Y COBRO -->
+                <Border Grid.Column="2"
+                        Background="#111722"
+                        BorderBrush="#1F293A"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="16">
+                    <Grid RowDefinitions="Auto, *, Auto">
+
+                        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,12">
+                            <TextBlock Text="Ticket de Venta"
+                                       FontSize="15"
+                                       FontWeight="Bold"
+                                       Foreground="White"
+                                       VerticalAlignment="Center"/>
+                            <Button Grid.Column="1"
+                                    Content="Vaciar"
+                                    Classes="secondaryBtn"
+                                    Click="ClearCart_Click"/>
+                        </Grid>
+
+                        <!-- ITEMS DEL CARRITO -->
+                        <ScrollViewer Grid.Row="1" Margin="0,0,0,12">
+                            <StackPanel x:Name="CartContainer" Spacing="8"/>
+                        </ScrollViewer>
+
+                        <!-- RESUMEN Y PAGO -->
+                        <StackPanel Grid.Row="2" Spacing="10">
+                            <Border Background="#0B111E" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="12">
+                                <StackPanel Spacing="8">
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Text="Subtotal:" Foreground="#94A3B8" FontSize="13"/>
+                                        <TextBlock x:Name="SubtotalText" Grid.Column="1" Text="$0.00" Foreground="White" FontWeight="SemiBold"/>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*, 110">
+                                        <TextBlock Text="Descuento ($):" Foreground="#94A3B8" FontSize="13" VerticalAlignment="Center"/>
+                                        <TextBox x:Name="DescuentoBox"
+                                                 Grid.Column="1"
+                                                 Classes="posInput"
+                                                 Text="0.00"
+                                                 TextAlignment="Right"
+                                                 TextChanged="PaymentField_Changed"/>
+                                    </Grid>
+                                    <Border Height="1" Background="#1E293B"/>
+                                    <Grid ColumnDefinitions="*, Auto">
+                                        <TextBlock Text="TOTAL:" Foreground="White" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="TotalText" Grid.Column="1" Text="$0.00" Foreground="#34D399" FontSize="20" FontWeight="Bold"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid ColumnDefinitions="*, *" ColumnSpacing="10">
+                                <StackPanel Grid.Column="0" Spacing="4">
+                                    <TextBlock Text="Método de pago" Foreground="#94A3B8" FontSize="11"/>
+                                    <ComboBox x:Name="MetodoPagoBox"
+                                              HorizontalAlignment="Stretch"
+                                              Background="#0B111E"
+                                              Foreground="White"
+                                              BorderBrush="#334155"
+                                              CornerRadius="8"
+                                              SelectionChanged="MetodoPago_Changed">
+                                        <ComboBoxItem Content="Efectivo" IsSelected="True"/>
+                                        <ComboBoxItem Content="Tarjeta"/>
+                                        <ComboBoxItem Content="Transferencia"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBlock Text="Monto recibido ($)" Foreground="#94A3B8" FontSize="11"/>
+                                    <TextBox x:Name="MontoRecibidoBox"
+                                             Classes="posInput"
+                                             Text="0.00"
+                                             TextAlignment="Right"
+                                             TextChanged="PaymentField_Changed"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*, Auto">
+                                <TextBlock Text="Cambio:" Foreground="#94A3B8" FontSize="13" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="CambioText" Grid.Column="1" Text="$0.00" Foreground="#60A5FA" FontSize="15" FontWeight="Bold"/>
+                            </Grid>
+
+                            <Border x:Name="StatusBanner"
+                                    IsVisible="False"
+                                    CornerRadius="8"
+                                    Padding="10">
+                                <TextBlock x:Name="StatusText" TextWrapping="Wrap" FontSize="12"/>
+                            </Border>
+
+                            <Button Content="Cobrar y Finalizar Venta"
+                                    Classes="primaryBtn"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Click="Checkout_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- PANEL 2: HISTORIAL DE VENTAS -->
+            <Grid x:Name="HistorialPanel" Grid.Row="1" IsVisible="False" ColumnDefinitions="1.2*, 16, 1*">
+                <Border Grid.Column="0"
+                        Background="#111722"
+                        BorderBrush="#1F293A"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="16">
+                    <Grid RowDefinitions="Auto, *">
+                        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,12">
+                            <TextBlock Text="Ventas Registradas"
+                                       FontSize="15"
+                                       FontWeight="Bold"
+                                       Foreground="White"
+                                       VerticalAlignment="Center"/>
+                            <Button Grid.Column="1"
+                                    Content="Actualizar"
+                                    Classes="secondaryBtn"
+                                    Click="RefreshHistorial_Click"/>
+                        </Grid>
+                        <ScrollViewer Grid.Row="1">
+                            <StackPanel x:Name="HistorialContainer" Spacing="8"/>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2"
+                        Background="#111722"
+                        BorderBrush="#1F293A"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="16">
+                    <Grid RowDefinitions="Auto, *">
+                        <TextBlock x:Name="DetalleTitleText"
+                                   Grid.Row="0"
+                                   Text="Detalle de Venta"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="White"
+                                   Margin="0,0,0,12"/>
+                        <ScrollViewer Grid.Row="1">
+                            <StackPanel x:Name="DetalleContainer" Spacing="8"/>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+
+        </Grid>
+    </Border>
+</UserControl>

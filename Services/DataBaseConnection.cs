@@ -47,34 +47,40 @@ public static class DataBaseConnection
                 Console.WriteLine($"Schema not found at: {pathSchema}");
             }
 
-            EnsurePrecioColumns(myConnection);
+            EnsureProductColumns(myConnection);
         }
     }
 
-    private static void EnsurePrecioColumns(SqliteConnection conn)
+    private static void EnsureProductColumns(SqliteConnection conn)
     {
+        var requiredColumns = new (string Name, string Definition)[]
+        {
+            ("precio", "REAL NOT NULL DEFAULT 0"),
+            ("stock", "INTEGER NOT NULL DEFAULT 0"),
+            ("codigo", "VARCHAR NOT NULL DEFAULT ''")
+        };
+
         foreach (var table in ProductTables)
         {
-            bool hasPrecio = false;
+            var existing = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
             using (var checkCmd = conn.CreateCommand())
             {
                 checkCmd.CommandText = $"PRAGMA table_info({table});";
                 using var reader = checkCmd.ExecuteReader();
                 while (reader.Read())
                 {
-                    if (string.Equals(reader.GetString(1), "precio", StringComparison.OrdinalIgnoreCase))
-                    {
-                        hasPrecio = true;
-                        break;
-                    }
+                    existing.Add(reader.GetString(1));
                 }
             }
 
-            if (!hasPrecio)
+            foreach (var (name, definition) in requiredColumns)
             {
-                using var alterCmd = conn.CreateCommand();
-                alterCmd.CommandText = $"ALTER TABLE {table} ADD COLUMN precio REAL NOT NULL DEFAULT 0;";
-                alterCmd.ExecuteNonQuery();
+                if (!existing.Contains(name))
+                {
+                    using var alterCmd = conn.CreateCommand();
+                    alterCmd.CommandText = $"ALTER TABLE {table} ADD COLUMN {name} {definition};";
+                    alterCmd.ExecuteNonQuery();
+                }
             }
         }
     }

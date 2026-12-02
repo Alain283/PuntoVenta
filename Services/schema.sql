@@ -9,9 +9,11 @@ CREATE TABLE IF NOT EXISTS productos (
 CREATE TABLE IF NOT EXISTS camaras_motocicleta (
                                                    id INTEGER PRIMARY KEY AUTOINCREMENT,
                                                    producto_id INTEGER,
+                                                   codigo VARCHAR NOT NULL DEFAULT '',
                                                    marca VARCHAR,
                                                    tamano VARCHAR,
                                                    precio REAL NOT NULL DEFAULT 0,
+                                                   stock INTEGER NOT NULL DEFAULT 0,
                                                    FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -19,9 +21,11 @@ CREATE TABLE IF NOT EXISTS camaras_motocicleta (
 CREATE TABLE IF NOT EXISTS camaras_bicicleta (
                                                  id INTEGER PRIMARY KEY AUTOINCREMENT,
                                                  producto_id INTEGER,
+                                                 codigo VARCHAR NOT NULL DEFAULT '',
                                                  marca VARCHAR,
                                                  tamano VARCHAR,
                                                  precio REAL NOT NULL DEFAULT 0,
+                                                 stock INTEGER NOT NULL DEFAULT 0,
                                                  FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -29,11 +33,13 @@ CREATE TABLE IF NOT EXISTS camaras_bicicleta (
 CREATE TABLE IF NOT EXISTS llantas_motocicleta (
                                                    id INTEGER PRIMARY KEY AUTOINCREMENT,
                                                    producto_id INTEGER,
+                                                   codigo VARCHAR NOT NULL DEFAULT '',
                                                    marca VARCHAR,
                                                    tamano VARCHAR,
                                                    numero_capas VARCHAR,
                                                    modelo VARCHAR,
                                                    precio REAL NOT NULL DEFAULT 0,
+                                                   stock INTEGER NOT NULL DEFAULT 0,
                                                    FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -41,11 +47,13 @@ CREATE TABLE IF NOT EXISTS llantas_motocicleta (
 CREATE TABLE IF NOT EXISTS llantas_carro (
                                              id INTEGER PRIMARY KEY AUTOINCREMENT,
                                              producto_id INTEGER,
+                                             codigo VARCHAR NOT NULL DEFAULT '',
                                              marca VARCHAR,
                                              tamano VARCHAR,
                                              capacidad_maxima VARCHAR,
                                              psi INTEGER,
                                              precio REAL NOT NULL DEFAULT 0,
+                                             stock INTEGER NOT NULL DEFAULT 0,
                                              FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -53,10 +61,12 @@ CREATE TABLE IF NOT EXISTS llantas_carro (
 CREATE TABLE IF NOT EXISTS llantas_bicicleta (
                                                  id INTEGER PRIMARY KEY AUTOINCREMENT,
                                                  producto_id INTEGER,
+                                                 codigo VARCHAR NOT NULL DEFAULT '',
                                                  marca VARCHAR,
                                                  tipo VARCHAR CHECK (tipo IN ('Circular', 'Cuadrado')),
                                                  medida VARCHAR,
                                                  precio REAL NOT NULL DEFAULT 0,
+                                                 stock INTEGER NOT NULL DEFAULT 0,
                                                  FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -66,4 +76,35 @@ CREATE TABLE IF NOT EXISTS Usuarios (
                                         nombre_usuario VARCHAR NOT NULL UNIQUE, -- El UNIQUE evita que haya dos usuarios con el mismo nombre
                                         contrasena VARCHAR NOT NULL,
                                         rol VARCHAR NOT NULL CHECK (rol IN ('Admin', 'Vendedor')) -- Solo permite estos dos roles
+);
+
+-- 8. Tabla de Ventas (Cabecera)
+CREATE TABLE IF NOT EXISTS ventas (
+                                      id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                      folio VARCHAR NOT NULL,
+                                      fecha VARCHAR NOT NULL,
+                                      usuario_id INTEGER,
+                                      metodo_pago VARCHAR NOT NULL DEFAULT 'Efectivo',
+                                      subtotal REAL NOT NULL DEFAULT 0,
+                                      descuento REAL NOT NULL DEFAULT 0,
+                                      total REAL NOT NULL DEFAULT 0,
+                                      monto_recibido REAL NOT NULL DEFAULT 0,
+                                      cambio REAL NOT NULL DEFAULT 0,
+                                      estado VARCHAR NOT NULL DEFAULT 'Completada',
+                                      FOREIGN KEY (usuario_id) REFERENCES Usuarios(id) ON DELETE SET NULL
+);
+
+-- 9. Detalle de Ventas (Partidas)
+CREATE TABLE IF NOT EXISTS detalle_ventas (
+                                              id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                              venta_id INTEGER NOT NULL,
+                                              producto_id INTEGER,
+                                              tabla_origen VARCHAR NOT NULL,
+                                              registro_id INTEGER NOT NULL,
+                                              descripcion VARCHAR NOT NULL,
+                                              cantidad INTEGER NOT NULL,
+                                              precio_unitario REAL NOT NULL,
+                                              subtotal REAL NOT NULL,
+                                              FOREIGN KEY (venta_id) REFERENCES ventas(id) ON DELETE CASCADE,
+                                              FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE SET NULL
 );

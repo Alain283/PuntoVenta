@@ -169,6 +169,83 @@
                     </StackPanel>
                 </Border>
 
+                <!-- Panel Confirmación de Administrador al Editar -->
+                <Border x:Name="AdminAuthPanel"
+                        IsVisible="False"
+                        Background="#172033"
+                        BorderBrush="#F59E0B"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="20">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Autorización de Administrador Requerida"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Foreground="#FBBF24"/>
+                        <TextBlock x:Name="AdminAuthSubtitleText"
+                                   Text="Ingresa la contraseña del administrador para continuar. Después de 3 intentos fallidos la operación se cancelará."
+                                   FontSize="12"
+                                   Foreground="#CBD5E1"
+                                   TextWrapping="Wrap"/>
+                        <TextBox x:Name="AdminPasswordBox"
+                                 PlaceholderText="Contraseña de administrador"
+                                 PasswordChar="•"
+                                 Background="#0B111E"
+                                 Foreground="White"
+                                 BorderBrush="#334155"
+                                 CornerRadius="8"
+                                 Padding="10,8"
+                                 MaxWidth="360"
+                                 HorizontalAlignment="Left"
+                                 KeyDown="AdminPasswordBox_KeyDown"/>
+                        <Border x:Name="AdminAuthErrorBorder"
+                                IsVisible="False"
+                                Background="#3B1219"
+                                BorderBrush="#EF4444"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="10,8">
+                            <TextBlock x:Name="AdminAuthErrorText"
+                                       Foreground="#FCA5A5"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"/>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                            <Button Content="Cancelar"
+                                    Classes="secondaryBtn"
+                                    Click="CancelAdminAuth_Click"/>
+                            <Button x:Name="AdminAuthConfirmBtn"
+                                    Content="Confirmar y Guardar"
+                                    Classes="primaryBtn"
+                                    Click="ConfirmAdminAuth_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Aviso de cambios descartados / estado -->
+                <Border x:Name="NoticeBanner"
+                        IsVisible="False"
+                        Background="#3B1219"
+                        BorderBrush="#EF4444"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="12,10">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <TextBlock x:Name="NoticeBannerText"
+                                   Grid.Column="0"
+                                   Foreground="#FCA5A5"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="Wrap"/>
+                        <Button Grid.Column="1"
+                                Content="Cerrar"
+                                Classes="secondaryBtn"
+                                Margin="12,0,0,0"
+                                Click="CloseNoticeBanner_Click"/>
+                    </Grid>
+                </Border>
+
                 <!-- Panel Confirmación de Eliminación -->
                 <Border x:Name="DeleteConfirmPanel"
                         IsVisible="False"

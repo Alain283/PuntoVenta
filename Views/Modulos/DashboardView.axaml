@@ -108,6 +108,24 @@
                         </StackPanel>
                     </Border>
 
+                    <Border Background="#111722" BorderBrush="#1F293A" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="VENTAS REALIZADAS" FontSize="11" FontWeight="Bold" Foreground="#94A3B8"/>
+                            <TextBlock x:Name="TotalVentasText" Text="0" FontSize="28" FontWeight="Bold" Foreground="#34D399"/>
+                            <TextBlock Text="Tabla: ventas" FontSize="11" Foreground="#64748B"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="#111722" BorderBrush="#1F293A" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="INGRESOS TOTALES" FontSize="11" FontWeight="Bold" Foreground="#94A3B8"/>
+                            <TextBlock x:Name="IngresosTotalesText" Text="$0.00" FontSize="28" FontWeight="Bold" Foreground="#34D399"/>
+                            <TextBlock Text="Ventas completadas" FontSize="11" Foreground="#64748B"/>
+                        </StackPanel>
+                    </Border>
+
                 </WrapPanel>
             </StackPanel>
         </ScrollViewer>

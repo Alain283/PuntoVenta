@@ -4,9 +4,11 @@ using System.Globalization;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PuntoVenta.Services;
 
 namespace PuntoVenta.Views.Components;
 
@@ -50,14 +52,25 @@ public class CrudConfig
     public Action<object?, Dictionary<string, string>> SaveItem { get; init; } = (_, _) => { };
     public Action<object> DeleteItem { get; init; } = _ => { };
     public Func<object, string> DescribeItem { get; init; } = _ => "este registro";
+    public bool RequireAdminPasswordOnEdit { get; init; } = false;
 }
 
 public partial class CrudTableView : UserControl
 {
+    private enum PendingAuthAction
+    {
+        None,
+        Edit,
+        Delete
+    }
+
     private CrudConfig? _config;
     private List<object> _allItems = new();
     private object? _editingItem;
     private object? _pendingDeleteItem;
+    private Dictionary<string, string>? _pendingEditValues;
+    private PendingAuthAction _pendingAuthAction = PendingAuthAction.None;
+    private int _adminFailedAttempts;
     private readonly Dictionary<string, Control> _fieldControls = new();
 
     public CrudTableView()
@@ -291,6 +304,10 @@ public partial class CrudTableView : UserControl
     {
         if (_config == null) return;
         _editingItem = null;
+        _pendingEditValues = null;
+        _adminFailedAttempts = 0;
+        AdminAuthPanel.IsVisible = false;
+        NoticeBanner.IsVisible = false;
         DeleteConfirmPanel.IsVisible = false;
         FormErrorBorder.IsVisible = false;
         FormTitleText.Text = "Agregar nuevo registro";
@@ -310,6 +327,10 @@ public partial class CrudTableView : UserControl
     {
         if (_config == null) return;
         _editingItem = item;
+        _pendingEditValues = null;
+        _adminFailedAttempts = 0;
+        AdminAuthPanel.IsVisible = false;
+        NoticeBanner.IsVisible = false;
         DeleteConfirmPanel.IsVisible = false;
         FormErrorBorder.IsVisible = false;
         FormTitleText.Text = $"Editar {_config.DescribeItem(item)}";
@@ -335,6 +356,10 @@ public partial class CrudTableView : UserControl
     {
         if (_config == null) return;
         _pendingDeleteItem = item;
+        _pendingAuthAction = PendingAuthAction.None;
+        _adminFailedAttempts = 0;
+        AdminAuthPanel.IsVisible = false;
+        NoticeBanner.IsVisible = false;
         FormPanel.IsVisible = false;
         DeleteConfirmText.Text = $"¿Seguro que deseas eliminar {_config.DescribeItem(item)}?";
         DeleteConfirmPanel.IsVisible = true;
@@ -349,8 +374,11 @@ public partial class CrudTableView : UserControl
     private void CancelForm_Click(object? sender, RoutedEventArgs e)
     {
         FormPanel.IsVisible = false;
+        AdminAuthPanel.IsVisible = false;
         FormErrorBorder.IsVisible = false;
         _editingItem = null;
+        _pendingEditValues = null;
+        _adminFailedAttempts = 0;
     }
 
     private void SaveForm_Click(object? sender, RoutedEventArgs e)
@@ -392,18 +420,127 @@ public partial class CrudTableView : UserControl
             values[field.Key] = raw;
         }
 
+        if (_config.RequireAdminPasswordOnEdit && _editingItem != null)
+        {
+            _pendingEditValues = values;
+            OpenAdminAuthPrompt(
+                PendingAuthAction.Edit,
+                "Ingresa la contraseña del administrador para guardar los cambios del producto. Después de 3 intentos fallidos los cambios se descartarán.",
+                "Confirmar y Guardar");
+            return;
+        }
+
+        ExecuteSave(values);
+    }
+
+    private void OpenAdminAuthPrompt(PendingAuthAction action, string subtitle, string confirmButtonText)
+    {
+        _pendingAuthAction = action;
+        _adminFailedAttempts = 0;
+        FormErrorBorder.IsVisible = false;
+        AdminPasswordBox.Text = string.Empty;
+        AdminAuthErrorBorder.IsVisible = false;
+        AdminAuthSubtitleText.Text = subtitle;
+        AdminAuthConfirmBtn.Content = confirmButtonText;
+        AdminAuthPanel.IsVisible = true;
+        AdminPasswordBox.Focus();
+    }
+
+    private void ExecuteSave(Dictionary<string, string> values)
+    {
+        if (_config == null) return;
+
         try
         {
             _config.SaveItem(_editingItem, values);
             FormPanel.IsVisible = false;
+            AdminAuthPanel.IsVisible = false;
             FormErrorBorder.IsVisible = false;
+            AdminAuthErrorBorder.IsVisible = false;
             _editingItem = null;
+            _pendingEditValues = null;
+            _pendingAuthAction = PendingAuthAction.None;
+            _adminFailedAttempts = 0;
             ReloadData();
         }
         catch (Exception ex)
         {
+            AdminAuthPanel.IsVisible = false;
+            _pendingAuthAction = PendingAuthAction.None;
             ShowFormError($"No se pudo guardar: {ex.Message}");
         }
+    }
+
+    private void ConfirmAdminAuth_Click(object? sender, RoutedEventArgs e) => VerifyAndExecuteAuth();
+
+    private void AdminPasswordBox_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            VerifyAndExecuteAuth();
+        }
+    }
+
+    private void VerifyAndExecuteAuth()
+    {
+        if (_pendingAuthAction == PendingAuthAction.None) return;
+
+        string password = AdminPasswordBox.Text ?? string.Empty;
+        if (Authenticate.VerifyAdminPassword(password))
+        {
+            if (_pendingAuthAction == PendingAuthAction.Edit && _pendingEditValues != null)
+            {
+                ExecuteSave(_pendingEditValues);
+            }
+            else if (_pendingAuthAction == PendingAuthAction.Delete)
+            {
+                ExecuteDelete();
+            }
+            return;
+        }
+
+        _adminFailedAttempts++;
+        AdminPasswordBox.Text = string.Empty;
+
+        if (_adminFailedAttempts >= 3)
+        {
+            var failedAction = _pendingAuthAction;
+            FormPanel.IsVisible = false;
+            DeleteConfirmPanel.IsVisible = false;
+            AdminAuthPanel.IsVisible = false;
+            FormErrorBorder.IsVisible = false;
+            AdminAuthErrorBorder.IsVisible = false;
+            _editingItem = null;
+            _pendingEditValues = null;
+            _pendingDeleteItem = null;
+            _pendingAuthAction = PendingAuthAction.None;
+            _adminFailedAttempts = 0;
+
+            NoticeBannerText.Text = failedAction == PendingAuthAction.Delete
+                ? "Se canceló la eliminación: la contraseña de administrador fue incorrecta 3 veces seguidas."
+                : "Se descartaron los cambios: la contraseña de administrador fue incorrecta 3 veces seguidas.";
+            NoticeBanner.IsVisible = true;
+            return;
+        }
+
+        AdminAuthErrorText.Text = $"Contraseña de administrador incorrecta. Intento {_adminFailedAttempts} de 3.";
+        AdminAuthErrorBorder.IsVisible = true;
+        AdminPasswordBox.Focus();
+    }
+
+    private void CancelAdminAuth_Click(object? sender, RoutedEventArgs e)
+    {
+        AdminAuthPanel.IsVisible = false;
+        AdminAuthErrorBorder.IsVisible = false;
+        AdminPasswordBox.Text = string.Empty;
+        _pendingEditValues = null;
+        _pendingAuthAction = PendingAuthAction.None;
+        _adminFailedAttempts = 0;
+    }
+
+    private void CloseNoticeBanner_Click(object? sender, RoutedEventArgs e)
+    {
+        NoticeBanner.IsVisible = false;
     }
 
     private void ShowFormError(string message)
@@ -415,22 +552,47 @@ public partial class CrudTableView : UserControl
     private void CancelDelete_Click(object? sender, RoutedEventArgs e)
     {
         DeleteConfirmPanel.IsVisible = false;
+        AdminAuthPanel.IsVisible = false;
         _pendingDeleteItem = null;
+        _pendingAuthAction = PendingAuthAction.None;
+        _adminFailedAttempts = 0;
     }
 
     private void ConfirmDelete_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_config == null || _pendingDeleteItem == null) return;
+
+        if (_config.RequireAdminPasswordOnEdit)
+        {
+            OpenAdminAuthPrompt(
+                PendingAuthAction.Delete,
+                "Ingresa la contraseña del administrador para eliminar el producto. Después de 3 intentos fallidos la eliminación se cancelará.",
+                "Confirmar y Eliminar");
+            return;
+        }
+
+        ExecuteDelete();
+    }
+
+    private void ExecuteDelete()
     {
         if (_config == null || _pendingDeleteItem == null) return;
         try
         {
             _config.DeleteItem(_pendingDeleteItem);
             DeleteConfirmPanel.IsVisible = false;
+            AdminAuthPanel.IsVisible = false;
+            AdminAuthErrorBorder.IsVisible = false;
             _pendingDeleteItem = null;
+            _pendingAuthAction = PendingAuthAction.None;
+            _adminFailedAttempts = 0;
             ReloadData();
         }
         catch (Exception ex)
         {
             DeleteConfirmPanel.IsVisible = false;
+            AdminAuthPanel.IsVisible = false;
+            _pendingAuthAction = PendingAuthAction.None;
             ShowFormError($"No se pudo eliminar: {ex.Message}");
             FormPanel.IsVisible = true;
         }
