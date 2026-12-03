@@ -71,6 +71,7 @@ public partial class CrudTableView : UserControl
     private Dictionary<string, string>? _pendingEditValues;
     private PendingAuthAction _pendingAuthAction = PendingAuthAction.None;
     private int _adminFailedAttempts;
+    private bool _isAdminPasswordVisible;
     private readonly Dictionary<string, Control> _fieldControls = new();
 
     public CrudTableView()
@@ -439,10 +440,44 @@ public partial class CrudTableView : UserControl
         _adminFailedAttempts = 0;
         FormErrorBorder.IsVisible = false;
         AdminPasswordBox.Text = string.Empty;
+        ResetAdminPasswordVisibility();
         AdminAuthErrorBorder.IsVisible = false;
         AdminAuthSubtitleText.Text = subtitle;
         AdminAuthConfirmBtn.Content = confirmButtonText;
         AdminAuthPanel.IsVisible = true;
+        AdminPasswordBox.Focus();
+    }
+
+    private void ResetAdminPasswordVisibility()
+    {
+        _isAdminPasswordVisible = false;
+        AdminPasswordBox.PasswordChar = '•';
+        AdminPasswordBox.RevealPassword = false;
+        AdminEyeOpenIcon.IsVisible = true;
+        AdminEyeOffIcon.IsVisible = false;
+        ToolTip.SetTip(ToggleAdminPasswordBtn, "Mostrar contraseña");
+    }
+
+    private void ToggleAdminPassword_OnClick(object? sender, RoutedEventArgs e)
+    {
+        _isAdminPasswordVisible = !_isAdminPasswordVisible;
+
+        string? currentText = AdminPasswordBox.Text;
+        int caret = AdminPasswordBox.CaretIndex;
+
+        AdminPasswordBox.PasswordChar = _isAdminPasswordVisible ? '\0' : '•';
+        AdminPasswordBox.RevealPassword = _isAdminPasswordVisible;
+
+        if (!string.IsNullOrEmpty(currentText))
+        {
+            AdminPasswordBox.Text = string.Empty;
+            AdminPasswordBox.Text = currentText;
+            AdminPasswordBox.CaretIndex = caret;
+        }
+
+        AdminEyeOpenIcon.IsVisible = !_isAdminPasswordVisible;
+        AdminEyeOffIcon.IsVisible = _isAdminPasswordVisible;
+        ToolTip.SetTip(ToggleAdminPasswordBtn, _isAdminPasswordVisible ? "Ocultar contraseña" : "Mostrar contraseña");
         AdminPasswordBox.Focus();
     }
 
@@ -457,6 +492,8 @@ public partial class CrudTableView : UserControl
             AdminAuthPanel.IsVisible = false;
             FormErrorBorder.IsVisible = false;
             AdminAuthErrorBorder.IsVisible = false;
+            AdminPasswordBox.Text = string.Empty;
+            ResetAdminPasswordVisibility();
             _editingItem = null;
             _pendingEditValues = null;
             _pendingAuthAction = PendingAuthAction.None;
@@ -510,6 +547,7 @@ public partial class CrudTableView : UserControl
             AdminAuthPanel.IsVisible = false;
             FormErrorBorder.IsVisible = false;
             AdminAuthErrorBorder.IsVisible = false;
+            ResetAdminPasswordVisibility();
             _editingItem = null;
             _pendingEditValues = null;
             _pendingDeleteItem = null;
@@ -533,6 +571,7 @@ public partial class CrudTableView : UserControl
         AdminAuthPanel.IsVisible = false;
         AdminAuthErrorBorder.IsVisible = false;
         AdminPasswordBox.Text = string.Empty;
+        ResetAdminPasswordVisibility();
         _pendingEditValues = null;
         _pendingAuthAction = PendingAuthAction.None;
         _adminFailedAttempts = 0;
@@ -583,6 +622,8 @@ public partial class CrudTableView : UserControl
             DeleteConfirmPanel.IsVisible = false;
             AdminAuthPanel.IsVisible = false;
             AdminAuthErrorBorder.IsVisible = false;
+            AdminPasswordBox.Text = string.Empty;
+            ResetAdminPasswordVisibility();
             _pendingDeleteItem = null;
             _pendingAuthAction = PendingAuthAction.None;
             _adminFailedAttempts = 0;

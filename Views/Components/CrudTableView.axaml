@@ -51,6 +51,10 @@
             <Setter Property="Background" Value="#DC2626"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
+
+        <Style Selector="Button.revealBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#1E293B"/>
+        </Style>
     </UserControl.Styles>
 
     <Border Padding="24" Background="#0B111E">
@@ -187,17 +191,58 @@
                                    FontSize="12"
                                    Foreground="#CBD5E1"
                                    TextWrapping="Wrap"/>
-                        <TextBox x:Name="AdminPasswordBox"
-                                 PlaceholderText="Contraseña de administrador"
-                                 PasswordChar="•"
-                                 Background="#0B111E"
-                                 Foreground="White"
-                                 BorderBrush="#334155"
-                                 CornerRadius="8"
-                                 Padding="10,8"
-                                 MaxWidth="360"
-                                 HorizontalAlignment="Left"
-                                 KeyDown="AdminPasswordBox_KeyDown"/>
+                        <Border Background="#0B111E"
+                                BorderBrush="#334155"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Width="360"
+                                HorizontalAlignment="Left">
+                            <Grid ColumnDefinitions="*, Auto">
+                                <TextBox x:Name="AdminPasswordBox"
+                                         Grid.Column="0"
+                                         PlaceholderText="Contraseña de administrador"
+                                         PasswordChar="•"
+                                         RevealPassword="False"
+                                         Background="Transparent"
+                                         Foreground="White"
+                                         BorderThickness="0"
+                                         Padding="10,8"
+                                         CaretBrush="White"
+                                         KeyDown="AdminPasswordBox_KeyDown"/>
+                                <Button x:Name="ToggleAdminPasswordBtn"
+                                        Grid.Column="1"
+                                        Classes="revealBtn"
+                                        Focusable="False"
+                                        Click="ToggleAdminPassword_OnClick"
+                                        ToolTip.Tip="Mostrar contraseña"
+                                        Background="Transparent"
+                                        BorderThickness="0"
+                                        CornerRadius="6"
+                                        Width="34"
+                                        Height="34"
+                                        Margin="0,0,4,0"
+                                        Padding="0"
+                                        HorizontalContentAlignment="Center"
+                                        VerticalContentAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Cursor="Hand">
+                                    <Grid>
+                                        <PathIcon x:Name="AdminEyeOpenIcon"
+                                                  IsVisible="True"
+                                                  Data="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"
+                                                  Foreground="#94A3B8"
+                                                  Width="17"
+                                                  Height="17"/>
+                                        <PathIcon x:Name="AdminEyeOffIcon"
+                                                  IsVisible="False"
+                                                  Data="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"
+                                                  Foreground="#60A5FA"
+                                                  Width="17"
+                                                  Height="17"/>
+                                    </Grid>
+                                </Button>
+                            </Grid>
+                        </Border>
                         <Border x:Name="AdminAuthErrorBorder"
                                 IsVisible="False"
                                 Background="#3B1219"

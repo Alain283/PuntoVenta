@@ -9,6 +9,8 @@ namespace PuntoVenta.Views;
 
 public partial class MainWindow : Window
 {
+    private bool _isPasswordVisible;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -61,5 +63,29 @@ public partial class MainWindow : Window
         {
             IniciarSesion();
         }
+    }
+
+    private void TogglePassword_OnClick(object? sender, RoutedEventArgs e)
+    {
+        _isPasswordVisible = !_isPasswordVisible;
+
+        string? currentText = Password.Text;
+        int caret = Password.CaretIndex;
+
+        Password.PasswordChar = _isPasswordVisible ? '\0' : '•';
+        Password.RevealPassword = _isPasswordVisible;
+
+        // Forzar regeneración del TextLayout interno de Avalonia al ocultar o mostrar
+        if (!string.IsNullOrEmpty(currentText))
+        {
+            Password.Text = string.Empty;
+            Password.Text = currentText;
+            Password.CaretIndex = caret;
+        }
+
+        EyeOpenIcon.IsVisible = !_isPasswordVisible;
+        EyeOffIcon.IsVisible = _isPasswordVisible;
+        ToolTip.SetTip(TogglePasswordBtn, _isPasswordVisible ? "Ocultar contraseña" : "Mostrar contraseña");
+        Password.Focus();
     }
 }
