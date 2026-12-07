@@ -1,0 +1,476 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
+
+namespace PuntoVenta.Views.Modulos;
+
+public partial class CalculadoraView : UserControl
+{
+    private sealed record HistoryEntry(string Expression, string Result);
+
+    private const int MaxHistory = 16;
+    private static readonly List<HistoryEntry> _sessionHistory = new();
+
+    private string _currentInput = "0";
+    private decimal? _storedValue;
+    private string? _pendingOperator;
+    private bool _resetOnNextDigit;
+    private bool _hasError;
+
+    public CalculadoraView()
+    {
+        InitializeComponent();
+
+        AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(TextInputEvent, OnPreviewTextInput, RoutingStrategies.Tunnel);
+
+        AttachedToVisualTree += (_, _) => Focus();
+        RenderHistory();
+        UpdateDisplay();
+    }
+
+    public static void ClearSessionHistory()
+    {
+        _sessionHistory.Clear();
+    }
+
+    private void UpdateDisplay()
+    {
+        DisplayText.Text = _currentInput;
+        if (_storedValue.HasValue && !string.IsNullOrEmpty(_pendingOperator))
+        {
+            ExpressionText.Text = $"{FormatNumber(_storedValue.Value)} {FormatOperatorSymbol(_pendingOperator)}";
+        }
+        else
+        {
+            ExpressionText.Text = string.Empty;
+        }
+    }
+
+    private static string FormatOperatorSymbol(string op) => op switch
+    {
+        "/" => "÷",
+        "*" => "×",
+        "-" => "−",
+        "+" => "+",
+        _ => op
+    };
+
+    private static string FormatNumber(decimal value)
+    {
+        return value.ToString("0.##########", CultureInfo.InvariantCulture);
+    }
+
+    private void AppendDigit(string digit)
+    {
+        if (_hasError)
+        {
+            ClearAllState();
+        }
+
+        if (_resetOnNextDigit || _currentInput == "0")
+        {
+            _currentInput = digit;
+            _resetOnNextDigit = false;
+        }
+        else if (_currentInput.Length < 18)
+        {
+            _currentInput += digit;
+        }
+
+        UpdateDisplay();
+    }
+
+    private void AppendDecimal()
+    {
+        if (_hasError)
+        {
+            ClearAllState();
+        }
+
+        if (_resetOnNextDigit)
+        {
+            _currentInput = "0.";
+            _resetOnNextDigit = false;
+        }
+        else if (!_currentInput.Contains('.'))
+        {
+            _currentInput += ".";
+        }
+
+        UpdateDisplay();
+    }
+
+    private void ApplyOperator(string op)
+    {
+        if (_hasError)
+        {
+            ClearAllState();
+        }
+
+        if (!decimal.TryParse(_currentInput, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal currentVal))
+            return;
+
+        if (_storedValue.HasValue && !string.IsNullOrEmpty(_pendingOperator) && !_resetOnNextDigit)
+        {
+            if (!EvaluatePending(currentVal, recordHistory: true))
+                return;
+        }
+        else
+        {
+            _storedValue = currentVal;
+        }
+
+        _pendingOperator = op;
+        _resetOnNextDigit = true;
+        UpdateDisplay();
+    }
+
+    private void EvaluateEquals()
+    {
+        if (_hasError)
+        {
+            ClearAllState();
+            UpdateDisplay();
+            return;
+        }
+
+        if (!_storedValue.HasValue || string.IsNullOrEmpty(_pendingOperator))
+            return;
+
+        if (!decimal.TryParse(_currentInput, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal currentVal))
+            return;
+
+        if (EvaluatePending(currentVal, recordHistory: true))
+        {
+            _pendingOperator = null;
+            _storedValue = null;
+            _resetOnNextDigit = true;
+            UpdateDisplay();
+        }
+    }
+
+    private bool EvaluatePending(decimal rightOperand, bool recordHistory)
+    {
+        if (!_storedValue.HasValue || string.IsNullOrEmpty(_pendingOperator))
+            return false;
+
+        decimal left = _storedValue.Value;
+        decimal result;
+
+        try
+        {
+            result = _pendingOperator switch
+            {
+                "+" => left + rightOperand,
+                "-" => left - rightOperand,
+                "*" => left * rightOperand,
+                "/" => rightOperand == 0
+                    ? throw new DivideByZeroException()
+                    : left / rightOperand,
+                _ => rightOperand
+            };
+        }
+        catch (DivideByZeroException)
+        {
+            _currentInput = "Error: ÷ entre 0";
+            _storedValue = null;
+            _pendingOperator = null;
+            _resetOnNextDigit = true;
+            _hasError = true;
+            UpdateDisplay();
+            return false;
+        }
+        catch (OverflowException)
+        {
+            _currentInput = "Error: Desbordamiento";
+            _storedValue = null;
+            _pendingOperator = null;
+            _resetOnNextDigit = true;
+            _hasError = true;
+            UpdateDisplay();
+            return false;
+        }
+
+        string formattedResult = FormatNumber(result);
+        if (recordHistory)
+        {
+            string expr = $"{FormatNumber(left)} {FormatOperatorSymbol(_pendingOperator)} {FormatNumber(rightOperand)}";
+            AddToHistory(expr, formattedResult);
+        }
+
+        _storedValue = result;
+        _currentInput = formattedResult;
+        return true;
+    }
+
+    private void AddToHistory(string expression, string result)
+    {
+        _sessionHistory.Insert(0, new HistoryEntry(expression, result));
+        if (_sessionHistory.Count > MaxHistory)
+        {
+            _sessionHistory.RemoveRange(MaxHistory, _sessionHistory.Count - MaxHistory);
+        }
+        RenderHistory();
+    }
+
+    private void RenderHistory()
+    {
+        HistoryContainer.Children.Clear();
+        HistoryCountText.Text = $"{_sessionHistory.Count} / {MaxHistory} operaciones";
+        EmptyHistoryText.IsVisible = _sessionHistory.Count == 0;
+
+        foreach (var entry in _sessionHistory)
+        {
+            var exprText = new TextBlock
+            {
+                Text = entry.Expression,
+                Foreground = Brush.Parse("#94A3B8"),
+                FontSize = 12,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            };
+
+            var resText = new TextBlock
+            {
+                Text = $"= {entry.Result}",
+                Foreground = Brushes.White,
+                FontSize = 16,
+                FontWeight = FontWeight.Bold,
+                HorizontalAlignment = HorizontalAlignment.Right
+            };
+
+            var stack = new StackPanel { Spacing = 2 };
+            stack.Children.Add(exprText);
+            stack.Children.Add(resText);
+
+            var itemBtn = new Button
+            {
+                Background = Brush.Parse("#0B111E"),
+                BorderBrush = Brush.Parse("#1E293B"),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(8),
+                Padding = new Thickness(12, 8),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                Cursor = new Cursor(StandardCursorType.Hand),
+                Content = stack
+            };
+
+            string resultCopy = entry.Result;
+            itemBtn.Click += (_, _) =>
+            {
+                _hasError = false;
+                _currentInput = resultCopy;
+                _resetOnNextDigit = true;
+                UpdateDisplay();
+                Focus();
+            };
+
+            HistoryContainer.Children.Add(itemBtn);
+        }
+    }
+
+    private void ClearAllState()
+    {
+        _currentInput = "0";
+        _storedValue = null;
+        _pendingOperator = null;
+        _resetOnNextDigit = false;
+        _hasError = false;
+    }
+
+    private void Backspace()
+    {
+        if (_hasError || _resetOnNextDigit)
+        {
+            ClearAllState();
+            UpdateDisplay();
+            return;
+        }
+
+        if (_currentInput.Length <= 1 || (_currentInput.Length == 2 && _currentInput.StartsWith('-')))
+        {
+            _currentInput = "0";
+        }
+        else
+        {
+            _currentInput = _currentInput[..^1];
+        }
+
+        UpdateDisplay();
+    }
+
+    private void ToggleSign()
+    {
+        if (_hasError || _currentInput == "0")
+            return;
+
+        _currentInput = _currentInput.StartsWith('-')
+            ? _currentInput[1..]
+            : "-" + _currentInput;
+        UpdateDisplay();
+    }
+
+    // ==================== EVENTOS DE BOTONES ====================
+    private void Digit_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string d })
+        {
+            AppendDigit(d);
+            Focus();
+        }
+    }
+
+    private void Operator_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string op })
+        {
+            ApplyOperator(op);
+            Focus();
+        }
+    }
+
+    private void Decimal_Click(object? sender, RoutedEventArgs e)
+    {
+        AppendDecimal();
+        Focus();
+    }
+
+    private void Equals_Click(object? sender, RoutedEventArgs e)
+    {
+        EvaluateEquals();
+        Focus();
+    }
+
+    private void ClearAll_Click(object? sender, RoutedEventArgs e)
+    {
+        ClearAllState();
+        UpdateDisplay();
+        Focus();
+    }
+
+    private void ClearEntry_Click(object? sender, RoutedEventArgs e)
+    {
+        if (_hasError)
+        {
+            ClearAllState();
+        }
+        else
+        {
+            _currentInput = "0";
+            _resetOnNextDigit = false;
+        }
+        UpdateDisplay();
+        Focus();
+    }
+
+    private void Backspace_Click(object? sender, RoutedEventArgs e)
+    {
+        Backspace();
+        Focus();
+    }
+
+    private void ToggleSign_Click(object? sender, RoutedEventArgs e)
+    {
+        ToggleSign();
+        Focus();
+    }
+
+    private void ClearHistory_Click(object? sender, RoutedEventArgs e)
+    {
+        _sessionHistory.Clear();
+        RenderHistory();
+        Focus();
+    }
+
+    // ==================== ENTRADA POR TECLADO ====================
+    private void OnPreviewTextInput(object? sender, TextInputEventArgs e)
+    {
+        if (string.IsNullOrEmpty(e.Text))
+            return;
+
+        foreach (char ch in e.Text)
+        {
+            if (ch is >= '0' and <= '9')
+            {
+                AppendDigit(ch.ToString());
+                e.Handled = true;
+            }
+            else if (ch is '+' or '-' or '*' or '/')
+            {
+                ApplyOperator(ch.ToString());
+                e.Handled = true;
+            }
+            else if (ch is '.' or ',')
+            {
+                AppendDecimal();
+                e.Handled = true;
+            }
+            else if (ch == '=')
+            {
+                EvaluateEquals();
+                e.Handled = true;
+            }
+        }
+    }
+
+    private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Enter:
+                EvaluateEquals();
+                e.Handled = true;
+                break;
+            case Key.Back:
+                Backspace();
+                e.Handled = true;
+                break;
+            case Key.Escape:
+            case Key.Delete:
+                ClearAllState();
+                UpdateDisplay();
+                e.Handled = true;
+                break;
+            case Key.Add:
+                ApplyOperator("+");
+                e.Handled = true;
+                break;
+            case Key.Subtract:
+                ApplyOperator("-");
+                e.Handled = true;
+                break;
+            case Key.Multiply:
+                ApplyOperator("*");
+                e.Handled = true;
+                break;
+            case Key.Divide:
+                ApplyOperator("/");
+                e.Handled = true;
+                break;
+            case Key.Decimal:
+                AppendDecimal();
+                e.Handled = true;
+                break;
+            case Key.NumPad0:
+            case Key.NumPad1:
+            case Key.NumPad2:
+            case Key.NumPad3:
+            case Key.NumPad4:
+            case Key.NumPad5:
+            case Key.NumPad6:
+            case Key.NumPad7:
+            case Key.NumPad8:
+            case Key.NumPad9:
+                AppendDigit(((int)(e.Key - Key.NumPad0)).ToString());
+                e.Handled = true;
+                break;
+        }
+    }
+}

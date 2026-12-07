@@ -26,6 +26,7 @@ public partial class MenuWindow : Window
     // VINCULACIÓN DIRECTA A CADA MÓDULO
     // ==========================================
     private void IrDashboard_Click(object? sender, RoutedEventArgs e)    => ModuleContainer.Content = new DashboardView();
+    private void IrCalculadora_Click(object? sender, RoutedEventArgs e)  => ModuleContainer.Content = new CalculadoraView();
     private void IrVentas_Click(object? sender, RoutedEventArgs e)       => ModuleContainer.Content = new VentasView();
     private void IrLlantasCarro_Click(object? sender, RoutedEventArgs e) => ModuleContainer.Content = new LlantasCarroView();
     private void IrLlantasMoto_Click(object? sender, RoutedEventArgs e)  => ModuleContainer.Content = new LlantasMotoView();

@@ -1,0 +1,232 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="PuntoVenta.Views.Modulos.CalculadoraView"
+             Focusable="True">
+
+    <UserControl.Styles>
+        <Style Selector="Button.calcNum">
+            <Setter Property="Background" Value="#162032"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.calcNum:pointerover">
+            <Setter Property="Background" Value="#1E293B"/>
+        </Style>
+
+        <Style Selector="Button.calcOp">
+            <Setter Property="Background" Value="#1E2A44"/>
+            <Setter Property="Foreground" Value="#60A5FA"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.calcOp:pointerover">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <Style Selector="Button.calcUtil">
+            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.calcUtil:pointerover">
+            <Setter Property="Background" Value="#334155"/>
+        </Style>
+
+        <Style Selector="Button.calcEquals">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.calcEquals:pointerover">
+            <Setter Property="Background" Value="#3B82F6"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Padding="24" Background="#0B111E">
+        <Grid RowDefinitions="Auto, *">
+
+            <!-- Encabezado del Módulo -->
+            <Border Grid.Row="0"
+                    Background="#111722"
+                    BorderBrush="#1F293A"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="20"
+                    Margin="0,0,0,16">
+                <Grid ColumnDefinitions="Auto, *">
+                    <Border Grid.Column="0"
+                            Background="#1E2A44"
+                            CornerRadius="10"
+                            Width="44" Height="44"
+                            Margin="0,0,16,0">
+                        <PathIcon Data="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2zm4 8h-2v-6h2v6zm0-8h-2V7h2v2zm-8 8H6v-2h4v2zm0-4H6v-2h4v2zm0-4H6V7h4v2z"
+                                  Foreground="#60A5FA"
+                                  Width="20" Height="20"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                        <TextBlock Text="Módulo: Calculadora Básica"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="White"/>
+                        <TextBlock Text="Usa los botones o el teclado numérico (0-9, +, -, *, /, Enter, Backspace, Esc). Historial de las últimas 16 operaciones en esta sesión."
+                                   FontSize="12"
+                                   Foreground="#94A3B8"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Contenido Principal: Historial (Izquierda) + Calculadora (Derecha) -->
+            <Grid Grid.Row="1" ColumnDefinitions="320, *" ColumnSpacing="20">
+
+                <!-- Panel Izquierdo: Historial de la Sesión (últimas 16) -->
+                <Border Grid.Column="0"
+                        Background="#111722"
+                        BorderBrush="#1F293A"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="16">
+                    <Grid RowDefinitions="Auto, *">
+                        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,12">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Text="Historial de Sesión"
+                                           FontSize="15"
+                                           FontWeight="Bold"
+                                           Foreground="White"/>
+                                <TextBlock x:Name="HistoryCountText"
+                                           Text="0 / 16 operaciones"
+                                           FontSize="11"
+                                           Foreground="#64748B"/>
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Content="Limpiar"
+                                    Background="#1E293B"
+                                    Foreground="#CBD5E1"
+                                    FontSize="12"
+                                    Padding="10,6"
+                                    CornerRadius="6"
+                                    Cursor="Hand"
+                                    VerticalAlignment="Center"
+                                    Click="ClearHistory_Click"/>
+                        </Grid>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="HistoryContainer" Spacing="8"/>
+                        </ScrollViewer>
+
+                        <TextBlock x:Name="EmptyHistoryText"
+                                   Grid.Row="1"
+                                   Text="Aún no hay operaciones en esta sesión."
+                                   Foreground="#64748B"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+                <!-- Panel Derecho: Calculadora -->
+                <Border Grid.Column="1"
+                        Background="#111722"
+                        BorderBrush="#1F293A"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="24">
+                    <Grid RowDefinitions="Auto, *" RowSpacing="18" MaxWidth="480" HorizontalAlignment="Stretch">
+
+                        <!-- Pantalla / Display -->
+                        <Border Grid.Row="0"
+                                Background="#0B111E"
+                                BorderBrush="#1E293B"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="18,16">
+                            <StackPanel Spacing="6">
+                                <TextBlock x:Name="ExpressionText"
+                                           Text=""
+                                           FontSize="14"
+                                           Foreground="#64748B"
+                                           HorizontalAlignment="Right"
+                                           MinHeight="20"/>
+                                <TextBlock x:Name="DisplayText"
+                                           Text="0"
+                                           FontSize="36"
+                                           FontWeight="Bold"
+                                           Foreground="White"
+                                           HorizontalAlignment="Right"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Teclado de Botones -->
+                        <Grid Grid.Row="1"
+                              RowDefinitions="*, *, *, *, *"
+                              ColumnDefinitions="*, *, *, *"
+                              RowSpacing="10"
+                              ColumnSpacing="10">
+
+                            <!-- Fila 0 -->
+                            <Button Grid.Row="0" Grid.Column="0" Content="C" Classes="calcUtil" Click="ClearAll_Click"/>
+                            <Button Grid.Row="0" Grid.Column="1" Content="CE" Classes="calcUtil" Click="ClearEntry_Click"/>
+                            <Button Grid.Row="0" Grid.Column="2" Content="⌫" Classes="calcUtil" Click="Backspace_Click"/>
+                            <Button Grid.Row="0" Grid.Column="3" Content="÷" Classes="calcOp" Tag="/" Click="Operator_Click"/>
+
+                            <!-- Fila 1 -->
+                            <Button Grid.Row="1" Grid.Column="0" Content="7" Classes="calcNum" Tag="7" Click="Digit_Click"/>
+                            <Button Grid.Row="1" Grid.Column="1" Content="8" Classes="calcNum" Tag="8" Click="Digit_Click"/>
+                            <Button Grid.Row="1" Grid.Column="2" Content="9" Classes="calcNum" Tag="9" Click="Digit_Click"/>
+                            <Button Grid.Row="1" Grid.Column="3" Content="×" Classes="calcOp" Tag="*" Click="Operator_Click"/>
+
+                            <!-- Fila 2 -->
+                            <Button Grid.Row="2" Grid.Column="0" Content="4" Classes="calcNum" Tag="4" Click="Digit_Click"/>
+                            <Button Grid.Row="2" Grid.Column="1" Content="5" Classes="calcNum" Tag="5" Click="Digit_Click"/>
+                            <Button Grid.Row="2" Grid.Column="2" Content="6" Classes="calcNum" Tag="6" Click="Digit_Click"/>
+                            <Button Grid.Row="2" Grid.Column="3" Content="−" Classes="calcOp" Tag="-" Click="Operator_Click"/>
+
+                            <!-- Fila 3 -->
+                            <Button Grid.Row="3" Grid.Column="0" Content="1" Classes="calcNum" Tag="1" Click="Digit_Click"/>
+                            <Button Grid.Row="3" Grid.Column="1" Content="2" Classes="calcNum" Tag="2" Click="Digit_Click"/>
+                            <Button Grid.Row="3" Grid.Column="2" Content="3" Classes="calcNum" Tag="3" Click="Digit_Click"/>
+                            <Button Grid.Row="3" Grid.Column="3" Content="+" Classes="calcOp" Tag="+" Click="Operator_Click"/>
+
+                            <!-- Fila 4 -->
+                            <Button Grid.Row="4" Grid.Column="0" Content="±" Classes="calcUtil" Click="ToggleSign_Click"/>
+                            <Button Grid.Row="4" Grid.Column="1" Content="0" Classes="calcNum" Tag="0" Click="Digit_Click"/>
+                            <Button Grid.Row="4" Grid.Column="2" Content="." Classes="calcNum" Click="Decimal_Click"/>
+                            <Button Grid.Row="4" Grid.Column="3" Content="=" Classes="calcEquals" Click="Equals_Click"/>
+
+                        </Grid>
+                    </Grid>
+                </Border>
+
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>
