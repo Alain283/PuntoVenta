@@ -20,6 +20,7 @@ public partial class CalculadoraView : UserControl
     private string _currentInput = "0";
     private decimal? _storedValue;
     private string? _pendingOperator;
+    private string _pendingExpression = string.Empty;
     private bool _resetOnNextDigit;
     private bool _hasError;
 
@@ -43,14 +44,7 @@ public partial class CalculadoraView : UserControl
     private void UpdateDisplay()
     {
         DisplayText.Text = _currentInput;
-        if (_storedValue.HasValue && !string.IsNullOrEmpty(_pendingOperator))
-        {
-            ExpressionText.Text = $"{FormatNumber(_storedValue.Value)} {FormatOperatorSymbol(_pendingOperator)}";
-        }
-        else
-        {
-            ExpressionText.Text = string.Empty;
-        }
+        ExpressionText.Text = _pendingExpression;
     }
 
     private static string FormatOperatorSymbol(string op) => op switch
@@ -117,14 +111,29 @@ public partial class CalculadoraView : UserControl
         if (!decimal.TryParse(_currentInput, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal currentVal))
             return;
 
-        if (_storedValue.HasValue && !string.IsNullOrEmpty(_pendingOperator) && !_resetOnNextDigit)
+        string opSymbol = FormatOperatorSymbol(op);
+
+        if (_storedValue.HasValue && !string.IsNullOrEmpty(_pendingOperator))
         {
-            if (!EvaluatePending(currentVal, recordHistory: true))
-                return;
+            if (_resetOnNextDigit)
+            {
+                // El usuario cambió el operador antes de ingresar otro número
+                int lastSpace = _pendingExpression.LastIndexOf(' ');
+                _pendingExpression = lastSpace >= 0
+                    ? $"{_pendingExpression[..lastSpace]} {opSymbol}"
+                    : $"{FormatNumber(_storedValue.Value)} {opSymbol}";
+            }
+            else
+            {
+                if (!EvaluatePending(currentVal, recordHistory: false))
+                    return;
+                _pendingExpression = $"{_pendingExpression} {FormatNumber(currentVal)} {opSymbol}";
+            }
         }
         else
         {
             _storedValue = currentVal;
+            _pendingExpression = $"{FormatNumber(currentVal)} {opSymbol}";
         }
 
         _pendingOperator = op;
@@ -147,10 +156,14 @@ public partial class CalculadoraView : UserControl
         if (!decimal.TryParse(_currentInput, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal currentVal))
             return;
 
-        if (EvaluatePending(currentVal, recordHistory: true))
+        string fullExpression = $"{_pendingExpression} {FormatNumber(currentVal)}".Trim();
+
+        if (EvaluatePending(currentVal, recordHistory: false))
         {
+            AddToHistory(fullExpression, _currentInput);
             _pendingOperator = null;
             _storedValue = null;
+            _pendingExpression = string.Empty;
             _resetOnNextDigit = true;
             UpdateDisplay();
         }
@@ -182,6 +195,7 @@ public partial class CalculadoraView : UserControl
             _currentInput = "Error: ÷ entre 0";
             _storedValue = null;
             _pendingOperator = null;
+            _pendingExpression = string.Empty;
             _resetOnNextDigit = true;
             _hasError = true;
             UpdateDisplay();
@@ -192,6 +206,7 @@ public partial class CalculadoraView : UserControl
             _currentInput = "Error: Desbordamiento";
             _storedValue = null;
             _pendingOperator = null;
+            _pendingExpression = string.Empty;
             _resetOnNextDigit = true;
             _hasError = true;
             UpdateDisplay();
@@ -281,6 +296,7 @@ public partial class CalculadoraView : UserControl
         _currentInput = "0";
         _storedValue = null;
         _pendingOperator = null;
+        _pendingExpression = string.Empty;
         _resetOnNextDigit = false;
         _hasError = false;
     }
