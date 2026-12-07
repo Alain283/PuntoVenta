@@ -76,6 +76,9 @@ public partial class LlantasMotoView : UserControl
             DeleteItem = x => InventarioRepository.DeleteLlantaMoto((LlantaMoto)x),
             DescribeItem = x => $"la llanta {((LlantaMoto)x).Marca} {((LlantaMoto)x).Modelo}",
             RequireAdminPasswordOnEdit = true,
+            CanEdit = UserSession.IsAdmin,
+            CanDelete = UserSession.IsAdmin,
+            ReadOnlyNotice = UserSession.IsAdmin ? null : "Modo Vendedor: puedes consultar y agregar productos, pero no modificar ni eliminar productos existentes.",
             SkuSelector = x => ((LlantaMoto)x).Codigo,
             StockSelector = x => ((LlantaMoto)x).Stock,
             AddStockToExisting = (existing, addedStock) =>

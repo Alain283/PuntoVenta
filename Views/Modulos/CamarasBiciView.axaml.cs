@@ -68,6 +68,9 @@ public partial class CamarasBiciView : UserControl
             DeleteItem = x => InventarioRepository.DeleteCamaraBici((CamaraBici)x),
             DescribeItem = x => $"la cámara {((CamaraBici)x).Marca} ({((CamaraBici)x).Tamano})",
             RequireAdminPasswordOnEdit = true,
+            CanEdit = UserSession.IsAdmin,
+            CanDelete = UserSession.IsAdmin,
+            ReadOnlyNotice = UserSession.IsAdmin ? null : "Modo Vendedor: puedes consultar y agregar productos, pero no modificar ni eliminar productos existentes.",
             SkuSelector = x => ((CamaraBici)x).Codigo,
             StockSelector = x => ((CamaraBici)x).Stock,
             AddStockToExisting = (existing, addedStock) =>

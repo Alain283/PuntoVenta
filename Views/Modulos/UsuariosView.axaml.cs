@@ -62,7 +62,11 @@ public partial class UsuariosView : UserControl
                 }
             },
             DeleteItem = x => InventarioRepository.DeleteUsuario((Usuario)x),
-            DescribeItem = x => $"al usuario {((Usuario)x).NombreUsuario}"
+            DescribeItem = x => $"al usuario {((Usuario)x).NombreUsuario}",
+            CanAdd = UserSession.IsAdmin,
+            CanEdit = UserSession.IsAdmin,
+            CanDelete = UserSession.IsAdmin,
+            ReadOnlyNotice = UserSession.IsAdmin ? null : "Modo solo lectura (Vendedor): no tienes permisos para agregar, editar o eliminar usuarios."
         });
     }
 }

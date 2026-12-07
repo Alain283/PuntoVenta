@@ -52,8 +52,10 @@ public partial class MainWindow : Window
         }
 
         // 2. Validar usuario y contraseña con la base de datos
-        if (Authenticate.VerifyUserPassword(selectedUser, inputPassword))
+        var authenticatedUser = Authenticate.AuthenticateUser(selectedUser, inputPassword);
+        if (authenticatedUser != null)
         {
+            UserSession.SetCurrentUser(authenticatedUser);
             ErrorContainer.IsVisible = false;
             var menuWindow = new MenuWindow();
 

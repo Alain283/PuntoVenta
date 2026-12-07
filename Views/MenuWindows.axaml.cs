@@ -1,5 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
+using PuntoVenta.Services;
 using PuntoVenta.Views.Modulos;
 
 namespace PuntoVenta.Views;
@@ -9,6 +11,17 @@ public partial class MenuWindow : Window
     public MenuWindow()
     {
         InitializeComponent();
+
+        if (UserSession.CurrentUser != null)
+        {
+            SessionUserText.Text = UserSession.CurrentUser.NombreUsuario;
+            SessionRoleText.Text = UserSession.CurrentUser.Rol;
+            if (!UserSession.IsAdmin)
+            {
+                SessionRoleBadge.Background = Brush.Parse("#422E1A");
+                SessionRoleText.Foreground = Brush.Parse("#FBBF24");
+            }
+        }
         
         // Módulo que se muestra inicialmente al abrir el menú
         ModuleContainer.Content = new DashboardView();
@@ -40,6 +53,7 @@ public partial class MenuWindow : Window
     /// </summary>
     private void Logout_Click(object? sender, RoutedEventArgs e)
     {
+        PuntoVenta.Services.UserSession.Clear();
         var loginWindow = new MainWindow();
         if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
         {

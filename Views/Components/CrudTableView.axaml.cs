@@ -54,6 +54,10 @@ public class CrudConfig
     public Action<object> DeleteItem { get; init; } = _ => { };
     public Func<object, string> DescribeItem { get; init; } = _ => "este registro";
     public bool RequireAdminPasswordOnEdit { get; init; } = false;
+    public bool CanAdd { get; init; } = true;
+    public bool CanEdit { get; init; } = true;
+    public bool CanDelete { get; init; } = true;
+    public string? ReadOnlyNotice { get; init; }
     public Func<object, string>? SkuSelector { get; init; }
     public Func<object, int>? StockSelector { get; init; }
     public Action<object, int>? AddStockToExisting { get; init; }
@@ -92,6 +96,13 @@ public partial class CrudTableView : UserControl
         TitleText.Text = config.Title;
         SubtitleText.Text = config.Subtitle;
         AddButton.Content = config.AddButtonText;
+        AddButton.IsVisible = config.CanAdd;
+
+        if (!string.IsNullOrWhiteSpace(config.ReadOnlyNotice))
+        {
+            NoticeBannerText.Text = config.ReadOnlyNotice;
+            NoticeBanner.IsVisible = true;
+        }
 
         if (!string.IsNullOrWhiteSpace(config.IconData))
         {
@@ -117,8 +128,11 @@ public partial class CrudTableView : UserControl
                 : new ColumnDefinition(col.WidthStar, GridUnitType.Star));
         }
 
-        // Columna fija para botones de Editar / Eliminar
-        defs.Add(new ColumnDefinition(170, GridUnitType.Pixel));
+        if (_config.CanEdit || _config.CanDelete)
+        {
+            // Columna fija para botones de Editar / Eliminar
+            defs.Add(new ColumnDefinition(170, GridUnitType.Pixel));
+        }
         return defs;
     }
 
@@ -144,18 +158,21 @@ public partial class CrudTableView : UserControl
             TableHeaderGrid.Children.Add(tb);
         }
 
-        var actionsHeader = new TextBlock
+        if (_config.CanEdit || _config.CanDelete)
         {
-            Text = "ACCIONES",
-            Foreground = Brush.Parse("#94A3B8"),
-            FontSize = 11,
-            FontWeight = FontWeight.Bold,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(4, 0)
-        };
-        Grid.SetColumn(actionsHeader, _config.Columns.Count);
-        TableHeaderGrid.Children.Add(actionsHeader);
+            var actionsHeader = new TextBlock
+            {
+                Text = "ACCIONES",
+                Foreground = Brush.Parse("#94A3B8"),
+                FontSize = 11,
+                FontWeight = FontWeight.Bold,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(4, 0)
+            };
+            Grid.SetColumn(actionsHeader, _config.Columns.Count);
+            TableHeaderGrid.Children.Add(actionsHeader);
+        }
     }
 
     private void BuildFormFields()
@@ -270,33 +287,41 @@ public partial class CrudTableView : UserControl
                 rowGrid.Children.Add(cellText);
             }
 
-            var actionsPanel = new StackPanel
+            if (_config.CanEdit || _config.CanDelete)
             {
-                Orientation = Orientation.Horizontal,
-                Spacing = 8,
-                HorizontalAlignment = HorizontalAlignment.Right,
-                VerticalAlignment = VerticalAlignment.Center
-            };
+                var actionsPanel = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 8,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
 
-            var editBtn = new Button
-            {
-                Content = "Editar",
-                Classes = { "editRowBtn" }
-            };
-            editBtn.Click += (_, _) => OpenEditForm(item);
+                if (_config.CanEdit)
+                {
+                    var editBtn = new Button
+                    {
+                        Content = "Editar",
+                        Classes = { "editRowBtn" }
+                    };
+                    editBtn.Click += (_, _) => OpenEditForm(item);
+                    actionsPanel.Children.Add(editBtn);
+                }
 
-            var deleteBtn = new Button
-            {
-                Content = "Eliminar",
-                Classes = { "deleteRowBtn" }
-            };
-            deleteBtn.Click += (_, _) => RequestDelete(item);
+                if (_config.CanDelete)
+                {
+                    var deleteBtn = new Button
+                    {
+                        Content = "Eliminar",
+                        Classes = { "deleteRowBtn" }
+                    };
+                    deleteBtn.Click += (_, _) => RequestDelete(item);
+                    actionsPanel.Children.Add(deleteBtn);
+                }
 
-            actionsPanel.Children.Add(editBtn);
-            actionsPanel.Children.Add(deleteBtn);
-
-            Grid.SetColumn(actionsPanel, _config.Columns.Count);
-            rowGrid.Children.Add(actionsPanel);
+                Grid.SetColumn(actionsPanel, _config.Columns.Count);
+                rowGrid.Children.Add(actionsPanel);
+            }
 
             var rowBorder = new Border
             {
@@ -313,7 +338,7 @@ public partial class CrudTableView : UserControl
 
     private void OpenAddForm()
     {
-        if (_config == null) return;
+        if (_config == null || !_config.CanAdd) return;
         _editingItem = null;
         _matchedSkuItem = null;
         _pendingEditValues = null;
@@ -346,7 +371,7 @@ public partial class CrudTableView : UserControl
 
     private void OpenEditForm(object item)
     {
-        if (_config == null) return;
+        if (_config == null || !_config.CanEdit) return;
         _editingItem = item;
         _matchedSkuItem = null;
         _pendingEditValues = null;
@@ -451,7 +476,7 @@ public partial class CrudTableView : UserControl
 
     private void RequestDelete(object item)
     {
-        if (_config == null) return;
+        if (_config == null || !_config.CanDelete) return;
         _pendingDeleteItem = item;
         _pendingAuthAction = PendingAuthAction.None;
         _adminFailedAttempts = 0;
