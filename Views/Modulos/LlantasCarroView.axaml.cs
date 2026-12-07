@@ -41,7 +41,7 @@ public partial class LlantasCarroView : UserControl
                 new() { Key = "capacidad", Label = "Capacidad Máxima", Getter = x => ((LlantaCarro)x).CapacidadMaxima },
                 new() { Key = "psi", Label = "PSI", Kind = FieldKind.Integer, Getter = x => ((LlantaCarro)x).Psi.ToString() },
                 new() { Key = "precio", Label = "Precio ($)", Kind = FieldKind.Decimal, Getter = x => ((LlantaCarro)x).Precio.ToString("0.00", CultureInfo.InvariantCulture) },
-                new() { Key = "stock", Label = "Stock (Existencias)", Kind = FieldKind.Integer, Getter = x => ((LlantaCarro)x).Stock.ToString() }
+                new() { Key = "stock", Label = "Stock (Existencias)", Kind = FieldKind.Integer, DefaultValue = "1", Getter = x => ((LlantaCarro)x).Stock.ToString() }
             },
             LoadItems = () => InventarioRepository.GetLlantasCarro().Cast<object>().ToList(),
             SaveItem = (existing, values) =>
@@ -75,7 +75,15 @@ public partial class LlantasCarroView : UserControl
             },
             DeleteItem = x => InventarioRepository.DeleteLlantaCarro((LlantaCarro)x),
             DescribeItem = x => $"la llanta {((LlantaCarro)x).Marca} ({((LlantaCarro)x).Tamano})",
-            RequireAdminPasswordOnEdit = true
+            RequireAdminPasswordOnEdit = true,
+            SkuSelector = x => ((LlantaCarro)x).Codigo,
+            StockSelector = x => ((LlantaCarro)x).Stock,
+            AddStockToExisting = (existing, addedStock) =>
+            {
+                var item = (LlantaCarro)existing;
+                item.Stock += addedStock;
+                InventarioRepository.UpdateLlantaCarro(item);
+            }
         });
     }
 }

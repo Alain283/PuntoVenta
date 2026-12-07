@@ -37,7 +37,7 @@ public partial class CamarasMotoView : UserControl
                 new() { Key = "marca", Label = "Marca", Getter = x => ((CamaraMoto)x).Marca },
                 new() { Key = "tamano", Label = "Tamaño", Getter = x => ((CamaraMoto)x).Tamano },
                 new() { Key = "precio", Label = "Precio ($)", Kind = FieldKind.Decimal, Getter = x => ((CamaraMoto)x).Precio.ToString("0.00", CultureInfo.InvariantCulture) },
-                new() { Key = "stock", Label = "Stock (Existencias)", Kind = FieldKind.Integer, Getter = x => ((CamaraMoto)x).Stock.ToString() }
+                new() { Key = "stock", Label = "Stock (Existencias)", Kind = FieldKind.Integer, DefaultValue = "1", Getter = x => ((CamaraMoto)x).Stock.ToString() }
             },
             LoadItems = () => InventarioRepository.GetCamarasMoto().Cast<object>().ToList(),
             SaveItem = (existing, values) =>
@@ -67,7 +67,15 @@ public partial class CamarasMotoView : UserControl
             },
             DeleteItem = x => InventarioRepository.DeleteCamaraMoto((CamaraMoto)x),
             DescribeItem = x => $"la cámara {((CamaraMoto)x).Marca} ({((CamaraMoto)x).Tamano})",
-            RequireAdminPasswordOnEdit = true
+            RequireAdminPasswordOnEdit = true,
+            SkuSelector = x => ((CamaraMoto)x).Codigo,
+            StockSelector = x => ((CamaraMoto)x).Stock,
+            AddStockToExisting = (existing, addedStock) =>
+            {
+                var item = (CamaraMoto)existing;
+                item.Stock += addedStock;
+                InventarioRepository.UpdateCamaraMoto(item);
+            }
         });
     }
 }

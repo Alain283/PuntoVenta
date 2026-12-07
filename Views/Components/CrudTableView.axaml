@@ -149,6 +149,20 @@
                         <WrapPanel x:Name="FormFieldsPanel"
                                    Orientation="Horizontal"/>
 
+                        <Border x:Name="SkuStatusBorder"
+                                IsVisible="False"
+                                Background="#3B1219"
+                                BorderBrush="#EF4444"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,8">
+                            <TextBlock x:Name="SkuStatusText"
+                                       Foreground="#F87171"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       TextWrapping="Wrap"/>
+                        </Border>
+
                         <Border x:Name="FormErrorBorder"
                                 IsVisible="False"
                                 Background="#3B1219"

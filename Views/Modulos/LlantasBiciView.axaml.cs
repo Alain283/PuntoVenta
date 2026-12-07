@@ -46,7 +46,7 @@ public partial class LlantasBiciView : UserControl
                 },
                 new() { Key = "medida", Label = "Medida", Getter = x => ((LlantaBici)x).Medida },
                 new() { Key = "precio", Label = "Precio ($)", Kind = FieldKind.Decimal, Getter = x => ((LlantaBici)x).Precio.ToString("0.00", CultureInfo.InvariantCulture) },
-                new() { Key = "stock", Label = "Stock (Existencias)", Kind = FieldKind.Integer, Getter = x => ((LlantaBici)x).Stock.ToString() }
+                new() { Key = "stock", Label = "Stock (Existencias)", Kind = FieldKind.Integer, DefaultValue = "1", Getter = x => ((LlantaBici)x).Stock.ToString() }
             },
             LoadItems = () => InventarioRepository.GetLlantasBici().Cast<object>().ToList(),
             SaveItem = (existing, values) =>
@@ -78,7 +78,15 @@ public partial class LlantasBiciView : UserControl
             },
             DeleteItem = x => InventarioRepository.DeleteLlantaBici((LlantaBici)x),
             DescribeItem = x => $"la llanta {((LlantaBici)x).Marca} ({((LlantaBici)x).Medida})",
-            RequireAdminPasswordOnEdit = true
+            RequireAdminPasswordOnEdit = true,
+            SkuSelector = x => ((LlantaBici)x).Codigo,
+            StockSelector = x => ((LlantaBici)x).Stock,
+            AddStockToExisting = (existing, addedStock) =>
+            {
+                var item = (LlantaBici)existing;
+                item.Stock += addedStock;
+                InventarioRepository.UpdateLlantaBici(item);
+            }
         });
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.Data.Sqlite;
 using System.IO;
 
@@ -56,13 +57,13 @@ public static class DataBaseConnection
         var requiredColumns = new (string Name, string Definition)[]
         {
             ("precio", "REAL NOT NULL DEFAULT 0"),
-            ("stock", "INTEGER NOT NULL DEFAULT 0"),
-            ("codigo", "VARCHAR NOT NULL DEFAULT ''")
+            ("codigo", "VARCHAR NOT NULL DEFAULT ''"),
+            ("stock", "INTEGER NOT NULL DEFAULT 1")
         };
 
         foreach (var table in ProductTables)
         {
-            var existing = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             using (var checkCmd = conn.CreateCommand())
             {
                 checkCmd.CommandText = $"PRAGMA table_info({table});";

@@ -41,7 +41,7 @@ public partial class LlantasMotoView : UserControl
                 new() { Key = "capas", Label = "Número de Capas", Getter = x => ((LlantaMoto)x).NumeroCapas },
                 new() { Key = "modelo", Label = "Modelo", Getter = x => ((LlantaMoto)x).Modelo },
                 new() { Key = "precio", Label = "Precio ($)", Kind = FieldKind.Decimal, Getter = x => ((LlantaMoto)x).Precio.ToString("0.00", CultureInfo.InvariantCulture) },
-                new() { Key = "stock", Label = "Stock (Existencias)", Kind = FieldKind.Integer, Getter = x => ((LlantaMoto)x).Stock.ToString() }
+                new() { Key = "stock", Label = "Stock (Existencias)", Kind = FieldKind.Integer, DefaultValue = "1", Getter = x => ((LlantaMoto)x).Stock.ToString() }
             },
             LoadItems = () => InventarioRepository.GetLlantasMoto().Cast<object>().ToList(),
             SaveItem = (existing, values) =>
@@ -75,7 +75,15 @@ public partial class LlantasMotoView : UserControl
             },
             DeleteItem = x => InventarioRepository.DeleteLlantaMoto((LlantaMoto)x),
             DescribeItem = x => $"la llanta {((LlantaMoto)x).Marca} {((LlantaMoto)x).Modelo}",
-            RequireAdminPasswordOnEdit = true
+            RequireAdminPasswordOnEdit = true,
+            SkuSelector = x => ((LlantaMoto)x).Codigo,
+            StockSelector = x => ((LlantaMoto)x).Stock,
+            AddStockToExisting = (existing, addedStock) =>
+            {
+                var item = (LlantaMoto)existing;
+                item.Stock += addedStock;
+                InventarioRepository.UpdateLlantaMoto(item);
+            }
         });
     }
 }

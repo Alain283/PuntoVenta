@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS camaras_motocicleta (
                                                    marca VARCHAR,
                                                    tamano VARCHAR,
                                                    precio REAL NOT NULL DEFAULT 0,
-                                                   stock INTEGER NOT NULL DEFAULT 0,
+                                                   stock INTEGER NOT NULL DEFAULT 1,
                                                    FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS camaras_bicicleta (
                                                  marca VARCHAR,
                                                  tamano VARCHAR,
                                                  precio REAL NOT NULL DEFAULT 0,
-                                                 stock INTEGER NOT NULL DEFAULT 0,
+                                                 stock INTEGER NOT NULL DEFAULT 1,
                                                  FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS llantas_motocicleta (
                                                    numero_capas VARCHAR,
                                                    modelo VARCHAR,
                                                    precio REAL NOT NULL DEFAULT 0,
-                                                   stock INTEGER NOT NULL DEFAULT 0,
+                                                   stock INTEGER NOT NULL DEFAULT 1,
                                                    FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS llantas_carro (
                                              capacidad_maxima VARCHAR,
                                              psi INTEGER,
                                              precio REAL NOT NULL DEFAULT 0,
-                                             stock INTEGER NOT NULL DEFAULT 0,
+                                             stock INTEGER NOT NULL DEFAULT 1,
                                              FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -66,7 +66,7 @@ CREATE TABLE IF NOT EXISTS llantas_bicicleta (
                                                  tipo VARCHAR CHECK (tipo IN ('Circular', 'Cuadrado')),
                                                  medida VARCHAR,
                                                  precio REAL NOT NULL DEFAULT 0,
-                                                 stock INTEGER NOT NULL DEFAULT 0,
+                                                 stock INTEGER NOT NULL DEFAULT 1,
                                                  FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 

@@ -77,7 +77,7 @@ public static class InventarioRepository
                 CapacidadMaxima = r.IsDBNull(5) ? "" : r.GetString(5),
                 Psi = r.IsDBNull(6) ? 0 : r.GetInt32(6),
                 Precio = r.IsDBNull(7) ? 0m : Convert.ToDecimal(r.GetDouble(7)),
-                Stock = r.IsDBNull(8) ? 0 : r.GetInt32(8)
+                Stock = r.IsDBNull(8) ? 1 : r.GetInt32(8)
             });
         }
         return list;
@@ -147,7 +147,7 @@ public static class InventarioRepository
                 NumeroCapas = r.IsDBNull(5) ? "" : r.GetString(5),
                 Modelo = r.IsDBNull(6) ? "" : r.GetString(6),
                 Precio = r.IsDBNull(7) ? 0m : Convert.ToDecimal(r.GetDouble(7)),
-                Stock = r.IsDBNull(8) ? 0 : r.GetInt32(8)
+                Stock = r.IsDBNull(8) ? 1 : r.GetInt32(8)
             });
         }
         return list;
@@ -216,7 +216,7 @@ public static class InventarioRepository
                 Tipo = r.IsDBNull(4) ? "Circular" : r.GetString(4),
                 Medida = r.IsDBNull(5) ? "" : r.GetString(5),
                 Precio = r.IsDBNull(6) ? 0m : Convert.ToDecimal(r.GetDouble(6)),
-                Stock = r.IsDBNull(7) ? 0 : r.GetInt32(7)
+                Stock = r.IsDBNull(7) ? 1 : r.GetInt32(7)
             });
         }
         return list;
@@ -282,7 +282,7 @@ public static class InventarioRepository
                 Marca = r.IsDBNull(3) ? "" : r.GetString(3),
                 Tamano = r.IsDBNull(4) ? "" : r.GetString(4),
                 Precio = r.IsDBNull(5) ? 0m : Convert.ToDecimal(r.GetDouble(5)),
-                Stock = r.IsDBNull(6) ? 0 : r.GetInt32(6)
+                Stock = r.IsDBNull(6) ? 1 : r.GetInt32(6)
             });
         }
         return list;
@@ -346,7 +346,7 @@ public static class InventarioRepository
                 Marca = r.IsDBNull(3) ? "" : r.GetString(3),
                 Tamano = r.IsDBNull(4) ? "" : r.GetString(4),
                 Precio = r.IsDBNull(5) ? 0m : Convert.ToDecimal(r.GetDouble(5)),
-                Stock = r.IsDBNull(6) ? 0 : r.GetInt32(6)
+                Stock = r.IsDBNull(6) ? 1 : r.GetInt32(6)
             });
         }
         return list;

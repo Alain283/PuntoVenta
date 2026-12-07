@@ -34,6 +34,7 @@ public class CrudField
     public string Label { get; init; } = string.Empty;
     public FieldKind Kind { get; init; } = FieldKind.Text;
     public bool Required { get; init; } = true;
+    public string? DefaultValue { get; init; }
     public string[] Choices { get; init; } = Array.Empty<string>();
     public Func<object, string> Getter { get; init; } = _ => string.Empty;
 }
@@ -53,6 +54,9 @@ public class CrudConfig
     public Action<object> DeleteItem { get; init; } = _ => { };
     public Func<object, string> DescribeItem { get; init; } = _ => "este registro";
     public bool RequireAdminPasswordOnEdit { get; init; } = false;
+    public Func<object, string>? SkuSelector { get; init; }
+    public Func<object, int>? StockSelector { get; init; }
+    public Action<object, int>? AddStockToExisting { get; init; }
 }
 
 public partial class CrudTableView : UserControl
@@ -67,7 +71,9 @@ public partial class CrudTableView : UserControl
     private CrudConfig? _config;
     private List<object> _allItems = new();
     private object? _editingItem;
+    private object? _matchedSkuItem;
     private object? _pendingDeleteItem;
+    private bool _isAutoFilling;
     private Dictionary<string, string>? _pendingEditValues;
     private PendingAuthAction _pendingAuthAction = PendingAuthAction.None;
     private int _adminFailedAttempts;
@@ -207,6 +213,10 @@ public partial class CrudTableView : UserControl
                     CornerRadius = new CornerRadius(8),
                     Padding = new Thickness(10, 8)
                 };
+                if (field.Key == "codigo")
+                {
+                    tb.TextChanged += SkuTextBox_TextChanged;
+                }
                 input = tb;
             }
 
@@ -305,20 +315,30 @@ public partial class CrudTableView : UserControl
     {
         if (_config == null) return;
         _editingItem = null;
+        _matchedSkuItem = null;
         _pendingEditValues = null;
         _adminFailedAttempts = 0;
         AdminAuthPanel.IsVisible = false;
         NoticeBanner.IsVisible = false;
         DeleteConfirmPanel.IsVisible = false;
         FormErrorBorder.IsVisible = false;
+        SkuStatusBorder.IsVisible = false;
         FormTitleText.Text = "Agregar nuevo registro";
 
-        foreach (var field in _config.Fields)
+        _isAutoFilling = true;
+        try
         {
-            if (_fieldControls[field.Key] is TextBox tb)
-                tb.Text = string.Empty;
-            else if (_fieldControls[field.Key] is ComboBox cb && cb.ItemCount > 0)
-                cb.SelectedIndex = 0;
+            foreach (var field in _config.Fields)
+            {
+                if (_fieldControls[field.Key] is TextBox tb)
+                    tb.Text = field.DefaultValue ?? string.Empty;
+                else if (_fieldControls[field.Key] is ComboBox cb && cb.ItemCount > 0)
+                    cb.SelectedIndex = 0;
+            }
+        }
+        finally
+        {
+            _isAutoFilling = false;
         }
 
         FormPanel.IsVisible = true;
@@ -328,29 +348,105 @@ public partial class CrudTableView : UserControl
     {
         if (_config == null) return;
         _editingItem = item;
+        _matchedSkuItem = null;
         _pendingEditValues = null;
         _adminFailedAttempts = 0;
         AdminAuthPanel.IsVisible = false;
         NoticeBanner.IsVisible = false;
         DeleteConfirmPanel.IsVisible = false;
         FormErrorBorder.IsVisible = false;
+        SkuStatusBorder.IsVisible = false;
         FormTitleText.Text = $"Editar {_config.DescribeItem(item)}";
 
-        foreach (var field in _config.Fields)
+        _isAutoFilling = true;
+        try
         {
-            string val = field.Getter(item);
-            if (_fieldControls[field.Key] is TextBox tb)
+            foreach (var field in _config.Fields)
             {
-                tb.Text = val;
+                string val = field.Getter(item);
+                if (_fieldControls[field.Key] is TextBox tb)
+                {
+                    tb.Text = val;
+                }
+                else if (_fieldControls[field.Key] is ComboBox cb)
+                {
+                    int idx = Array.IndexOf(field.Choices, val);
+                    cb.SelectedIndex = idx >= 0 ? idx : 0;
+                }
             }
-            else if (_fieldControls[field.Key] is ComboBox cb)
-            {
-                int idx = Array.IndexOf(field.Choices, val);
-                cb.SelectedIndex = idx >= 0 ? idx : 0;
-            }
+        }
+        finally
+        {
+            _isAutoFilling = false;
         }
 
         FormPanel.IsVisible = true;
+    }
+
+    private void SkuTextBox_TextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (_isAutoFilling || _config == null || _config.SkuSelector == null || _editingItem != null)
+            return;
+
+        string sku = (sender as TextBox)?.Text?.Trim() ?? string.Empty;
+        if (string.IsNullOrEmpty(sku))
+        {
+            _matchedSkuItem = null;
+            SkuStatusBorder.IsVisible = false;
+            return;
+        }
+
+        var match = _allItems.FirstOrDefault(item =>
+        {
+            string existingSku = _config.SkuSelector(item)?.Trim() ?? string.Empty;
+            return !string.IsNullOrEmpty(existingSku) &&
+                   string.Equals(existingSku, sku, StringComparison.OrdinalIgnoreCase);
+        });
+
+        _matchedSkuItem = match;
+
+        if (match != null)
+        {
+            _isAutoFilling = true;
+            try
+            {
+                foreach (var field in _config.Fields)
+                {
+                    if (field.Key == "codigo" || field.Key == "stock")
+                        continue;
+
+                    string val = field.Getter(match);
+                    if (_fieldControls[field.Key] is TextBox tb)
+                    {
+                        tb.Text = val;
+                    }
+                    else if (_fieldControls[field.Key] is ComboBox cb)
+                    {
+                        int idx = Array.IndexOf(field.Choices, val);
+                        cb.SelectedIndex = idx >= 0 ? idx : 0;
+                    }
+                }
+            }
+            finally
+            {
+                _isAutoFilling = false;
+            }
+
+            int currentStock = _config.StockSelector?.Invoke(match) ?? 0;
+            SkuStatusBorder.Background = Brush.Parse("#162338");
+            SkuStatusBorder.BorderBrush = Brush.Parse("#3B82F6");
+            SkuStatusText.Foreground = Brush.Parse("#93C5FD");
+            SkuStatusText.Text = $"Código/SKU existente ({_config.DescribeItem(match)}). Stock actual: {currentStock}. Al guardar se sumará al stock existente.";
+            SkuStatusBorder.IsVisible = true;
+        }
+        else
+        {
+            SkuStatusBorder.Background = Brush.Parse("#3B1219");
+            SkuStatusBorder.BorderBrush = Brush.Parse("#EF4444");
+            SkuStatusText.Foreground = Brush.Parse("#EF4444");
+            SkuStatusText.Text = "Código/SKU nuevo: se está agregando un nuevo producto al inventario.";
+            SkuStatusBorder.IsVisible = true;
+        }
     }
 
     private void RequestDelete(object item)
@@ -487,14 +583,30 @@ public partial class CrudTableView : UserControl
 
         try
         {
-            _config.SaveItem(_editingItem, values);
+            if (_editingItem == null && _matchedSkuItem != null && _config.AddStockToExisting != null)
+            {
+                int addedStock = int.Parse(values["stock"]);
+                if (addedStock <= 0)
+                {
+                    ShowFormError("La cantidad de stock a agregar debe ser mayor a 0.");
+                    return;
+                }
+                _config.AddStockToExisting(_matchedSkuItem, addedStock);
+            }
+            else
+            {
+                _config.SaveItem(_editingItem, values);
+            }
+
             FormPanel.IsVisible = false;
             AdminAuthPanel.IsVisible = false;
             FormErrorBorder.IsVisible = false;
+            SkuStatusBorder.IsVisible = false;
             AdminAuthErrorBorder.IsVisible = false;
             AdminPasswordBox.Text = string.Empty;
             ResetAdminPasswordVisibility();
             _editingItem = null;
+            _matchedSkuItem = null;
             _pendingEditValues = null;
             _pendingAuthAction = PendingAuthAction.None;
             _adminFailedAttempts = 0;

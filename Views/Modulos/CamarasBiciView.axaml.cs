@@ -37,7 +37,7 @@ public partial class CamarasBiciView : UserControl
                 new() { Key = "marca", Label = "Marca", Getter = x => ((CamaraBici)x).Marca },
                 new() { Key = "tamano", Label = "Tamaño", Getter = x => ((CamaraBici)x).Tamano },
                 new() { Key = "precio", Label = "Precio ($)", Kind = FieldKind.Decimal, Getter = x => ((CamaraBici)x).Precio.ToString("0.00", CultureInfo.InvariantCulture) },
-                new() { Key = "stock", Label = "Stock (Existencias)", Kind = FieldKind.Integer, Getter = x => ((CamaraBici)x).Stock.ToString() }
+                new() { Key = "stock", Label = "Stock (Existencias)", Kind = FieldKind.Integer, DefaultValue = "1", Getter = x => ((CamaraBici)x).Stock.ToString() }
             },
             LoadItems = () => InventarioRepository.GetCamarasBici().Cast<object>().ToList(),
             SaveItem = (existing, values) =>
@@ -67,7 +67,15 @@ public partial class CamarasBiciView : UserControl
             },
             DeleteItem = x => InventarioRepository.DeleteCamaraBici((CamaraBici)x),
             DescribeItem = x => $"la cámara {((CamaraBici)x).Marca} ({((CamaraBici)x).Tamano})",
-            RequireAdminPasswordOnEdit = true
+            RequireAdminPasswordOnEdit = true,
+            SkuSelector = x => ((CamaraBici)x).Codigo,
+            StockSelector = x => ((CamaraBici)x).Stock,
+            AddStockToExisting = (existing, addedStock) =>
+            {
+                var item = (CamaraBici)existing;
+                item.Stock += addedStock;
+                InventarioRepository.UpdateCamaraBici(item);
+            }
         });
     }
 }
