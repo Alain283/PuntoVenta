@@ -5,8 +5,8 @@
 
     <UserControl.Styles>
         <Style Selector="Button.calcNum">
-            <Setter Property="Background" Value="#162032"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="{DynamicResource CalcNumBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
             <Setter Property="FontSize" Value="20"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="CornerRadius" Value="10"/>
@@ -16,13 +16,13 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
-        <Style Selector="Button.calcNum:pointerover">
-            <Setter Property="Background" Value="#1E293B"/>
+        <Style Selector="Button.calcNum:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CalcNumHoverBrush}"/>
         </Style>
 
         <Style Selector="Button.calcOp">
-            <Setter Property="Background" Value="#1E2A44"/>
-            <Setter Property="Foreground" Value="#60A5FA"/>
+            <Setter Property="Background" Value="{DynamicResource CalcOpBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBlueTextBrush}"/>
             <Setter Property="FontSize" Value="20"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="CornerRadius" Value="10"/>
@@ -32,14 +32,14 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
-        <Style Selector="Button.calcOp:pointerover">
+        <Style Selector="Button.calcOp:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="#2563EB"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
 
         <Style Selector="Button.calcUtil">
-            <Setter Property="Background" Value="#1E293B"/>
-            <Setter Property="Foreground" Value="#CBD5E1"/>
+            <Setter Property="Background" Value="{DynamicResource CalcUtilBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="CornerRadius" Value="10"/>
@@ -49,8 +49,8 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
-        <Style Selector="Button.calcUtil:pointerover">
-            <Setter Property="Background" Value="#334155"/>
+        <Style Selector="Button.calcUtil:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource CalcUtilHoverBrush}"/>
         </Style>
 
         <Style Selector="Button.calcEquals">
@@ -65,40 +65,41 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
-        <Style Selector="Button.calcEquals:pointerover">
+        <Style Selector="Button.calcEquals:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="#3B82F6"/>
         </Style>
     </UserControl.Styles>
 
-    <Border Padding="24" Background="#0B111E">
+    <Border Padding="24" Background="{DynamicResource AppBgBrush}">
         <Grid RowDefinitions="Auto, *">
 
             <!-- Encabezado del Módulo -->
             <Border Grid.Row="0"
-                    Background="#111722"
-                    BorderBrush="#1F293A"
+                    Background="{DynamicResource CardBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrushDefault}"
                     BorderThickness="1"
                     CornerRadius="12"
                     Padding="20"
                     Margin="0,0,0,16">
                 <Grid ColumnDefinitions="Auto, *">
                     <Border Grid.Column="0"
-                            Background="#1E2A44"
+                            Background="{DynamicResource BadgeBlueBgBrush}"
                             CornerRadius="10"
                             Width="44" Height="44"
                             Margin="0,0,16,0">
                         <PathIcon Data="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2zm4 8h-2v-6h2v6zm0-8h-2V7h2v2zm-8 8H6v-2h4v2zm0-4H6v-2h4v2zm0-4H6V7h4v2z"
-                                  Foreground="#60A5FA"
+                                  Foreground="{DynamicResource AccentBlueTextBrush}"
                                   Width="20" Height="20"/>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                         <TextBlock Text="Módulo: Calculadora Básica"
                                    FontSize="18"
                                    FontWeight="Bold"
-                                   Foreground="White"/>
+                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
                         <TextBlock Text="Usa los botones o el teclado numérico (0-9, +, -, *, /, Enter, Backspace, Esc). Historial de las últimas 16 operaciones en esta sesión."
-                                   FontSize="12"
-                                   Foreground="#94A3B8"/>
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextMutedBrush}"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -108,8 +109,8 @@
 
                 <!-- Panel Izquierdo: Historial de la Sesión (últimas 16) -->
                 <Border Grid.Column="0"
-                        Background="#111722"
-                        BorderBrush="#1F293A"
+                        Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrushDefault}"
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="16">
@@ -119,16 +120,17 @@
                                 <TextBlock Text="Historial de Sesión"
                                            FontSize="15"
                                            FontWeight="Bold"
-                                           Foreground="White"/>
+                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
                                 <TextBlock x:Name="HistoryCountText"
                                            Text="0 / 16 operaciones"
-                                           FontSize="11"
-                                           Foreground="#64748B"/>
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextSubtleBrush}"/>
                             </StackPanel>
                             <Button Grid.Column="1"
                                     Content="Limpiar"
-                                    Background="#1E293B"
-                                    Foreground="#CBD5E1"
+                                    Background="{DynamicResource SecondaryBtnBgBrush}"
+                                    Foreground="{DynamicResource SecondaryBtnFgBrush}"
                                     FontSize="12"
                                     Padding="10,6"
                                     CornerRadius="6"
@@ -144,7 +146,7 @@
                         <TextBlock x:Name="EmptyHistoryText"
                                    Grid.Row="1"
                                    Text="Aún no hay operaciones en esta sesión."
-                                   Foreground="#64748B"
+                                   Foreground="{DynamicResource TextSubtleBrush}"
                                    FontSize="12"
                                    TextWrapping="Wrap"
                                    HorizontalAlignment="Center"
@@ -154,8 +156,8 @@
 
                 <!-- Panel Derecho: Calculadora -->
                 <Border Grid.Column="1"
-                        Background="#111722"
-                        BorderBrush="#1F293A"
+                        Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrushDefault}"
                         BorderThickness="1"
                         CornerRadius="12"
                         Padding="24">
@@ -163,8 +165,8 @@
 
                         <!-- Pantalla / Display -->
                         <Border Grid.Row="0"
-                                Background="#0B111E"
-                                BorderBrush="#1E293B"
+                                Background="{DynamicResource InputBgBrush}"
+                                BorderBrush="{DynamicResource BorderBrushSubtle}"
                                 BorderThickness="1"
                                 CornerRadius="10"
                                 Padding="18,16">
@@ -172,14 +174,14 @@
                                 <TextBlock x:Name="ExpressionText"
                                            Text=""
                                            FontSize="14"
-                                           Foreground="#64748B"
+                                           Foreground="{DynamicResource TextSubtleBrush}"
                                            HorizontalAlignment="Right"
                                            MinHeight="20"/>
                                 <TextBlock x:Name="DisplayText"
                                            Text="0"
                                            FontSize="36"
                                            FontWeight="Bold"
-                                           Foreground="White"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
                                            HorizontalAlignment="Right"
                                            TextTrimming="CharacterEllipsis"/>
                             </StackPanel>

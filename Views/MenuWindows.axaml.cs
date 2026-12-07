@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Media;
+using Avalonia.Threading;
 using PuntoVenta.Services;
 using PuntoVenta.Views.Modulos;
 
@@ -8,9 +8,24 @@ namespace PuntoVenta.Views;
 
 public partial class MenuWindow : Window
 {
+    private readonly Button[] _navButtons;
+
     public MenuWindow()
     {
         InitializeComponent();
+
+        _navButtons = new[]
+        {
+            NavDashboardBtn,
+            NavCalculadoraBtn,
+            NavVentasBtn,
+            NavLlantasCarroBtn,
+            NavLlantasMotoBtn,
+            NavLlantasBiciBtn,
+            NavCamarasMotoBtn,
+            NavCamarasBiciBtn,
+            NavUsuariosBtn
+        };
 
         if (UserSession.CurrentUser != null)
         {
@@ -18,13 +33,43 @@ public partial class MenuWindow : Window
             SessionRoleText.Text = UserSession.CurrentUser.Rol;
             if (!UserSession.IsAdmin)
             {
-                SessionRoleBadge.Background = Brush.Parse("#422E1A");
-                SessionRoleText.Foreground = Brush.Parse("#FBBF24");
+                ThemeService.BindResource(SessionRoleBadge, Border.BackgroundProperty, "BadgeAmberBgBrush");
+                ThemeService.BindResource(SessionRoleText, TextBlock.ForegroundProperty, "AccentAmberTextBrush");
             }
         }
-        
+
+        InventarioRepository.InventoryChanged += OnInventoryChanged;
+        Closed += (_, _) => InventarioRepository.InventoryChanged -= OnInventoryChanged;
+
+        UpdateLowStockBadge();
+
         // Módulo que se muestra inicialmente al abrir el menú
-        ModuleContainer.Content = new DashboardView();
+        NavigateTo(NavDashboardBtn, new DashboardView());
+    }
+
+    private void OnInventoryChanged()
+    {
+        Dispatcher.UIThread.Post(UpdateLowStockBadge);
+    }
+
+    private void UpdateLowStockBadge()
+    {
+        int lowCount = VentasRepository.GetProductosBajoStock(10).Count;
+        LowStockBadge.IsVisible = lowCount > 0;
+        LowStockBadgeText.Text = lowCount > 99 ? "99+" : lowCount.ToString();
+        ToolTip.SetTip(NavDashboardBtn, lowCount > 0
+            ? $"Panel Principal ({lowCount} producto(s) con stock bajo)"
+            : "Panel Principal");
+    }
+
+    private void NavigateTo(Button navButton, Control moduleView)
+    {
+        foreach (var btn in _navButtons)
+        {
+            btn.Classes.Remove("active");
+        }
+        navButton.Classes.Add("active");
+        ModuleContainer.Content = moduleView;
     }
 
     /// <summary>
@@ -38,22 +83,22 @@ public partial class MenuWindow : Window
     // ==========================================
     // VINCULACIÓN DIRECTA A CADA MÓDULO
     // ==========================================
-    private void IrDashboard_Click(object? sender, RoutedEventArgs e)    => ModuleContainer.Content = new DashboardView();
-    private void IrCalculadora_Click(object? sender, RoutedEventArgs e)  => ModuleContainer.Content = new CalculadoraView();
-    private void IrVentas_Click(object? sender, RoutedEventArgs e)       => ModuleContainer.Content = new VentasView();
-    private void IrLlantasCarro_Click(object? sender, RoutedEventArgs e) => ModuleContainer.Content = new LlantasCarroView();
-    private void IrLlantasMoto_Click(object? sender, RoutedEventArgs e)  => ModuleContainer.Content = new LlantasMotoView();
-    private void IrLlantasBici_Click(object? sender, RoutedEventArgs e)  => ModuleContainer.Content = new LlantasBiciView();
-    private void IrCamarasMoto_Click(object? sender, RoutedEventArgs e)  => ModuleContainer.Content = new CamarasMotoView();
-    private void IrCamarasBici_Click(object? sender, RoutedEventArgs e)  => ModuleContainer.Content = new CamarasBiciView();
-    private void IrUsuarios_Click(object? sender, RoutedEventArgs e)     => ModuleContainer.Content = new UsuariosView();
+    private void IrDashboard_Click(object? sender, RoutedEventArgs e)    => NavigateTo(NavDashboardBtn, new DashboardView());
+    private void IrCalculadora_Click(object? sender, RoutedEventArgs e)  => NavigateTo(NavCalculadoraBtn, new CalculadoraView());
+    private void IrVentas_Click(object? sender, RoutedEventArgs e)       => NavigateTo(NavVentasBtn, new VentasView());
+    private void IrLlantasCarro_Click(object? sender, RoutedEventArgs e) => NavigateTo(NavLlantasCarroBtn, new LlantasCarroView());
+    private void IrLlantasMoto_Click(object? sender, RoutedEventArgs e)  => NavigateTo(NavLlantasMotoBtn, new LlantasMotoView());
+    private void IrLlantasBici_Click(object? sender, RoutedEventArgs e)  => NavigateTo(NavLlantasBiciBtn, new LlantasBiciView());
+    private void IrCamarasMoto_Click(object? sender, RoutedEventArgs e)  => NavigateTo(NavCamarasMotoBtn, new CamarasMotoView());
+    private void IrCamarasBici_Click(object? sender, RoutedEventArgs e)  => NavigateTo(NavCamarasBiciBtn, new CamarasBiciView());
+    private void IrUsuarios_Click(object? sender, RoutedEventArgs e)     => NavigateTo(NavUsuariosBtn, new UsuariosView());
 
     /// <summary>
     /// Cierra el menú y regresa a la ventana de login.
     /// </summary>
     private void Logout_Click(object? sender, RoutedEventArgs e)
     {
-        PuntoVenta.Services.UserSession.Clear();
+        UserSession.Clear();
         var loginWindow = new MainWindow();
         if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
         {

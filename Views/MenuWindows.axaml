@@ -1,24 +1,41 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:components="using:PuntoVenta.Views.Components"
         x:Class="PuntoVenta.Views.MenuWindow"
         Width="1200" Height="750"
         MinWidth="900" MinHeight="550"
         WindowStartupLocation="CenterScreen"
-        Background="#0B111E"
+        Background="{DynamicResource AppBgBrush}"
         Title="Punto de Venta | Menú Principal">
 
     <Window.Styles>
         <Style Selector="Button.navBtn">
             <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="3,0,0,0"/>
             <Setter Property="Height" Value="46"/>
-            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Padding" Value="11,0,14,0"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
-        <Style Selector="Button.navBtn:pointerover">
-            <Setter Property="Background" Value="#1E293B"/>
+        <Style Selector="Button.navBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavHoverBgBrush}"/>
+        </Style>
+        <Style Selector="Button.navBtn.active">
+            <Setter Property="Background" Value="{DynamicResource NavActiveBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource NavActiveBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="3,0,0,0"/>
+        </Style>
+        <Style Selector="Button.navBtn.active /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource NavActiveBgBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource NavActiveBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="3,0,0,0"/>
+        </Style>
+        <Style Selector="Button.navBtn.active TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource NavActiveTextBrush}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
         </Style>
     </Window.Styles>
 
@@ -30,8 +47,8 @@
         <Border x:Name="Sidebar"
                 Grid.Column="0"
                 Width="70"
-                Background="#0D1526"
-                BorderBrush="#1E293B"
+                Background="{DynamicResource SidebarBgBrush}"
+                BorderBrush="{DynamicResource BorderBrushSubtle}"
                 BorderThickness="0,0,1,0"
                 ClipToBounds="True">
 
@@ -51,8 +68,8 @@
                         Margin="0,0,0,12">
                     <StackPanel Orientation="Horizontal" Spacing="16">
                         <PathIcon Data="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"
-                                  Width="20" Height="20" Foreground="#60A5FA"/>
-                        <TextBlock Text="Menú" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                  Width="20" Height="20" Foreground="{DynamicResource AccentBlueTextBrush}"/>
+                        <TextBlock Text="Menú" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
 
@@ -61,83 +78,103 @@
                     <StackPanel Spacing="6">
 
                         <!-- Panel Principal -->
-                        <Button Click="IrDashboard_Click" ToolTip.Tip="Panel Principal" Classes="navBtn">
+                        <Button x:Name="NavDashboardBtn" Click="IrDashboard_Click" ToolTip.Tip="Panel Principal" Classes="navBtn active">
                             <StackPanel Orientation="Horizontal" Spacing="16">
-                                <PathIcon Data="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"
-                                          Width="20" Height="20" Foreground="#60A5FA"/>
-                                <TextBlock Text="Panel Principal" Foreground="White" VerticalAlignment="Center"/>
+                                <Grid Width="24" Height="24">
+                                    <PathIcon Data="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"
+                                              Width="20" Height="20" Foreground="{DynamicResource AccentBlueTextBrush}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border x:Name="LowStockBadge"
+                                            IsVisible="False"
+                                            Background="#EF4444"
+                                            CornerRadius="8"
+                                            MinWidth="16" Height="16"
+                                            Padding="3,0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Top"
+                                            Margin="0,-4,-4,0">
+                                        <TextBlock x:Name="LowStockBadgeText"
+                                                   Text="0"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
+                                <TextBlock Text="Panel Principal" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
                         <!-- Calculadora -->
-                        <Button Click="IrCalculadora_Click" ToolTip.Tip="Calculadora" Classes="navBtn">
+                        <Button x:Name="NavCalculadoraBtn" Click="IrCalculadora_Click" ToolTip.Tip="Calculadora" Classes="navBtn">
                             <StackPanel Orientation="Horizontal" Spacing="16">
                                 <PathIcon Data="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2zm4 8h-2v-6h2v6zm0-8h-2V7h2v2zm-8 8H6v-2h4v2zm0-4H6v-2h4v2zm0-4H6V7h4v2z"
-                                          Width="20" Height="20" Foreground="#60A5FA"/>
-                                <TextBlock Text="Calculadora" Foreground="White" VerticalAlignment="Center"/>
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentBlueTextBrush}"/>
+                                <TextBlock Text="Calculadora" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
                         <!-- Ventas (POS) -->
-                        <Button Click="IrVentas_Click" ToolTip.Tip="Punto de Venta (Ventas)" Classes="navBtn">
+                        <Button x:Name="NavVentasBtn" Click="IrVentas_Click" ToolTip.Tip="Punto de Venta (Ventas)" Classes="navBtn">
                             <StackPanel Orientation="Horizontal" Spacing="16">
                                 <PathIcon Data="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.9 2 1.99 2 2-.9 2-2-.9-2-2-2z"
-                                          Width="20" Height="20" Foreground="#34D399"/>
-                                <TextBlock Text="Ventas" Foreground="White" VerticalAlignment="Center"/>
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentGreenTextBrush}"/>
+                                <TextBlock Text="Ventas" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
                         <!-- Llantas Carro -->
-                        <Button Click="IrLlantasCarro_Click" ToolTip.Tip="Llantas Carro" Classes="navBtn">
+                        <Button x:Name="NavLlantasCarroBtn" Click="IrLlantasCarro_Click" ToolTip.Tip="Llantas Carro" Classes="navBtn">
                             <StackPanel Orientation="Horizontal" Spacing="16">
                                 <PathIcon Data="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.04 3H5.81l1.04-3zM19 17H5v-4.66l.12-.34h13.77l.11.34V17z"
-                                          Width="20" Height="20" Foreground="#60A5FA"/>
-                                <TextBlock Text="Llantas Carro" Foreground="White" VerticalAlignment="Center"/>
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentBlueTextBrush}"/>
+                                <TextBlock Text="Llantas Carro" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
                         <!-- Llantas Moto -->
-                        <Button Click="IrLlantasMoto_Click" ToolTip.Tip="Llantas Motocicleta" Classes="navBtn">
+                        <Button x:Name="NavLlantasMotoBtn" Click="IrLlantasMoto_Click" ToolTip.Tip="Llantas Motocicleta" Classes="navBtn">
                             <StackPanel Orientation="Horizontal" Spacing="16">
                                 <PathIcon Data="M19.44 9.03L15.41 5H11v2h3.59l2 2H5c-2.8 0-5 2.2-5 5s2.2 5 5 5c2.46 0 4.45-1.69 4.9-4h4.2c.45 2.31 2.44 4 4.9 4 2.8 0 5-2.2 5-5 0-2.5-1.84-4.57-4.24-4.93l-.32-.04zM5 17c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm14 0c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3z"
-                                          Width="20" Height="20" Foreground="#C084FC"/>
-                                <TextBlock Text="Llantas Moto" Foreground="White" VerticalAlignment="Center"/>
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentPurpleTextBrush}"/>
+                                <TextBlock Text="Llantas Moto" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
                         <!-- Llantas Bici -->
-                        <Button Click="IrLlantasBici_Click" ToolTip.Tip="Llantas Bicicleta" Classes="navBtn">
+                        <Button x:Name="NavLlantasBiciBtn" Click="IrLlantasBici_Click" ToolTip.Tip="Llantas Bicicleta" Classes="navBtn">
                             <StackPanel Orientation="Horizontal" Spacing="16">
                                 <PathIcon Data="M15.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM5 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5zm7.8-10l-1.4-2.4c-.4-.7-1.1-1.1-1.9-1.1H5v2h4.1l1.8 3-2.3 3.8C8.1 14.5 7.1 14 6 14v2c1.1 0 2 .9 2 2s-.9 2-2 2v2c2.2 0 4-1.8 4-4 0-.4-.1-.7-.2-1l2.4-4h2.9l-1.9 4.3c-.3.6-.1 1.4.4 1.8l3.1 2.3c.3.2.7.3 1.1.3s.8-.1 1.1-.3l3.5-2.6-1.2-1.6-2.9 2.2-2.3-1.7 2.2-4.9c.3-.7.1-1.5-.5-1.9l-3.3-2.5h-1.5zM19 12c-2.8 0-5 2.2-5 5s2.2 5 5 5 5-2.2 5-5-2.2-5-5-5zm0 8.5c-1.9 0-3.5-1.6-3.5-3.5s1.6-3.5 3.5-3.5 3.5 1.6 3.5 3.5-1.6 3.5-3.5 3.5z"
-                                          Width="20" Height="20" Foreground="#34D399"/>
-                                <TextBlock Text="Llantas Bici" Foreground="White" VerticalAlignment="Center"/>
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentGreenTextBrush}"/>
+                                <TextBlock Text="Llantas Bici" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
                         <!-- Cámaras Moto -->
-                        <Button Click="IrCamarasMoto_Click" ToolTip.Tip="Cámaras Motocicleta" Classes="navBtn">
+                        <Button x:Name="NavCamarasMotoBtn" Click="IrCamarasMoto_Click" ToolTip.Tip="Cámaras Motocicleta" Classes="navBtn">
                             <StackPanel Orientation="Horizontal" Spacing="16">
                                 <PathIcon Data="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 16c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm0-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
-                                          Width="20" Height="20" Foreground="#FBBF24"/>
-                                <TextBlock Text="Cámaras Moto" Foreground="White" VerticalAlignment="Center"/>
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentAmberTextBrush}"/>
+                                <TextBlock Text="Cámaras Moto" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
                         <!-- Cámaras Bici -->
-                        <Button Click="IrCamarasBici_Click" ToolTip.Tip="Cámaras Bicicleta" Classes="navBtn">
+                        <Button x:Name="NavCamarasBiciBtn" Click="IrCamarasBici_Click" ToolTip.Tip="Cámaras Bicicleta" Classes="navBtn">
                             <StackPanel Orientation="Horizontal" Spacing="16">
                                 <PathIcon Data="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 16c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm0-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
-                                          Width="20" Height="20" Foreground="#FBBF24"/>
-                                <TextBlock Text="Cámaras Bici" Foreground="White" VerticalAlignment="Center"/>
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentAmberTextBrush}"/>
+                                <TextBlock Text="Cámaras Bici" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
                         <!-- Usuarios -->
-                        <Button Click="IrUsuarios_Click" ToolTip.Tip="Usuarios" Classes="navBtn">
+                        <Button x:Name="NavUsuariosBtn" Click="IrUsuarios_Click" ToolTip.Tip="Usuarios" Classes="navBtn">
                             <StackPanel Orientation="Horizontal" Spacing="16">
                                 <PathIcon Data="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"
-                                          Width="20" Height="20" Foreground="#60A5FA"/>
-                                <TextBlock Text="Usuarios" Foreground="White" VerticalAlignment="Center"/>
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentBlueTextBrush}"/>
+                                <TextBlock Text="Usuarios" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 
@@ -151,8 +188,8 @@
                         Classes="navBtn">
                     <StackPanel Orientation="Horizontal" Spacing="16">
                         <PathIcon Data="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"
-                                  Width="20" Height="20" Foreground="#F87171"/>
-                        <TextBlock Text="Cerrar Sesión" Foreground="#F87171" VerticalAlignment="Center"/>
+                                  Width="20" Height="20" Foreground="{DynamicResource AccentRedTextBrush}"/>
+                        <TextBlock Text="Cerrar Sesión" FontWeight="SemiBold" Foreground="{DynamicResource AccentRedTextBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
 
@@ -164,45 +201,52 @@
         <!-- ========================================== -->
         <Grid Grid.Column="1" RowDefinitions="Auto, *">
             <Border Grid.Row="0"
-                    Background="#0D1526"
-                    BorderBrush="#1E293B"
+                    Background="{DynamicResource SidebarBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrushSubtle}"
                     BorderThickness="0,0,0,1"
                     Padding="24,10">
                 <Grid ColumnDefinitions="*, Auto">
                     <TextBlock Grid.Column="0"
                                Text="Refaccionaria POS"
-                               FontSize="13"
-                               FontWeight="SemiBold"
-                               Foreground="#64748B"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextSubtleBrush}"
                                VerticalAlignment="Center"/>
-                    <Border Grid.Column="1"
-                            Background="#111722"
-                            BorderBrush="#1F293A"
-                            BorderThickness="1"
-                            CornerRadius="8"
-                            Padding="12,6">
-                        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                            <PathIcon Data="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
-                                      Width="16" Height="16" Foreground="#60A5FA"/>
-                            <TextBlock x:Name="SessionUserText"
-                                       Text="Sesión"
-                                       FontSize="13"
-                                       FontWeight="SemiBold"
-                                       Foreground="White"
-                                       VerticalAlignment="Center"/>
-                            <Border x:Name="SessionRoleBadge"
-                                    Background="#1E2A44"
-                                    CornerRadius="6"
-                                    Padding="8,2">
-                                <TextBlock x:Name="SessionRoleText"
-                                           Text="Admin"
-                                           FontSize="11"
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="12"
+                                VerticalAlignment="Center">
+                        <Border Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource BorderBrushDefault}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="12,6">
+                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                <PathIcon Data="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+                                          Width="16" Height="16" Foreground="{DynamicResource AccentBlueTextBrush}"/>
+                                <TextBlock x:Name="SessionUserText"
+                                           Text="Sesión"
+                                           FontSize="13"
                                            FontWeight="Bold"
-                                           Foreground="#60A5FA"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
                                            VerticalAlignment="Center"/>
-                            </Border>
-                        </StackPanel>
-                    </Border>
+                                <Border x:Name="SessionRoleBadge"
+                                        Background="{DynamicResource BadgeBlueBgBrush}"
+                                        CornerRadius="6"
+                                        Padding="8,2">
+                                    <TextBlock x:Name="SessionRoleText"
+                                               Text="Admin"
+                                               FontSize="12"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBlueTextBrush}"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- SWITCH MODO BLANCO EN LA ESQUINA SUPERIOR DERECHA -->
+                        <components:ThemeSwitch VerticalAlignment="Center"/>
+                    </StackPanel>
                 </Grid>
             </Border>
 

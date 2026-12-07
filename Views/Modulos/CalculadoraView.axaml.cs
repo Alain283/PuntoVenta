@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using PuntoVenta.Services;
 
 namespace PuntoVenta.Views.Modulos;
 
@@ -246,19 +247,20 @@ public partial class CalculadoraView : UserControl
             var exprText = new TextBlock
             {
                 Text = entry.Expression,
-                Foreground = Brush.Parse("#94A3B8"),
-                FontSize = 12,
+                FontSize = 12.5,
+                FontWeight = FontWeight.SemiBold,
                 TextTrimming = TextTrimming.CharacterEllipsis
             };
+            ThemeService.BindResource(exprText, TextBlock.ForegroundProperty, "TextMutedBrush");
 
             var resText = new TextBlock
             {
                 Text = $"= {entry.Result}",
-                Foreground = Brushes.White,
                 FontSize = 16,
                 FontWeight = FontWeight.Bold,
                 HorizontalAlignment = HorizontalAlignment.Right
             };
+            ThemeService.BindResource(resText, TextBlock.ForegroundProperty, "TextPrimaryBrush");
 
             var stack = new StackPanel { Spacing = 2 };
             stack.Children.Add(exprText);
@@ -266,8 +268,6 @@ public partial class CalculadoraView : UserControl
 
             var itemBtn = new Button
             {
-                Background = Brush.Parse("#0B111E"),
-                BorderBrush = Brush.Parse("#1E293B"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(12, 8),
@@ -276,6 +276,8 @@ public partial class CalculadoraView : UserControl
                 Cursor = new Cursor(StandardCursorType.Hand),
                 Content = stack
             };
+            ThemeService.BindResource(itemBtn, Button.BackgroundProperty, "InputBgBrush");
+            ThemeService.BindResource(itemBtn, Button.BorderBrushProperty, "BorderBrushSubtle");
 
             string resultCopy = entry.Result;
             itemBtn.Click += (_, _) =>

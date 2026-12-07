@@ -11,59 +11,59 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
-        <Style Selector="Button.primaryBtn:pointerover">
+        <Style Selector="Button.primaryBtn:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="#3B82F6"/>
         </Style>
 
         <Style Selector="Button.secondaryBtn">
-            <Setter Property="Background" Value="#1E293B"/>
-            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="Background" Value="{DynamicResource SecondaryBtnBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryBtnFgBrush}"/>
             <Setter Property="Padding" Value="12,8"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
-        <Style Selector="Button.secondaryBtn:pointerover">
-            <Setter Property="Background" Value="#334155"/>
+        <Style Selector="Button.secondaryBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SecondaryBtnHoverBrush}"/>
         </Style>
 
         <Style Selector="Button.editRowBtn">
-            <Setter Property="Background" Value="#1E3A8A"/>
-            <Setter Property="Foreground" Value="#93C5FD"/>
+            <Setter Property="Background" Value="{DynamicResource EditBtnBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource EditBtnFgBrush}"/>
             <Setter Property="Padding" Value="10,5"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
-        <Style Selector="Button.editRowBtn:pointerover">
+        <Style Selector="Button.editRowBtn:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="#2563EB"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
 
         <Style Selector="Button.deleteRowBtn">
-            <Setter Property="Background" Value="#451A1A"/>
-            <Setter Property="Foreground" Value="#FCA5A5"/>
+            <Setter Property="Background" Value="{DynamicResource DeleteBtnBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource DeleteBtnFgBrush}"/>
             <Setter Property="Padding" Value="10,5"/>
             <Setter Property="CornerRadius" Value="6"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
-        <Style Selector="Button.deleteRowBtn:pointerover">
+        <Style Selector="Button.deleteRowBtn:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="#DC2626"/>
             <Setter Property="Foreground" Value="White"/>
         </Style>
 
         <Style Selector="Button.revealBtn:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#1E293B"/>
+            <Setter Property="Background" Value="{DynamicResource RevealBtnHoverBrush}"/>
         </Style>
     </UserControl.Styles>
 
-    <Border Padding="24" Background="#0B111E">
+    <Border Padding="24" Background="{DynamicResource AppBgBrush}">
         <Grid RowDefinitions="Auto, Auto, Auto, *">
 
             <!-- 1. Encabezado del Módulo -->
             <Border Grid.Row="0"
-                    Background="#111722"
-                    BorderBrush="#1F293A"
+                    Background="{DynamicResource CardBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrushDefault}"
                     BorderThickness="1"
                     CornerRadius="12"
                     Padding="20"
@@ -71,12 +71,12 @@
                 <Grid ColumnDefinitions="Auto, *, Auto">
                     <Border x:Name="IconBadge"
                             Grid.Column="0"
-                            Background="#1E2A44"
+                            Background="{DynamicResource BadgeBlueBgBrush}"
                             CornerRadius="10"
                             Width="44" Height="44"
                             Margin="0,0,16,0">
                         <PathIcon x:Name="HeaderIcon"
-                                  Foreground="#60A5FA"
+                                  Foreground="{DynamicResource AccentBlueTextBrush}"
                                   Width="20" Height="20"/>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
@@ -84,22 +84,25 @@
                                    Text="Módulo"
                                    FontSize="18"
                                    FontWeight="Bold"
-                                   Foreground="White"/>
+                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
                         <TextBlock x:Name="SubtitleText"
                                    Text="Tabla"
-                                   FontSize="12"
-                                   Foreground="#94A3B8"/>
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextMutedBrush}"/>
                     </StackPanel>
                     <Border Grid.Column="2"
-                            Background="#162338"
+                            Background="{DynamicResource CountBadgeBgBrush}"
+                            BorderBrush="{DynamicResource CountBadgeBorderBrush}"
+                            BorderThickness="1"
                             CornerRadius="8"
                             Padding="12,6"
                             VerticalAlignment="Center">
                         <TextBlock x:Name="CountText"
                                    Text="0 registros"
-                                   FontSize="12"
-                                   FontWeight="SemiBold"
-                                   Foreground="#60A5FA"/>
+                                   FontSize="13"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentBlueTextBrush}"/>
                     </Border>
                 </Grid>
             </Border>
@@ -109,9 +112,9 @@
                 <TextBox x:Name="SearchBox"
                          Grid.Column="0"
                          PlaceholderText="Buscar en la tabla..."
-                         Background="#111722"
-                         BorderBrush="#1F293A"
-                         Foreground="White"
+                         Background="{DynamicResource CardBgBrush}"
+                         BorderBrush="{DynamicResource BorderBrushDefault}"
+                         Foreground="{DynamicResource TextPrimaryBrush}"
                          CornerRadius="8"
                          Padding="12,8"
                          Margin="0,0,12,0"
@@ -134,7 +137,7 @@
                 <!-- Panel Formulario -->
                 <Border x:Name="FormPanel"
                         IsVisible="False"
-                        Background="#111722"
+                        Background="{DynamicResource CardBgBrush}"
                         BorderBrush="#2563EB"
                         BorderThickness="1"
                         CornerRadius="12"
@@ -144,20 +147,20 @@
                                    Text="Agregar registro"
                                    FontSize="15"
                                    FontWeight="Bold"
-                                   Foreground="White"/>
+                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
 
                         <WrapPanel x:Name="FormFieldsPanel"
                                    Orientation="Horizontal"/>
 
                         <Border x:Name="SkuStatusBorder"
                                 IsVisible="False"
-                                Background="#3B1219"
+                                Background="{DynamicResource ErrorBannerBgBrush}"
                                 BorderBrush="#EF4444"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Padding="12,8">
                             <TextBlock x:Name="SkuStatusText"
-                                       Foreground="#F87171"
+                                       Foreground="{DynamicResource AccentRedTextBrush}"
                                        FontSize="12"
                                        FontWeight="SemiBold"
                                        TextWrapping="Wrap"/>
@@ -165,13 +168,13 @@
 
                         <Border x:Name="FormErrorBorder"
                                 IsVisible="False"
-                                Background="#3B1219"
+                                Background="{DynamicResource ErrorBannerBgBrush}"
                                 BorderBrush="#EF4444"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Padding="12,8">
                             <TextBlock x:Name="FormErrorText"
-                                       Foreground="#FCA5A5"
+                                       Foreground="{DynamicResource ErrorTextBrush}"
                                        FontSize="12"
                                        TextWrapping="Wrap"/>
                         </Border>
@@ -190,7 +193,7 @@
                 <!-- Panel Confirmación de Administrador al Editar -->
                 <Border x:Name="AdminAuthPanel"
                         IsVisible="False"
-                        Background="#172033"
+                        Background="{DynamicResource AdminPanelBgBrush}"
                         BorderBrush="#F59E0B"
                         BorderThickness="1"
                         CornerRadius="12"
@@ -199,14 +202,14 @@
                         <TextBlock Text="Autorización de Administrador Requerida"
                                    FontSize="15"
                                    FontWeight="Bold"
-                                   Foreground="#FBBF24"/>
+                                   Foreground="{DynamicResource AccentAmberTextBrush}"/>
                         <TextBlock x:Name="AdminAuthSubtitleText"
                                    Text="Ingresa la contraseña del administrador para continuar. Después de 3 intentos fallidos la operación se cancelará."
                                    FontSize="12"
-                                   Foreground="#CBD5E1"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
                                    TextWrapping="Wrap"/>
-                        <Border Background="#0B111E"
-                                BorderBrush="#334155"
+                        <Border Background="{DynamicResource InputBgBrush}"
+                                BorderBrush="{DynamicResource BorderBrushStrong}"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Width="360"
@@ -218,10 +221,10 @@
                                          PasswordChar="•"
                                          RevealPassword="False"
                                          Background="Transparent"
-                                         Foreground="White"
+                                         Foreground="{DynamicResource TextPrimaryBrush}"
                                          BorderThickness="0"
                                          Padding="10,8"
-                                         CaretBrush="White"
+                                         CaretBrush="{DynamicResource TextPrimaryBrush}"
                                          KeyDown="AdminPasswordBox_KeyDown"/>
                                 <Button x:Name="ToggleAdminPasswordBtn"
                                         Grid.Column="1"
@@ -244,13 +247,13 @@
                                         <PathIcon x:Name="AdminEyeOpenIcon"
                                                   IsVisible="True"
                                                   Data="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"
-                                                  Foreground="#94A3B8"
+                                                  Foreground="{DynamicResource TextMutedBrush}"
                                                   Width="17"
                                                   Height="17"/>
                                         <PathIcon x:Name="AdminEyeOffIcon"
                                                   IsVisible="False"
                                                   Data="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"
-                                                  Foreground="#60A5FA"
+                                                  Foreground="{DynamicResource AccentBlueTextBrush}"
                                                   Width="17"
                                                   Height="17"/>
                                     </Grid>
@@ -259,13 +262,13 @@
                         </Border>
                         <Border x:Name="AdminAuthErrorBorder"
                                 IsVisible="False"
-                                Background="#3B1219"
+                                Background="{DynamicResource ErrorBannerBgBrush}"
                                 BorderBrush="#EF4444"
                                 BorderThickness="1"
                                 CornerRadius="8"
                                 Padding="10,8">
                             <TextBlock x:Name="AdminAuthErrorText"
-                                       Foreground="#FCA5A5"
+                                       Foreground="{DynamicResource ErrorTextBrush}"
                                        FontSize="12"
                                        TextWrapping="Wrap"/>
                         </Border>
@@ -284,7 +287,7 @@
                 <!-- Aviso de cambios descartados / estado -->
                 <Border x:Name="NoticeBanner"
                         IsVisible="False"
-                        Background="#3B1219"
+                        Background="{DynamicResource ErrorBannerBgBrush}"
                         BorderBrush="#EF4444"
                         BorderThickness="1"
                         CornerRadius="10"
@@ -292,7 +295,7 @@
                     <Grid ColumnDefinitions="*, Auto">
                         <TextBlock x:Name="NoticeBannerText"
                                    Grid.Column="0"
-                                   Foreground="#FCA5A5"
+                                   Foreground="{DynamicResource ErrorTextBrush}"
                                    FontSize="13"
                                    FontWeight="SemiBold"
                                    VerticalAlignment="Center"
@@ -308,7 +311,7 @@
                 <!-- Panel Confirmación de Eliminación -->
                 <Border x:Name="DeleteConfirmPanel"
                         IsVisible="False"
-                        Background="#2A1215"
+                        Background="{DynamicResource DeletePanelBgBrush}"
                         BorderBrush="#DC2626"
                         BorderThickness="1"
                         CornerRadius="10"
@@ -317,7 +320,7 @@
                         <TextBlock x:Name="DeleteConfirmText"
                                    Grid.Column="0"
                                    Text="¿Seguro que deseas eliminar este registro?"
-                                   Foreground="#FECACA"
+                                   Foreground="{DynamicResource DeletePanelFgBrush}"
                                    FontSize="13"
                                    FontWeight="SemiBold"
                                    VerticalAlignment="Center"/>
@@ -342,16 +345,16 @@
 
             <!-- 4. Tabla de Datos -->
             <Border Grid.Row="3"
-                    Background="#111722"
-                    BorderBrush="#1F293A"
+                    Background="{DynamicResource CardBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrushDefault}"
                     BorderThickness="1"
                     CornerRadius="12"
                     ClipToBounds="True">
                 <Grid RowDefinitions="Auto, *">
                     <!-- Encabezados de Columnas -->
                     <Border Grid.Row="0"
-                            Background="#162032"
-                            BorderBrush="#1F293A"
+                            Background="{DynamicResource TableHeaderBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrushDefault}"
                             BorderThickness="0,0,0,1"
                             Padding="16,12">
                         <Grid x:Name="TableHeaderGrid"/>
@@ -367,7 +370,7 @@
                                Grid.Row="1"
                                IsVisible="False"
                                Text="No hay registros para mostrar."
-                               Foreground="#64748B"
+                               Foreground="{DynamicResource TextSubtleBrush}"
                                FontSize="14"
                                HorizontalAlignment="Center"
                                VerticalAlignment="Center"

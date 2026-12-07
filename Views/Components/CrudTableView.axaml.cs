@@ -108,13 +108,31 @@ public partial class CrudTableView : UserControl
         {
             HeaderIcon.Data = Geometry.Parse(config.IconData);
         }
-        HeaderIcon.Foreground = Brush.Parse(config.IconColor);
-        IconBadge.Background = Brush.Parse(config.IconBadgeBackground);
+        ThemeService.BindResource(HeaderIcon, PathIcon.ForegroundProperty, MapIconColorKey(config.IconColor));
+        ThemeService.BindResource(IconBadge, Border.BackgroundProperty, MapIconBadgeKey(config.IconBadgeBackground));
 
         BuildHeader();
         BuildFormFields();
         ReloadData();
     }
+
+    private static string MapIconColorKey(string hex) => hex.ToUpperInvariant() switch
+    {
+        "#C084FC" => "AccentPurpleTextBrush",
+        "#34D399" => "AccentGreenTextBrush",
+        "#FBBF24" => "AccentAmberTextBrush",
+        "#F87171" => "AccentRedTextBrush",
+        _ => "AccentBlueTextBrush"
+    };
+
+    private static string MapIconBadgeKey(string hex) => hex.ToUpperInvariant() switch
+    {
+        "#2D1E44" => "BadgePurpleBgBrush",
+        "#1E3836" => "BadgeGreenBgBrush",
+        "#422E1A" => "BadgeAmberBgBrush",
+        "#14332B" => "BadgeTealBgBrush",
+        _ => "BadgeBlueBgBrush"
+    };
 
     private ColumnDefinitions CreateColumnDefinitions()
     {
@@ -148,12 +166,12 @@ public partial class CrudTableView : UserControl
             var tb = new TextBlock
             {
                 Text = _config.Columns[i].Header.ToUpperInvariant(),
-                Foreground = Brush.Parse("#94A3B8"),
-                FontSize = 11,
+                FontSize = 12,
                 FontWeight = FontWeight.Bold,
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(4, 0)
             };
+            ThemeService.BindResource(tb, TextBlock.ForegroundProperty, "TextMutedBrush");
             Grid.SetColumn(tb, i);
             TableHeaderGrid.Children.Add(tb);
         }
@@ -163,13 +181,13 @@ public partial class CrudTableView : UserControl
             var actionsHeader = new TextBlock
             {
                 Text = "ACCIONES",
-                Foreground = Brush.Parse("#94A3B8"),
-                FontSize = 11,
+                FontSize = 12,
                 FontWeight = FontWeight.Bold,
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(4, 0)
             };
+            ThemeService.BindResource(actionsHeader, TextBlock.ForegroundProperty, "TextMutedBrush");
             Grid.SetColumn(actionsHeader, _config.Columns.Count);
             TableHeaderGrid.Children.Add(actionsHeader);
         }
@@ -191,13 +209,14 @@ public partial class CrudTableView : UserControl
                 Margin = new Thickness(0, 0, 14, 10)
             };
 
-            container.Children.Add(new TextBlock
+            var labelTb = new TextBlock
             {
                 Text = field.Label,
-                Foreground = Brush.Parse("#CBD5E1"),
-                FontSize = 12,
-                FontWeight = FontWeight.SemiBold
-            });
+                FontSize = 13,
+                FontWeight = FontWeight.Bold
+            };
+            ThemeService.BindResource(labelTb, TextBlock.ForegroundProperty, "TextSecondaryBrush");
+            container.Children.Add(labelTb);
 
             Control input;
             if (field.Kind == FieldKind.Choice)
@@ -207,11 +226,11 @@ public partial class CrudTableView : UserControl
                     ItemsSource = field.Choices,
                     SelectedIndex = field.Choices.Length > 0 ? 0 : -1,
                     HorizontalAlignment = HorizontalAlignment.Stretch,
-                    Background = Brush.Parse("#0B111E"),
-                    BorderBrush = Brush.Parse("#334155"),
-                    Foreground = Brushes.White,
                     CornerRadius = new CornerRadius(8)
                 };
+                ThemeService.BindResource(combo, ComboBox.BackgroundProperty, "InputBgBrush");
+                ThemeService.BindResource(combo, ComboBox.BorderBrushProperty, "BorderBrushStrong");
+                ThemeService.BindResource(combo, ComboBox.ForegroundProperty, "TextPrimaryBrush");
                 input = combo;
             }
             else
@@ -224,12 +243,12 @@ public partial class CrudTableView : UserControl
                         FieldKind.Decimal => "Ej. 450.00",
                         _ => $"Ingresa {field.Label.ToLowerInvariant()}"
                     },
-                    Background = Brush.Parse("#0B111E"),
-                    BorderBrush = Brush.Parse("#334155"),
-                    Foreground = Brushes.White,
                     CornerRadius = new CornerRadius(8),
                     Padding = new Thickness(10, 8)
                 };
+                ThemeService.BindResource(tb, TextBox.BackgroundProperty, "InputBgBrush");
+                ThemeService.BindResource(tb, TextBox.BorderBrushProperty, "BorderBrushStrong");
+                ThemeService.BindResource(tb, TextBox.ForegroundProperty, "TextPrimaryBrush");
                 if (field.Key == "codigo")
                 {
                     tb.TextChanged += SkuTextBox_TextChanged;
@@ -277,12 +296,13 @@ public partial class CrudTableView : UserControl
                 var cellText = new TextBlock
                 {
                     Text = _config.Columns[colIndex].ValueSelector(item),
-                    Foreground = colIndex == 0 ? Brush.Parse("#94A3B8") : Brushes.White,
-                    FontSize = 13,
+                    FontSize = 13.5,
+                    FontWeight = FontWeight.SemiBold,
                     VerticalAlignment = VerticalAlignment.Center,
                     TextTrimming = TextTrimming.CharacterEllipsis,
                     Margin = new Thickness(4, 0)
                 };
+                ThemeService.BindResource(cellText, TextBlock.ForegroundProperty, colIndex == 0 ? "TextMutedBrush" : "TextPrimaryBrush");
                 Grid.SetColumn(cellText, colIndex);
                 rowGrid.Children.Add(cellText);
             }
@@ -325,12 +345,12 @@ public partial class CrudTableView : UserControl
 
             var rowBorder = new Border
             {
-                Background = rowIndex % 2 == 0 ? Brush.Parse("#111722") : Brush.Parse("#141C2B"),
-                BorderBrush = Brush.Parse("#1E293B"),
                 BorderThickness = new Thickness(0, 0, 0, 1),
                 Padding = new Thickness(16, 10),
                 Child = rowGrid
             };
+            ThemeService.BindResource(rowBorder, Border.BackgroundProperty, rowIndex % 2 == 0 ? "CardBgBrush" : "CardAltBgBrush");
+            ThemeService.BindResource(rowBorder, Border.BorderBrushProperty, "BorderBrushSubtle");
 
             RowsContainer.Children.Add(rowBorder);
         }
@@ -458,17 +478,17 @@ public partial class CrudTableView : UserControl
             }
 
             int currentStock = _config.StockSelector?.Invoke(match) ?? 0;
-            SkuStatusBorder.Background = Brush.Parse("#162338");
-            SkuStatusBorder.BorderBrush = Brush.Parse("#3B82F6");
-            SkuStatusText.Foreground = Brush.Parse("#93C5FD");
+            ThemeService.BindResource(SkuStatusBorder, Border.BackgroundProperty, "InfoBannerBgBrush");
+            ThemeService.BindResource(SkuStatusBorder, Border.BorderBrushProperty, "InfoBannerBorderBrush");
+            ThemeService.BindResource(SkuStatusText, TextBlock.ForegroundProperty, "InfoBannerTextBrush");
             SkuStatusText.Text = $"Código/SKU existente ({_config.DescribeItem(match)}). Stock actual: {currentStock}. Al guardar se sumará al stock existente.";
             SkuStatusBorder.IsVisible = true;
         }
         else
         {
-            SkuStatusBorder.Background = Brush.Parse("#3B1219");
-            SkuStatusBorder.BorderBrush = Brush.Parse("#EF4444");
-            SkuStatusText.Foreground = Brush.Parse("#EF4444");
+            ThemeService.BindResource(SkuStatusBorder, Border.BackgroundProperty, "ErrorBannerBgBrush");
+            ThemeService.BindResource(SkuStatusBorder, Border.BorderBrushProperty, "ErrorBorderBrush");
+            ThemeService.BindResource(SkuStatusText, TextBlock.ForegroundProperty, "AccentRedTextBrush");
             SkuStatusText.Text = "Código/SKU nuevo: se está agregando un nuevo producto al inventario.";
             SkuStatusBorder.IsVisible = true;
         }

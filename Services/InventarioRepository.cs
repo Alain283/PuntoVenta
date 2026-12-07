@@ -9,6 +9,10 @@ public static class InventarioRepository
 {
     private const string ConnectionString = "Data Source=tienda.db";
 
+    public static event Action? InventoryChanged;
+
+    internal static void NotifyInventoryChanged() => InventoryChanged?.Invoke();
+
     private static SqliteConnection OpenConnection()
     {
         var conn = new SqliteConnection(ConnectionString);
@@ -55,6 +59,7 @@ public static class InventarioRepository
         }
 
         tx.Commit();
+        NotifyInventoryChanged();
     }
 
     // ==================== LLANTAS CARRO ====================
@@ -103,6 +108,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@stock", item.Stock);
         cmd.ExecuteNonQuery();
         tx.Commit();
+        NotifyInventoryChanged();
     }
 
     public static void UpdateLlantaCarro(LlantaCarro item)
@@ -122,6 +128,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@stock", item.Stock);
         cmd.Parameters.AddWithValue("@id", item.Id);
         cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
     }
 
     public static void DeleteLlantaCarro(LlantaCarro item) =>
@@ -173,6 +180,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@stock", item.Stock);
         cmd.ExecuteNonQuery();
         tx.Commit();
+        NotifyInventoryChanged();
     }
 
     public static void UpdateLlantaMoto(LlantaMoto item)
@@ -192,6 +200,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@stock", item.Stock);
         cmd.Parameters.AddWithValue("@id", item.Id);
         cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
     }
 
     public static void DeleteLlantaMoto(LlantaMoto item) =>
@@ -241,6 +250,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@stock", item.Stock);
         cmd.ExecuteNonQuery();
         tx.Commit();
+        NotifyInventoryChanged();
     }
 
     public static void UpdateLlantaBici(LlantaBici item)
@@ -259,6 +269,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@stock", item.Stock);
         cmd.Parameters.AddWithValue("@id", item.Id);
         cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
     }
 
     public static void DeleteLlantaBici(LlantaBici item) =>
@@ -306,6 +317,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@stock", item.Stock);
         cmd.ExecuteNonQuery();
         tx.Commit();
+        NotifyInventoryChanged();
     }
 
     public static void UpdateCamaraMoto(CamaraMoto item)
@@ -323,6 +335,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@stock", item.Stock);
         cmd.Parameters.AddWithValue("@id", item.Id);
         cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
     }
 
     public static void DeleteCamaraMoto(CamaraMoto item) =>
@@ -370,6 +383,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@stock", item.Stock);
         cmd.ExecuteNonQuery();
         tx.Commit();
+        NotifyInventoryChanged();
     }
 
     public static void UpdateCamaraBici(CamaraBici item)
@@ -387,6 +401,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@stock", item.Stock);
         cmd.Parameters.AddWithValue("@id", item.Id);
         cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
     }
 
     public static void DeleteCamaraBici(CamaraBici item) =>
@@ -462,6 +477,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@rol", item.Rol);
         cmd.Parameters.AddWithValue("@id", item.Id);
         cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
     }
 
     public static void DeleteUsuario(Usuario item)
@@ -478,6 +494,7 @@ public static class InventarioRepository
         cmd.CommandText = "DELETE FROM Usuarios WHERE id = @id;";
         cmd.Parameters.AddWithValue("@id", item.Id);
         cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
     }
 
     // ==================== DASHBOARD ====================

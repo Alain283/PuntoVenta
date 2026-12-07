@@ -82,12 +82,13 @@ public partial class VentasView : UserControl
 
         if (filtered.Count == 0)
         {
-            CatalogContainer.Children.Add(new TextBlock
+            var emptyTb = new TextBlock
             {
                 Text = "No se encontraron productos con ese criterio.",
-                Foreground = Brush.Parse("#64748B"),
                 Margin = new Thickness(8)
-            });
+            };
+            ThemeService.BindResource(emptyTb, TextBlock.ForegroundProperty, "TextSubtleBrush");
+            CatalogContainer.Children.Add(emptyTb);
             return;
         }
 
@@ -102,19 +103,23 @@ public partial class VentasView : UserControl
             string title = string.IsNullOrWhiteSpace(item.Codigo)
                 ? item.Descripcion
                 : $"[{item.Codigo}] {item.Descripcion}";
-            info.Children.Add(new TextBlock
+            var titleTb = new TextBlock
             {
                 Text = title,
-                Foreground = Brushes.White,
                 FontWeight = FontWeight.SemiBold,
                 FontSize = 13
-            });
-            info.Children.Add(new TextBlock
+            };
+            ThemeService.BindResource(titleTb, TextBlock.ForegroundProperty, "TextPrimaryBrush");
+            info.Children.Add(titleTb);
+
+            var subTb = new TextBlock
             {
                 Text = $"{item.Categoria} • {item.Detalle}",
-                Foreground = Brush.Parse("#94A3B8"),
-                FontSize = 11
-            });
+                FontSize = 12,
+                FontWeight = FontWeight.SemiBold
+            };
+            ThemeService.BindResource(subTb, TextBlock.ForegroundProperty, "TextMutedBrush");
+            info.Children.Add(subTb);
             Grid.SetColumn(info, 0);
             grid.Children.Add(info);
 
@@ -125,47 +130,61 @@ public partial class VentasView : UserControl
                 HorizontalAlignment = HorizontalAlignment.Right,
                 Margin = new Thickness(12, 0)
             };
-            priceStock.Children.Add(new TextBlock
+            var priceTb = new TextBlock
             {
                 Text = $"${item.Precio:N2}",
-                Foreground = Brush.Parse("#34D399"),
                 FontWeight = FontWeight.Bold,
                 FontSize = 14,
                 HorizontalAlignment = HorizontalAlignment.Right
-            });
-            priceStock.Children.Add(new TextBlock
+            };
+            ThemeService.BindResource(priceTb, TextBlock.ForegroundProperty, "AccentGreenTextBrush");
+            priceStock.Children.Add(priceTb);
+
+            var stockTb = new TextBlock
             {
                 Text = item.Stock > 0 ? $"Stock: {item.Stock}" : "Sin stock",
-                Foreground = Brush.Parse(item.Stock > 0 ? "#60A5FA" : "#F87171"),
-                FontSize = 11,
+                FontSize = 12,
+                FontWeight = FontWeight.Bold,
                 HorizontalAlignment = HorizontalAlignment.Right
-            });
+            };
+            ThemeService.BindResource(stockTb, TextBlock.ForegroundProperty, item.Stock > 0 ? "AccentBlueTextBrush" : "AccentRedTextBrush");
+            priceStock.Children.Add(stockTb);
             Grid.SetColumn(priceStock, 1);
             grid.Children.Add(priceStock);
 
+            bool canAdd = item.Stock > 0 && item.Precio > 0;
             var addBtn = new Button
             {
                 Content = "+ Agregar",
-                IsEnabled = item.Stock > 0 && item.Precio > 0,
-                Background = Brush.Parse(item.Stock > 0 && item.Precio > 0 ? "#2563EB" : "#1E293B"),
-                Foreground = Brushes.White,
+                IsEnabled = canAdd,
                 Padding = new Thickness(10, 6),
                 CornerRadius = new CornerRadius(6),
                 VerticalAlignment = VerticalAlignment.Center
             };
+            if (canAdd)
+            {
+                addBtn.Background = Brush.Parse("#2563EB");
+                addBtn.Foreground = Brushes.White;
+            }
+            else
+            {
+                ThemeService.BindResource(addBtn, Button.BackgroundProperty, "SecondaryBtnBgBrush");
+                ThemeService.BindResource(addBtn, Button.ForegroundProperty, "TextMutedBrush");
+            }
             addBtn.Click += (_, _) => AddToCart(item);
             Grid.SetColumn(addBtn, 2);
             grid.Children.Add(addBtn);
 
-            CatalogContainer.Children.Add(new Border
+            var cardBorder = new Border
             {
-                Background = Brush.Parse("#0B111E"),
-                BorderBrush = Brush.Parse("#1E293B"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(12, 10),
                 Child = grid
-            });
+            };
+            ThemeService.BindResource(cardBorder, Border.BackgroundProperty, "InputBgBrush");
+            ThemeService.BindResource(cardBorder, Border.BorderBrushProperty, "BorderBrushSubtle");
+            CatalogContainer.Children.Add(cardBorder);
         }
     }
 
@@ -210,12 +229,13 @@ public partial class VentasView : UserControl
 
         if (_carrito.Count == 0)
         {
-            CartContainer.Children.Add(new TextBlock
+            var emptyCart = new TextBlock
             {
                 Text = "El carrito está vacío. Agrega productos desde el catálogo.",
-                Foreground = Brush.Parse("#64748B"),
                 Margin = new Thickness(8)
-            });
+            };
+            ThemeService.BindResource(emptyCart, TextBlock.ForegroundProperty, "TextSubtleBrush");
+            CartContainer.Children.Add(emptyCart);
         }
         else
         {
@@ -224,20 +244,24 @@ public partial class VentasView : UserControl
                 var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*, Auto, Auto") };
 
                 var desc = new StackPanel { Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
-                desc.Children.Add(new TextBlock
+                var descTitle = new TextBlock
                 {
                     Text = item.Producto.Descripcion,
-                    Foreground = Brushes.White,
                     FontSize = 12,
                     FontWeight = FontWeight.SemiBold,
                     TextWrapping = TextWrapping.Wrap
-                });
-                desc.Children.Add(new TextBlock
+                };
+                ThemeService.BindResource(descTitle, TextBlock.ForegroundProperty, "TextPrimaryBrush");
+                desc.Children.Add(descTitle);
+
+                var descSub = new TextBlock
                 {
                     Text = $"${item.PrecioUnitario:N2} c/u  •  Sub: ${item.Subtotal:N2}",
-                    Foreground = Brush.Parse("#94A3B8"),
-                    FontSize = 11
-                });
+                    FontSize = 12,
+                    FontWeight = FontWeight.SemiBold
+                };
+                ThemeService.BindResource(descSub, TextBlock.ForegroundProperty, "TextMutedBrush");
+                desc.Children.Add(descSub);
                 Grid.SetColumn(desc, 0);
                 grid.Children.Add(desc);
 
@@ -257,10 +281,10 @@ public partial class VentasView : UserControl
                     Padding = new Thickness(0),
                     HorizontalContentAlignment = HorizontalAlignment.Center,
                     VerticalContentAlignment = VerticalAlignment.Center,
-                    Background = Brush.Parse("#1E293B"),
-                    Foreground = Brushes.White,
                     CornerRadius = new CornerRadius(6)
                 };
+                ThemeService.BindResource(minusBtn, Button.BackgroundProperty, "SecondaryBtnBgBrush");
+                ThemeService.BindResource(minusBtn, Button.ForegroundProperty, "SecondaryBtnFgBrush");
                 minusBtn.Click += (_, _) =>
                 {
                     if (item.Cantidad > 1) item.Cantidad--;
@@ -271,12 +295,12 @@ public partial class VentasView : UserControl
                 var qtyText = new TextBlock
                 {
                     Text = item.Cantidad.ToString(),
-                    Foreground = Brushes.White,
                     FontWeight = FontWeight.Bold,
                     VerticalAlignment = VerticalAlignment.Center,
                     MinWidth = 20,
                     TextAlignment = TextAlignment.Center
                 };
+                ThemeService.BindResource(qtyText, TextBlock.ForegroundProperty, "TextPrimaryBrush");
 
                 var plusBtn = new Button
                 {
@@ -286,10 +310,10 @@ public partial class VentasView : UserControl
                     Padding = new Thickness(0),
                     HorizontalContentAlignment = HorizontalAlignment.Center,
                     VerticalContentAlignment = VerticalAlignment.Center,
-                    Background = Brush.Parse("#1E293B"),
-                    Foreground = Brushes.White,
                     CornerRadius = new CornerRadius(6)
                 };
+                ThemeService.BindResource(plusBtn, Button.BackgroundProperty, "SecondaryBtnBgBrush");
+                ThemeService.BindResource(plusBtn, Button.ForegroundProperty, "SecondaryBtnFgBrush");
                 plusBtn.Click += (_, _) =>
                 {
                     if (item.Cantidad < item.Producto.Stock)
@@ -317,10 +341,10 @@ public partial class VentasView : UserControl
                     Padding = new Thickness(0),
                     HorizontalContentAlignment = HorizontalAlignment.Center,
                     VerticalContentAlignment = VerticalAlignment.Center,
-                    Background = Brush.Parse("#3B1D26"),
-                    Foreground = Brush.Parse("#F87171"),
                     CornerRadius = new CornerRadius(6)
                 };
+                ThemeService.BindResource(removeBtn, Button.BackgroundProperty, "DeleteBtnBgBrush");
+                ThemeService.BindResource(removeBtn, Button.ForegroundProperty, "AccentRedTextBrush");
                 removeBtn.Click += (_, _) =>
                 {
                     _carrito.Remove(item);
@@ -329,15 +353,16 @@ public partial class VentasView : UserControl
                 Grid.SetColumn(removeBtn, 2);
                 grid.Children.Add(removeBtn);
 
-                CartContainer.Children.Add(new Border
+                var cartBorder = new Border
                 {
-                    Background = Brush.Parse("#0B111E"),
-                    BorderBrush = Brush.Parse("#1E293B"),
                     BorderThickness = new Thickness(1),
                     CornerRadius = new CornerRadius(8),
                     Padding = new Thickness(10, 8),
                     Child = grid
-                });
+                };
+                ThemeService.BindResource(cartBorder, Border.BackgroundProperty, "InputBgBrush");
+                ThemeService.BindResource(cartBorder, Border.BorderBrushProperty, "BorderBrushSubtle");
+                CartContainer.Children.Add(cartBorder);
             }
         }
 
@@ -446,8 +471,8 @@ public partial class VentasView : UserControl
 
     private void ShowStatus(string message, bool isError)
     {
-        StatusBanner.Background = Brush.Parse(isError ? "#3B1D26" : "#14332B");
-        StatusText.Foreground = Brush.Parse(isError ? "#FCA5A5" : "#6EE7B7");
+        ThemeService.BindResource(StatusBanner, Border.BackgroundProperty, isError ? "ErrorBannerAltBgBrush" : "SuccessBannerBgBrush");
+        ThemeService.BindResource(StatusText, TextBlock.ForegroundProperty, isError ? "ErrorTextBrush" : "SuccessBannerTextBrush");
         StatusText.Text = message;
         StatusBanner.IsVisible = true;
     }
@@ -465,12 +490,13 @@ public partial class VentasView : UserControl
         var ventas = VentasRepository.GetHistorialVentas();
         if (ventas.Count == 0)
         {
-            HistorialContainer.Children.Add(new TextBlock
+            var emptyHist = new TextBlock
             {
                 Text = "Aún no hay ventas registradas.",
-                Foreground = Brush.Parse("#64748B"),
                 Margin = new Thickness(8)
-            });
+            };
+            ThemeService.BindResource(emptyHist, TextBlock.ForegroundProperty, "TextSubtleBrush");
+            HistorialContainer.Children.Add(emptyHist);
             return;
         }
 
@@ -479,48 +505,52 @@ public partial class VentasView : UserControl
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*, Auto") };
 
             var left = new StackPanel { Spacing = 2 };
-            left.Children.Add(new TextBlock
+            var folioTb = new TextBlock
             {
                 Text = $"{v.Folio}  •  {v.MetodoPago}",
-                Foreground = Brushes.White,
                 FontWeight = FontWeight.Bold,
                 FontSize = 13
-            });
-            left.Children.Add(new TextBlock
+            };
+            ThemeService.BindResource(folioTb, TextBlock.ForegroundProperty, "TextPrimaryBrush");
+            left.Children.Add(folioTb);
+
+            var fechaTb = new TextBlock
             {
                 Text = v.Fecha,
-                Foreground = Brush.Parse("#94A3B8"),
-                FontSize = 11
-            });
+                FontSize = 12,
+                FontWeight = FontWeight.SemiBold
+            };
+            ThemeService.BindResource(fechaTb, TextBlock.ForegroundProperty, "TextMutedBrush");
+            left.Children.Add(fechaTb);
             Grid.SetColumn(left, 0);
             grid.Children.Add(left);
 
             var right = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Right };
-            right.Children.Add(new TextBlock
+            var totalTb = new TextBlock
             {
                 Text = $"${v.Total:N2}",
-                Foreground = Brush.Parse("#34D399"),
                 FontWeight = FontWeight.Bold,
                 FontSize = 14,
                 HorizontalAlignment = HorizontalAlignment.Right
-            });
+            };
+            ThemeService.BindResource(totalTb, TextBlock.ForegroundProperty, "AccentGreenTextBrush");
+            right.Children.Add(totalTb);
             if (v.Descuento > 0)
             {
-                right.Children.Add(new TextBlock
+                var descTb = new TextBlock
                 {
                     Text = $"Desc: -${v.Descuento:N2}",
-                    Foreground = Brush.Parse("#FBBF24"),
                     FontSize = 11,
                     HorizontalAlignment = HorizontalAlignment.Right
-                });
+                };
+                ThemeService.BindResource(descTb, TextBlock.ForegroundProperty, "AccentAmberTextBrush");
+                right.Children.Add(descTb);
             }
             Grid.SetColumn(right, 1);
             grid.Children.Add(right);
 
             var btn = new Button
             {
-                Background = Brush.Parse("#0B111E"),
-                BorderBrush = Brush.Parse("#1E293B"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(12, 10),
@@ -528,6 +558,8 @@ public partial class VentasView : UserControl
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 Content = grid
             };
+            ThemeService.BindResource(btn, Button.BackgroundProperty, "InputBgBrush");
+            ThemeService.BindResource(btn, Button.BorderBrushProperty, "BorderBrushSubtle");
             btn.Click += (_, _) => LoadDetalleVenta(v);
 
             HistorialContainer.Children.Add(btn);
@@ -544,42 +576,47 @@ public partial class VentasView : UserControl
         {
             var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*, Auto") };
             var left = new StackPanel { Spacing = 2 };
-            left.Children.Add(new TextBlock
+            var detDesc = new TextBlock
             {
                 Text = d.Descripcion,
-                Foreground = Brushes.White,
                 FontSize = 12,
                 FontWeight = FontWeight.SemiBold,
                 TextWrapping = TextWrapping.Wrap
-            });
-            left.Children.Add(new TextBlock
+            };
+            ThemeService.BindResource(detDesc, TextBlock.ForegroundProperty, "TextPrimaryBrush");
+            left.Children.Add(detDesc);
+
+            var detQty = new TextBlock
             {
                 Text = $"{d.Cantidad} x ${d.PrecioUnitario:N2}",
-                Foreground = Brush.Parse("#94A3B8"),
-                FontSize = 11
-            });
+                FontSize = 12,
+                FontWeight = FontWeight.SemiBold
+            };
+            ThemeService.BindResource(detQty, TextBlock.ForegroundProperty, "TextMutedBrush");
+            left.Children.Add(detQty);
             Grid.SetColumn(left, 0);
             grid.Children.Add(left);
 
             var sub = new TextBlock
             {
                 Text = $"${d.Subtotal:N2}",
-                Foreground = Brush.Parse("#60A5FA"),
                 FontWeight = FontWeight.Bold,
                 VerticalAlignment = VerticalAlignment.Center
             };
+            ThemeService.BindResource(sub, TextBlock.ForegroundProperty, "AccentBlueTextBrush");
             Grid.SetColumn(sub, 1);
             grid.Children.Add(sub);
 
-            DetalleContainer.Children.Add(new Border
+            var detBorder = new Border
             {
-                Background = Brush.Parse("#0B111E"),
-                BorderBrush = Brush.Parse("#1E293B"),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(8),
                 Padding = new Thickness(10, 8),
                 Child = grid
-            });
+            };
+            ThemeService.BindResource(detBorder, Border.BackgroundProperty, "InputBgBrush");
+            ThemeService.BindResource(detBorder, Border.BorderBrushProperty, "BorderBrushSubtle");
+            DetalleContainer.Children.Add(detBorder);
         }
     }
 }

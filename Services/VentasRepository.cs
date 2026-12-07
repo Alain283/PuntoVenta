@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Data.Sqlite;
 using PuntoVenta.Models;
 
@@ -115,6 +116,15 @@ public static class VentasRepository
         return list;
     }
 
+    public static List<ProductoCatalogoItem> GetProductosBajoStock(int maxStock = 10)
+    {
+        return GetCatalogoProductos()
+            .Where(p => p.Stock <= maxStock)
+            .OrderBy(p => p.Stock)
+            .ThenBy(p => p.Descripcion, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
     public static string RegistrarVenta(Venta venta, List<DetalleVenta> detalles)
     {
         if (detalles.Count == 0)
@@ -195,6 +205,7 @@ public static class VentasRepository
         }
 
         tx.Commit();
+        InventarioRepository.NotifyInventoryChanged();
         return folio;
     }
 

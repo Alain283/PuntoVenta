@@ -2,12 +2,200 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="PuntoVenta.App"
              xmlns:local="using:PuntoVenta"
-             RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+             RequestedThemeVariant="Dark">
 
     <Application.DataTemplates>
         <local:ViewLocator />
     </Application.DataTemplates>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+
+                <!-- MODO OSCURO (ESTADO ACTUAL) -->
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppBgBrush" Color="#0B111E"/>
+                    <SolidColorBrush x:Key="SidebarBgBrush" Color="#0D1526"/>
+                    <SolidColorBrush x:Key="CardBgBrush" Color="#111722"/>
+                    <SolidColorBrush x:Key="CardAltBgBrush" Color="#141C2B"/>
+                    <SolidColorBrush x:Key="TableHeaderBgBrush" Color="#162032"/>
+                    <SolidColorBrush x:Key="InputBgBrush" Color="#0B111E"/>
+                    <SolidColorBrush x:Key="LoginInputBgBrush" Color="#1D2533"/>
+                    <SolidColorBrush x:Key="LoginInputBorderBrush" Color="#2A3548"/>
+
+                    <SolidColorBrush x:Key="BorderBrushDefault" Color="#1F293A"/>
+                    <SolidColorBrush x:Key="BorderBrushSubtle" Color="#1E293B"/>
+                    <SolidColorBrush x:Key="BorderBrushStrong" Color="#334155"/>
+                    <SolidColorBrush x:Key="DividerBrush" Color="#1D2636"/>
+
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="TextInputBrush" Color="#E2E8F0"/>
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#CBD5E1"/>
+                    <SolidColorBrush x:Key="TextMutedBrush" Color="#94A3B8"/>
+                    <SolidColorBrush x:Key="TextSubtleBrush" Color="#64748B"/>
+                    <SolidColorBrush x:Key="LoginSubtleBrush" Color="#7A869A"/>
+
+                    <SolidColorBrush x:Key="NavHoverBgBrush" Color="#1E293B"/>
+                    <SolidColorBrush x:Key="NavActiveBgBrush" Color="#1D3557"/>
+                    <SolidColorBrush x:Key="NavActiveBorderBrush" Color="#3B82F6"/>
+                    <SolidColorBrush x:Key="NavActiveTextBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="SecondaryBtnBgBrush" Color="#1E293B"/>
+                    <SolidColorBrush x:Key="SecondaryBtnHoverBrush" Color="#334155"/>
+                    <SolidColorBrush x:Key="SecondaryBtnFgBrush" Color="#E2E8F0"/>
+                    <SolidColorBrush x:Key="RevealBtnHoverBrush" Color="#253145"/>
+
+                    <SolidColorBrush x:Key="CountBadgeBgBrush" Color="#162338"/>
+                    <SolidColorBrush x:Key="CountBadgeBorderBrush" Color="#243B61"/>
+
+                    <SolidColorBrush x:Key="AccentBlueTextBrush" Color="#60A5FA"/>
+                    <SolidColorBrush x:Key="AccentGreenTextBrush" Color="#34D399"/>
+                    <SolidColorBrush x:Key="AccentPurpleTextBrush" Color="#C084FC"/>
+                    <SolidColorBrush x:Key="AccentAmberTextBrush" Color="#FBBF24"/>
+                    <SolidColorBrush x:Key="AccentRedTextBrush" Color="#F87171"/>
+
+                    <SolidColorBrush x:Key="BadgeBlueBgBrush" Color="#1E2A44"/>
+                    <SolidColorBrush x:Key="BadgePurpleBgBrush" Color="#2D1E44"/>
+                    <SolidColorBrush x:Key="BadgeGreenBgBrush" Color="#1E3836"/>
+                    <SolidColorBrush x:Key="BadgeAmberBgBrush" Color="#422E1A"/>
+                    <SolidColorBrush x:Key="BadgeTealBgBrush" Color="#14332B"/>
+
+                    <SolidColorBrush x:Key="EditBtnBgBrush" Color="#1E3A8A"/>
+                    <SolidColorBrush x:Key="EditBtnFgBrush" Color="#93C5FD"/>
+                    <SolidColorBrush x:Key="DeleteBtnBgBrush" Color="#451A1A"/>
+                    <SolidColorBrush x:Key="DeleteBtnFgBrush" Color="#FCA5A5"/>
+
+                    <SolidColorBrush x:Key="DeletePanelBgBrush" Color="#2A1215"/>
+                    <SolidColorBrush x:Key="DeletePanelFgBrush" Color="#FECACA"/>
+
+                    <SolidColorBrush x:Key="ErrorBgBrush" Color="#291417"/>
+                    <SolidColorBrush x:Key="ErrorBannerBgBrush" Color="#3B1219"/>
+                    <SolidColorBrush x:Key="ErrorBannerAltBgBrush" Color="#3B1D26"/>
+                    <SolidColorBrush x:Key="ErrorBorderBrush" Color="#7F1D1D"/>
+                    <SolidColorBrush x:Key="ErrorTextBrush" Color="#FCA5A5"/>
+
+                    <SolidColorBrush x:Key="InfoBannerBgBrush" Color="#162338"/>
+                    <SolidColorBrush x:Key="InfoBannerBorderBrush" Color="#3B82F6"/>
+                    <SolidColorBrush x:Key="InfoBannerTextBrush" Color="#93C5FD"/>
+
+                    <SolidColorBrush x:Key="SuccessBannerBgBrush" Color="#14332B"/>
+                    <SolidColorBrush x:Key="SuccessBannerTextBrush" Color="#6EE7B7"/>
+
+                    <SolidColorBrush x:Key="AdminPanelBgBrush" Color="#172033"/>
+
+                    <SolidColorBrush x:Key="CalcNumBgBrush" Color="#162032"/>
+                    <SolidColorBrush x:Key="CalcNumHoverBrush" Color="#1E293B"/>
+                    <SolidColorBrush x:Key="CalcOpBgBrush" Color="#1E2A44"/>
+                    <SolidColorBrush x:Key="CalcUtilBgBrush" Color="#1E293B"/>
+                    <SolidColorBrush x:Key="CalcUtilHoverBrush" Color="#334155"/>
+
+                    <RadialGradientBrush x:Key="LoginBgGradient" Center="50%,35%" RadiusX="0.7" RadiusY="0.7">
+                        <GradientStop Color="#141E30" Offset="0"/>
+                        <GradientStop Color="#0A0F1A" Offset="1"/>
+                    </RadialGradientBrush>
+                    <BoxShadows x:Key="CardBoxShadow">0 20 50 0 #80000000</BoxShadows>
+                </ResourceDictionary>
+
+                <!-- MODO BLANCO / CLARO (ALTA VISIBILIDAD) -->
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppBgBrush" Color="#F1F5F9"/>
+                    <SolidColorBrush x:Key="SidebarBgBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="CardBgBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="CardAltBgBrush" Color="#F8FAFC"/>
+                    <SolidColorBrush x:Key="TableHeaderBgBrush" Color="#F1F5F9"/>
+                    <SolidColorBrush x:Key="InputBgBrush" Color="#FFFFFF"/>
+                    <SolidColorBrush x:Key="LoginInputBgBrush" Color="#F8FAFC"/>
+                    <SolidColorBrush x:Key="LoginInputBorderBrush" Color="#CBD5E1"/>
+
+                    <SolidColorBrush x:Key="BorderBrushDefault" Color="#CBD5E1"/>
+                    <SolidColorBrush x:Key="BorderBrushSubtle" Color="#CBD5E1"/>
+                    <SolidColorBrush x:Key="BorderBrushStrong" Color="#64748B"/>
+                    <SolidColorBrush x:Key="DividerBrush" Color="#CBD5E1"/>
+
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#000000"/>
+                    <SolidColorBrush x:Key="TextInputBrush" Color="#000000"/>
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#000000"/>
+                    <SolidColorBrush x:Key="TextMutedBrush" Color="#000000"/>
+                    <SolidColorBrush x:Key="TextSubtleBrush" Color="#000000"/>
+                    <SolidColorBrush x:Key="LoginSubtleBrush" Color="#000000"/>
+
+                    <!-- Overrides de controles FluentTheme en Modo Blanco para evitar texto opaco -->
+                    <SolidColorBrush x:Key="TextControlForeground" Color="#000000"/>
+                    <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#000000"/>
+                    <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#000000"/>
+                    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#1F2937"/>
+                    <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#1F2937"/>
+                    <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#1F2937"/>
+                    <SolidColorBrush x:Key="ComboBoxForeground" Color="#000000"/>
+                    <SolidColorBrush x:Key="ComboBoxForegroundPointerOver" Color="#000000"/>
+                    <SolidColorBrush x:Key="ComboBoxForegroundPressed" Color="#000000"/>
+                    <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#1F2937"/>
+                    <SolidColorBrush x:Key="ComboBoxItemForeground" Color="#000000"/>
+                    <SolidColorBrush x:Key="ComboBoxItemForegroundPointerOver" Color="#000000"/>
+                    <SolidColorBrush x:Key="ComboBoxItemForegroundSelected" Color="#000000"/>
+
+                    <SolidColorBrush x:Key="NavHoverBgBrush" Color="#EFF6FF"/>
+                    <SolidColorBrush x:Key="NavActiveBgBrush" Color="#DBEAFE"/>
+                    <SolidColorBrush x:Key="NavActiveBorderBrush" Color="#2563EB"/>
+                    <SolidColorBrush x:Key="NavActiveTextBrush" Color="#1E3A8A"/>
+                    <SolidColorBrush x:Key="SecondaryBtnBgBrush" Color="#E2E8F0"/>
+                    <SolidColorBrush x:Key="SecondaryBtnHoverBrush" Color="#CBD5E1"/>
+                    <SolidColorBrush x:Key="SecondaryBtnFgBrush" Color="#000000"/>
+                    <SolidColorBrush x:Key="RevealBtnHoverBrush" Color="#E2E8F0"/>
+
+                    <SolidColorBrush x:Key="CountBadgeBgBrush" Color="#EFF6FF"/>
+                    <SolidColorBrush x:Key="CountBadgeBorderBrush" Color="#93C5FD"/>
+
+                    <SolidColorBrush x:Key="AccentBlueTextBrush" Color="#1E40AF"/>
+                    <SolidColorBrush x:Key="AccentGreenTextBrush" Color="#065F46"/>
+                    <SolidColorBrush x:Key="AccentPurpleTextBrush" Color="#5B21B6"/>
+                    <SolidColorBrush x:Key="AccentAmberTextBrush" Color="#92400E"/>
+                    <SolidColorBrush x:Key="AccentRedTextBrush" Color="#B91C1C"/>
+
+                    <SolidColorBrush x:Key="BadgeBlueBgBrush" Color="#DBEAFE"/>
+                    <SolidColorBrush x:Key="BadgePurpleBgBrush" Color="#EDE9FE"/>
+                    <SolidColorBrush x:Key="BadgeGreenBgBrush" Color="#D1FAE5"/>
+                    <SolidColorBrush x:Key="BadgeAmberBgBrush" Color="#FEF3C7"/>
+                    <SolidColorBrush x:Key="BadgeTealBgBrush" Color="#D1FAE5"/>
+
+                    <SolidColorBrush x:Key="EditBtnBgBrush" Color="#DBEAFE"/>
+                    <SolidColorBrush x:Key="EditBtnFgBrush" Color="#1D4ED8"/>
+                    <SolidColorBrush x:Key="DeleteBtnBgBrush" Color="#FEE2E2"/>
+                    <SolidColorBrush x:Key="DeleteBtnFgBrush" Color="#B91C1C"/>
+
+                    <SolidColorBrush x:Key="DeletePanelBgBrush" Color="#FEF2F2"/>
+                    <SolidColorBrush x:Key="DeletePanelFgBrush" Color="#991B1B"/>
+
+                    <SolidColorBrush x:Key="ErrorBgBrush" Color="#FEF2F2"/>
+                    <SolidColorBrush x:Key="ErrorBannerBgBrush" Color="#FEF2F2"/>
+                    <SolidColorBrush x:Key="ErrorBannerAltBgBrush" Color="#FEF2F2"/>
+                    <SolidColorBrush x:Key="ErrorBorderBrush" Color="#EF4444"/>
+                    <SolidColorBrush x:Key="ErrorTextBrush" Color="#B91C1C"/>
+
+                    <SolidColorBrush x:Key="InfoBannerBgBrush" Color="#EFF6FF"/>
+                    <SolidColorBrush x:Key="InfoBannerBorderBrush" Color="#3B82F6"/>
+                    <SolidColorBrush x:Key="InfoBannerTextBrush" Color="#1D4ED8"/>
+
+                    <SolidColorBrush x:Key="SuccessBannerBgBrush" Color="#ECFDF5"/>
+                    <SolidColorBrush x:Key="SuccessBannerTextBrush" Color="#047857"/>
+
+                    <SolidColorBrush x:Key="AdminPanelBgBrush" Color="#FFFBEB"/>
+
+                    <SolidColorBrush x:Key="CalcNumBgBrush" Color="#F8FAFC"/>
+                    <SolidColorBrush x:Key="CalcNumHoverBrush" Color="#E2E8F0"/>
+                    <SolidColorBrush x:Key="CalcOpBgBrush" Color="#DBEAFE"/>
+                    <SolidColorBrush x:Key="CalcUtilBgBrush" Color="#E2E8F0"/>
+                    <SolidColorBrush x:Key="CalcUtilHoverBrush" Color="#CBD5E1"/>
+
+                    <RadialGradientBrush x:Key="LoginBgGradient" Center="50%,35%" RadiusX="0.7" RadiusY="0.7">
+                        <GradientStop Color="#FFFFFF" Offset="0"/>
+                        <GradientStop Color="#E2E8F0" Offset="1"/>
+                    </RadialGradientBrush>
+                    <BoxShadows x:Key="CardBoxShadow">0 16 40 0 #260F172A</BoxShadows>
+                </ResourceDictionary>
+
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
 
     <Application.Styles>
         <FluentTheme />
