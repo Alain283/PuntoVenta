@@ -87,6 +87,25 @@
                 <!-- FORMULARIO -->
                 <StackPanel Margin="32,24,32,28" Spacing="16">
 
+                    <!-- CAMPO USUARIO -->
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Usuario"
+                                   FontSize="12"
+                                   FontWeight="Medium"
+                                   Foreground="#94A3B8"/>
+
+                        <ComboBox x:Name="UserComboBox"
+                                  PlaceholderText="Selecciona un usuario"
+                                  HorizontalAlignment="Stretch"
+                                  Background="#1D2533"
+                                  BorderBrush="#2A3548"
+                                  BorderThickness="1"
+                                  CornerRadius="8"
+                                  Padding="12,10"
+                                  FontSize="13.5"
+                                  Foreground="#E2E8F0"/>
+                    </StackPanel>
+
                     <!-- CAMPO CONTRASEÑA -->
                     <StackPanel Spacing="8">
                         <TextBlock Text="Contraseña"

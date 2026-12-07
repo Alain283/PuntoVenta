@@ -1,3 +1,4 @@
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -14,10 +15,32 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        LoadUsers();
+    }
+
+    private void LoadUsers()
+    {
+        var usuarios = InventarioRepository.GetUsuarios()
+            .Select(u => u.NombreUsuario)
+            .ToList();
+
+        UserComboBox.ItemsSource = usuarios;
+        if (usuarios.Count > 0)
+        {
+            UserComboBox.SelectedIndex = 0;
+        }
     }
 
     private void IniciarSesion()
     {
+        string? selectedUser = UserComboBox.SelectedItem as string;
+        if (string.IsNullOrWhiteSpace(selectedUser))
+        {
+            Block.Text = "Selecciona un usuario para iniciar sesión.";
+            ErrorContainer.IsVisible = true;
+            return;
+        }
+
         string? inputPassword = Password.Text;
 
         // 1. Validar cuando no se ingrese ningún dato o solo espacios
@@ -28,8 +51,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        // 2. Validar con la base de datos
-        if (inputPassword == Authenticate.Access())
+        // 2. Validar usuario y contraseña con la base de datos
+        if (Authenticate.VerifyUserPassword(selectedUser, inputPassword))
         {
             ErrorContainer.IsVisible = false;
             var menuWindow = new MenuWindow();
@@ -46,7 +69,7 @@ public partial class MainWindow : Window
         else
         {
             // 3. Contraseña incorrecta
-            Block.Text = "Contraseña incorrecta";
+            Block.Text = $"Contraseña incorrecta para \"{selectedUser}\".";
             ErrorContainer.IsVisible = true;
             Password.Text = null;
         }

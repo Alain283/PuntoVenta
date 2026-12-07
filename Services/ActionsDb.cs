@@ -59,6 +59,21 @@ public static class Authenticate
         return password;
     }
 
+    public static bool VerifyUserPassword(string nombreUsuario, string password)
+    {
+        if (string.IsNullOrWhiteSpace(nombreUsuario) || string.IsNullOrEmpty(password))
+            return false;
+
+        using var myConnection = new SqliteConnection("Data Source=tienda.db");
+        myConnection.Open();
+
+        using var command = myConnection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM Usuarios WHERE nombre_usuario = @usuario AND contrasena = @pass;";
+        command.Parameters.AddWithValue("@usuario", nombreUsuario);
+        command.Parameters.AddWithValue("@pass", password);
+        return System.Convert.ToInt32(command.ExecuteScalar()) > 0;
+    }
+
     public static bool VerifyAdminPassword(string? password)
     {
         if (string.IsNullOrEmpty(password)) return false;
