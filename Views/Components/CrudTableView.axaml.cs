@@ -745,9 +745,11 @@ public partial class CrudTableView : UserControl
         {
             DeleteConfirmPanel.IsVisible = false;
             AdminAuthPanel.IsVisible = false;
+            _pendingDeleteItem = null;
             _pendingAuthAction = PendingAuthAction.None;
-            ShowFormError($"No se pudo eliminar: {ex.Message}");
-            FormPanel.IsVisible = true;
+            _adminFailedAttempts = 0;
+            NoticeBannerText.Text = $"No se pudo eliminar: {ex.Message}";
+            NoticeBanner.IsVisible = true;
         }
     }
 }

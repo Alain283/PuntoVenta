@@ -426,9 +426,32 @@ public static class InventarioRepository
         cmd.ExecuteNonQuery();
     }
 
+    private static int CountAdmins(SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM Usuarios WHERE rol = 'Admin';";
+        return Convert.ToInt32(cmd.ExecuteScalar());
+    }
+
+    private static string? GetUsuarioRol(SqliteConnection conn, int id)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT rol FROM Usuarios WHERE id = @id;";
+        cmd.Parameters.AddWithValue("@id", id);
+        return cmd.ExecuteScalar()?.ToString();
+    }
+
     public static void UpdateUsuario(Usuario item)
     {
         using var conn = OpenConnection();
+        string? currentRol = GetUsuarioRol(conn, item.Id);
+        if (string.Equals(currentRol, "Admin", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(item.Rol, "Admin", StringComparison.OrdinalIgnoreCase) &&
+            CountAdmins(conn) <= 1)
+        {
+            throw new InvalidOperationException("Debe haber al menos un administrador en el sistema.");
+        }
+
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
             UPDATE Usuarios
@@ -444,6 +467,13 @@ public static class InventarioRepository
     public static void DeleteUsuario(Usuario item)
     {
         using var conn = OpenConnection();
+        string? currentRol = GetUsuarioRol(conn, item.Id);
+        if (string.Equals(currentRol, "Admin", StringComparison.OrdinalIgnoreCase) &&
+            CountAdmins(conn) <= 1)
+        {
+            throw new InvalidOperationException("No se puede eliminar al último administrador del sistema.");
+        }
+
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "DELETE FROM Usuarios WHERE id = @id;";
         cmd.Parameters.AddWithValue("@id", item.Id);
