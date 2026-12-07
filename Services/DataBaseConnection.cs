@@ -49,6 +49,23 @@ public static class DataBaseConnection
             }
 
             EnsureProductColumns(myConnection);
+            EnsureDefaultAdmin(myConnection);
+        }
+    }
+
+    private static void EnsureDefaultAdmin(SqliteConnection conn)
+    {
+        using var countCmd = conn.CreateCommand();
+        countCmd.CommandText = "SELECT COUNT(*) FROM Usuarios;";
+        int count = Convert.ToInt32(countCmd.ExecuteScalar());
+
+        if (count == 0)
+        {
+            using var insertCmd = conn.CreateCommand();
+            insertCmd.CommandText = @"
+                INSERT INTO Usuarios (nombre_usuario, contrasena, rol)
+                VALUES ('admin', 'admin123', 'Admin');";
+            insertCmd.ExecuteNonQuery();
         }
     }
 
