@@ -433,6 +433,7 @@ public partial class VentasView : UserControl
 
         var venta = new Venta
         {
+            UsuarioId = UserSession.CurrentUser?.Id,
             MetodoPago = metodo,
             Subtotal = subtotal,
             Descuento = descuento,

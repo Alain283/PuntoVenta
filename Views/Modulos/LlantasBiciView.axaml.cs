@@ -79,9 +79,10 @@ public partial class LlantasBiciView : UserControl
             DeleteItem = x => InventarioRepository.DeleteLlantaBici((LlantaBici)x),
             DescribeItem = x => $"la llanta {((LlantaBici)x).Marca} ({((LlantaBici)x).Medida})",
             RequireAdminPasswordOnEdit = true,
+            CanAdd = UserSession.IsAdmin,
             CanEdit = UserSession.IsAdmin,
             CanDelete = UserSession.IsAdmin,
-            ReadOnlyNotice = UserSession.IsAdmin ? null : "Modo Vendedor: puedes consultar y agregar productos, pero no modificar ni eliminar productos existentes.",
+            ReadOnlyNotice = UserSession.IsAdmin ? null : "Modo solo lectura (Vendedor): puedes consultar el inventario y vender, pero solo los administradores pueden agregar, editar o eliminar productos.",
             SkuSelector = x => ((LlantaBici)x).Codigo,
             StockSelector = x => ((LlantaBici)x).Stock,
             AddStockToExisting = (existing, addedStock) =>

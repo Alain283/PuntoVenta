@@ -526,6 +526,7 @@ public partial class CrudTableView : UserControl
     private void SaveForm_Click(object? sender, RoutedEventArgs e)
     {
         if (_config == null) return;
+        if ((_editingItem == null && !_config.CanAdd) || (_editingItem != null && !_config.CanEdit)) return;
 
         var values = new Dictionary<string, string>();
         foreach (var field in _config.Fields)
@@ -756,7 +757,7 @@ public partial class CrudTableView : UserControl
 
     private void ConfirmDelete_Click(object? sender, RoutedEventArgs e)
     {
-        if (_config == null || _pendingDeleteItem == null) return;
+        if (_config == null || _pendingDeleteItem == null || !_config.CanDelete) return;
 
         if (_config.RequireAdminPasswordOnEdit)
         {
