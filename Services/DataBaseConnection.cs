@@ -7,6 +7,17 @@ namespace PuntoVenta.Services;
 
 public static class DataBaseConnection
 {
+    private const string AppFolderName = "PuntoVenta";
+    private const string DatabaseFileName = "tienda.db";
+
+    public static string DatabaseDirectory { get; } = ResolveDatabaseDirectory();
+    public static string DatabasePath { get; } = Path.Combine(DatabaseDirectory, DatabaseFileName);
+    public static string ConnectionString { get; } = new SqliteConnectionStringBuilder
+    {
+        DataSource = DatabasePath,
+        Mode = SqliteOpenMode.ReadWriteCreate
+    }.ToString();
+
     private static readonly string[] ProductTables =
     {
         "camaras_motocicleta",
@@ -16,41 +27,88 @@ public static class DataBaseConnection
         "llantas_bicicleta"
     };
 
+    private static string ResolveDatabaseDirectory()
+    {
+        string baseDir;
+
+        if (OperatingSystem.IsWindows())
+        {
+            baseDir = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        }
+        else if (OperatingSystem.IsLinux())
+        {
+            string? xdgDataHome = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
+            if (!string.IsNullOrWhiteSpace(xdgDataHome) && Path.IsPathRooted(xdgDataHome))
+            {
+                baseDir = xdgDataHome;
+            }
+            else
+            {
+                string userHome = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                baseDir = string.IsNullOrWhiteSpace(userHome)
+                    ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
+                    : Path.Combine(userHome, ".local", "share");
+            }
+        }
+        else
+        {
+            baseDir = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        }
+
+        if (string.IsNullOrWhiteSpace(baseDir))
+        {
+            baseDir = AppContext.BaseDirectory;
+        }
+
+        return Path.Combine(baseDir, AppFolderName);
+    }
+
     public static void Connect()
     {
-        string connection = "Data Source=tienda.db";
-        
-        using (var myConnection = new SqliteConnection(connection))
+        Directory.CreateDirectory(DatabaseDirectory);
+        Console.WriteLine($"Base de datos: {DatabasePath}");
+
+        using (var myConnection = new SqliteConnection(ConnectionString))
         {
-            string pathSchema = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Services", "schema.sql");
-            
             myConnection.Open();
-            
+
             using (var pragma = myConnection.CreateCommand())
             {
                 pragma.CommandText = "PRAGMA foreign_keys = ON;";
                 pragma.ExecuteNonQuery();
             }
 
-            if (File.Exists(pathSchema))
+            string commandSql = LoadSchemaSql();
+            using (var command = myConnection.CreateCommand())
             {
-                string commandSql = File.ReadAllText(pathSchema);
-
-                using (var command = myConnection.CreateCommand())
-                {
-                    command.CommandText = commandSql;
-                    command.ExecuteNonQuery();
-                }
-                Console.WriteLine("Tabla creada correctamente");
+                command.CommandText = commandSql;
+                command.ExecuteNonQuery();
             }
-            else
-            {
-                Console.WriteLine($"Schema not found at: {pathSchema}");
-            }
+            Console.WriteLine("Tabla creada correctamente");
 
             EnsureProductColumns(myConnection);
             EnsureDefaultAdmin(myConnection);
         }
+    }
+
+    private static string LoadSchemaSql()
+    {
+        const string resourceName = "PuntoVenta.Services.schema.sql";
+        using var stream = typeof(DataBaseConnection).Assembly.GetManifestResourceStream(resourceName);
+        if (stream != null)
+        {
+            using var reader = new StreamReader(stream);
+            return reader.ReadToEnd();
+        }
+
+        string diskPath = Path.Combine(AppContext.BaseDirectory, "Services", "schema.sql");
+        if (File.Exists(diskPath))
+        {
+            return File.ReadAllText(diskPath);
+        }
+
+        throw new InvalidOperationException(
+            $"No se encontró el esquema de base de datos '{resourceName}' ni en '{diskPath}'.");
     }
 
     private static void EnsureDefaultAdmin(SqliteConnection conn)

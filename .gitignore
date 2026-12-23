@@ -25,3 +25,9 @@
 ## Archivos del sistema operativo y entorno
 .DS_Store
 Thumbs.db
+
+## Empaquetados
+*.deb
+dist/
+packaging/build/
+publish/

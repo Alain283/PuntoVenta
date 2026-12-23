@@ -19,9 +19,7 @@ public static class Obtener
     {
         List<string> tables = new List<string>();
         
-        string dbSource = "Data Source=tienda.db";
-
-        using (var myConnection = new SqliteConnection(dbSource))
+        using (var myConnection = new SqliteConnection(DataBaseConnection.ConnectionString))
         {
             myConnection.Open();
 
@@ -49,9 +47,7 @@ public static class Authenticate
     {
         string? password=null;
         
-        string dbSource = "Data Source=tienda.db";
-
-        using (var myConnection = new SqliteConnection(dbSource))
+        using (var myConnection = new SqliteConnection(DataBaseConnection.ConnectionString))
         {
             myConnection.Open();
 
@@ -75,7 +71,7 @@ public static class Authenticate
         if (string.IsNullOrWhiteSpace(nombreUsuario) || string.IsNullOrEmpty(password))
             return null;
 
-        using var myConnection = new SqliteConnection("Data Source=tienda.db");
+        using var myConnection = new SqliteConnection(DataBaseConnection.ConnectionString);
         myConnection.Open();
 
         using var command = myConnection.CreateCommand();
@@ -108,7 +104,7 @@ public static class Authenticate
     {
         if (string.IsNullOrEmpty(password)) return false;
 
-        using var myConnection = new SqliteConnection("Data Source=tienda.db");
+        using var myConnection = new SqliteConnection(DataBaseConnection.ConnectionString);
         myConnection.Open();
 
         using var command = myConnection.CreateCommand();

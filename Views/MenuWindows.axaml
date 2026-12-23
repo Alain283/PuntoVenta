@@ -6,6 +6,7 @@
         MinWidth="900" MinHeight="550"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource AppBgBrush}"
+        Icon="avares://PuntoVenta/Assets/Icon.png"
         Title="Punto de Venta | Menú Principal">
 
     <Window.Styles>

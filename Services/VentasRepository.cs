@@ -8,8 +8,6 @@ namespace PuntoVenta.Services;
 
 public static class VentasRepository
 {
-    private const string ConnectionString = "Data Source=tienda.db";
-
     private static readonly HashSet<string> AllowedTables = new(StringComparer.Ordinal)
     {
         "llantas_carro",
@@ -21,7 +19,7 @@ public static class VentasRepository
 
     private static SqliteConnection OpenConnection()
     {
-        var conn = new SqliteConnection(ConnectionString);
+        var conn = new SqliteConnection(DataBaseConnection.ConnectionString);
         conn.Open();
         using var pragma = conn.CreateCommand();
         pragma.CommandText = "PRAGMA foreign_keys = ON;";

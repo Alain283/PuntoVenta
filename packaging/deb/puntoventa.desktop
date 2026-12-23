@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Refaccionaria POS
+Comment=Sistema de Punto de Venta e Inventario
+Exec=/usr/bin/puntoventa
+Icon=puntoventa
+Terminal=false
+Type=Application
+Categories=Office;Finance;
+StartupWMClass=PuntoVenta

@@ -9,9 +9,7 @@ public static class TableData
     {
         List<string> dataList = new List<string>();
 
-        string dbSource = "Data Source=tienda.db";
-
-        using (var myConnection = new SqliteConnection(dbSource))
+        using (var myConnection = new SqliteConnection(DataBaseConnection.ConnectionString))
         {
             myConnection.Open();
 

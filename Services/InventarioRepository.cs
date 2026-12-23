@@ -7,15 +7,13 @@ namespace PuntoVenta.Services;
 
 public static class InventarioRepository
 {
-    private const string ConnectionString = "Data Source=tienda.db";
-
     public static event Action? InventoryChanged;
 
     internal static void NotifyInventoryChanged() => InventoryChanged?.Invoke();
 
     private static SqliteConnection OpenConnection()
     {
-        var conn = new SqliteConnection(ConnectionString);
+        var conn = new SqliteConnection(DataBaseConnection.ConnectionString);
         conn.Open();
         using var pragma = conn.CreateCommand();
         pragma.CommandText = "PRAGMA foreign_keys = ON;";

@@ -13,6 +13,7 @@
         MinHeight="550"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource AppBgBrush}"
+        Icon="avares://PuntoVenta/Assets/Icon.png"
         Title="Refaccionaria POS | Iniciar sesión">
 
     <Design.DataContext>
