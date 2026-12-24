@@ -75,8 +75,8 @@
                 </Button>
 
                 <!-- VÍNCULOS A CADA MÓDULO -->
-                <ScrollViewer Grid.Row="1">
-                    <StackPanel Spacing="6">
+                <ScrollViewer Grid.Row="1" FlowDirection="RightToLeft" Margin="-10,0,0,0">
+                    <StackPanel Spacing="6" FlowDirection="LeftToRight" Margin="10,0,0,0">
 
                         <!-- Panel Principal -->
                         <Button x:Name="NavDashboardBtn" Click="IrDashboard_Click" ToolTip.Tip="Panel Principal (Ctrl+1)" Classes="navBtn active">

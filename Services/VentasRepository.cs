@@ -152,8 +152,8 @@ public static class VentasRepository
             RegistroId = x.Id,
             Categoria = "Balatas",
             Codigo = x.Codigo,
-            Descripcion = $"Balata {x.Marca} {x.Tamano}",
-            Detalle = $"Tipo: {x.Tipo}",
+            Descripcion = $"Balata {x.Marca} #{x.Numero}",
+            Detalle = string.IsNullOrWhiteSpace(x.Modelo) ? $"Tipo: {x.Tipo}" : $"Modelo: {x.Modelo} | Tipo: {x.Tipo}",
             Precio = x.Precio,
             Stock = x.Stock
         },

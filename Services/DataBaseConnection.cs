@@ -95,6 +95,7 @@ public static class DataBaseConnection
             Console.WriteLine("Tabla creada correctamente");
 
             EnsureProductColumns(myConnection);
+            EnsureBalatasColumns(myConnection);
             EnsureDefaultAdmin(myConnection);
         }
     }
@@ -167,6 +168,43 @@ public static class DataBaseConnection
                     alterCmd.ExecuteNonQuery();
                 }
             }
+        }
+    }
+
+    private static void EnsureBalatasColumns(SqliteConnection conn)
+    {
+        var existing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        using (var checkCmd = conn.CreateCommand())
+        {
+            checkCmd.CommandText = "PRAGMA table_info(balatas);";
+            using var reader = checkCmd.ExecuteReader();
+            while (reader.Read())
+            {
+                existing.Add(reader.GetString(1));
+            }
+        }
+
+        if (existing.Count == 0) return;
+
+        if (existing.Contains("tamano") && !existing.Contains("numero"))
+        {
+            using var renameCmd = conn.CreateCommand();
+            renameCmd.CommandText = "ALTER TABLE balatas RENAME COLUMN tamano TO numero;";
+            renameCmd.ExecuteNonQuery();
+            existing.Add("numero");
+        }
+        else if (!existing.Contains("numero"))
+        {
+            using var addNumeroCmd = conn.CreateCommand();
+            addNumeroCmd.CommandText = "ALTER TABLE balatas ADD COLUMN numero VARCHAR NOT NULL DEFAULT '';";
+            addNumeroCmd.ExecuteNonQuery();
+        }
+
+        if (!existing.Contains("modelo"))
+        {
+            using var addModeloCmd = conn.CreateCommand();
+            addModeloCmd.CommandText = "ALTER TABLE balatas ADD COLUMN modelo VARCHAR NOT NULL DEFAULT '';";
+            addModeloCmd.ExecuteNonQuery();
         }
     }
 }

@@ -715,7 +715,7 @@ public static class InventarioRepository
         var list = new List<Balata>();
         using var conn = OpenConnection();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT id, producto_id, codigo, marca, tamano, tipo, precio, stock, imagen FROM balatas ORDER BY id;";
+        cmd.CommandText = "SELECT id, producto_id, codigo, marca, numero, modelo, tipo, precio, stock, imagen FROM balatas ORDER BY id;";
         using var r = cmd.ExecuteReader();
         while (r.Read())
         {
@@ -725,11 +725,12 @@ public static class InventarioRepository
                 ProductoId = r.IsDBNull(1) ? null : r.GetInt32(1),
                 Codigo = r.IsDBNull(2) ? "" : r.GetString(2),
                 Marca = r.IsDBNull(3) ? "" : r.GetString(3),
-                Tamano = r.IsDBNull(4) ? "" : r.GetString(4),
-                Tipo = r.IsDBNull(5) ? "Liso" : r.GetString(5),
-                Precio = r.IsDBNull(6) ? 0m : Convert.ToDecimal(r.GetDouble(6)),
-                Stock = r.IsDBNull(7) ? 1 : r.GetInt32(7),
-                Imagen = r.IsDBNull(8) ? "" : r.GetString(8)
+                Numero = r.IsDBNull(4) ? "" : r.GetString(4),
+                Modelo = r.IsDBNull(5) ? "" : r.GetString(5),
+                Tipo = r.IsDBNull(6) ? "Liso" : r.GetString(6),
+                Precio = r.IsDBNull(7) ? 0m : Convert.ToDecimal(r.GetDouble(7)),
+                Stock = r.IsDBNull(8) ? 1 : r.GetInt32(8),
+                Imagen = r.IsDBNull(9) ? "" : r.GetString(9)
             });
         }
         return list;
@@ -743,12 +744,13 @@ public static class InventarioRepository
         using var cmd = conn.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = @"
-            INSERT INTO balatas (producto_id, codigo, marca, tamano, tipo, precio, stock, imagen)
-            VALUES (@pid, @codigo, @marca, @tamano, @tipo, @precio, @stock, @imagen);";
+            INSERT INTO balatas (producto_id, codigo, marca, numero, modelo, tipo, precio, stock, imagen)
+            VALUES (@pid, @codigo, @marca, @numero, @modelo, @tipo, @precio, @stock, @imagen);";
         cmd.Parameters.AddWithValue("@pid", pid);
         cmd.Parameters.AddWithValue("@codigo", item.Codigo);
         cmd.Parameters.AddWithValue("@marca", item.Marca);
-        cmd.Parameters.AddWithValue("@tamano", item.Tamano);
+        cmd.Parameters.AddWithValue("@numero", item.Numero);
+        cmd.Parameters.AddWithValue("@modelo", item.Modelo);
         cmd.Parameters.AddWithValue("@tipo", item.Tipo);
         cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
         cmd.Parameters.AddWithValue("@stock", item.Stock);
@@ -764,11 +766,12 @@ public static class InventarioRepository
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
             UPDATE balatas
-            SET codigo = @codigo, marca = @marca, tamano = @tamano, tipo = @tipo, precio = @precio, stock = @stock, imagen = @imagen
+            SET codigo = @codigo, marca = @marca, numero = @numero, modelo = @modelo, tipo = @tipo, precio = @precio, stock = @stock, imagen = @imagen
             WHERE id = @id;";
         cmd.Parameters.AddWithValue("@codigo", item.Codigo);
         cmd.Parameters.AddWithValue("@marca", item.Marca);
-        cmd.Parameters.AddWithValue("@tamano", item.Tamano);
+        cmd.Parameters.AddWithValue("@numero", item.Numero);
+        cmd.Parameters.AddWithValue("@modelo", item.Modelo);
         cmd.Parameters.AddWithValue("@tipo", item.Tipo);
         cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
         cmd.Parameters.AddWithValue("@stock", item.Stock);

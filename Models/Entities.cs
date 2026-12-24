@@ -120,7 +120,8 @@ public class Balata
     public int? ProductoId { get; set; }
     public string Codigo { get; set; } = string.Empty;
     public string Marca { get; set; } = string.Empty;
-    public string Tamano { get; set; } = string.Empty;
+    public string Numero { get; set; } = string.Empty;
+    public string Modelo { get; set; } = string.Empty;
     public string Tipo { get; set; } = "Liso";
     public decimal Precio { get; set; }
     public int Stock { get; set; }
