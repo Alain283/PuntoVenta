@@ -36,8 +36,17 @@ public static class InventarioRepository
 
     private static void DeleteProductoAndOrChild(string childTable, int id, int? productoId)
     {
+        string? imageToDelete = null;
         using var conn = OpenConnection();
         using var tx = conn.BeginTransaction();
+
+        using (var imgCmd = conn.CreateCommand())
+        {
+            imgCmd.Transaction = tx;
+            imgCmd.CommandText = $"SELECT imagen FROM {childTable} WHERE id = @id;";
+            imgCmd.Parameters.AddWithValue("@id", id);
+            imageToDelete = imgCmd.ExecuteScalar()?.ToString();
+        }
 
         if (productoId.HasValue)
         {
@@ -57,6 +66,7 @@ public static class InventarioRepository
         }
 
         tx.Commit();
+        ImageStorageService.TryDeleteManagedImage(imageToDelete);
         NotifyInventoryChanged();
     }
 
@@ -66,7 +76,7 @@ public static class InventarioRepository
         var list = new List<LlantaCarro>();
         using var conn = OpenConnection();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT id, producto_id, codigo, marca, tamano, capacidad_maxima, psi, precio, stock FROM llantas_carro ORDER BY id;";
+        cmd.CommandText = "SELECT id, producto_id, codigo, marca, tamano, capacidad_maxima, psi, precio, stock, imagen FROM llantas_carro ORDER BY id;";
         using var r = cmd.ExecuteReader();
         while (r.Read())
         {
@@ -80,7 +90,8 @@ public static class InventarioRepository
                 CapacidadMaxima = r.IsDBNull(5) ? "" : r.GetString(5),
                 Psi = r.IsDBNull(6) ? 0 : r.GetInt32(6),
                 Precio = r.IsDBNull(7) ? 0m : Convert.ToDecimal(r.GetDouble(7)),
-                Stock = r.IsDBNull(8) ? 1 : r.GetInt32(8)
+                Stock = r.IsDBNull(8) ? 1 : r.GetInt32(8),
+                Imagen = r.IsDBNull(9) ? "" : r.GetString(9)
             });
         }
         return list;
@@ -94,8 +105,8 @@ public static class InventarioRepository
         using var cmd = conn.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = @"
-            INSERT INTO llantas_carro (producto_id, codigo, marca, tamano, capacidad_maxima, psi, precio, stock)
-            VALUES (@pid, @codigo, @marca, @tamano, @cap, @psi, @precio, @stock);";
+            INSERT INTO llantas_carro (producto_id, codigo, marca, tamano, capacidad_maxima, psi, precio, stock, imagen)
+            VALUES (@pid, @codigo, @marca, @tamano, @cap, @psi, @precio, @stock, @imagen);";
         cmd.Parameters.AddWithValue("@pid", pid);
         cmd.Parameters.AddWithValue("@codigo", item.Codigo);
         cmd.Parameters.AddWithValue("@marca", item.Marca);
@@ -104,6 +115,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@psi", item.Psi);
         cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
         cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
         cmd.ExecuteNonQuery();
         tx.Commit();
         NotifyInventoryChanged();
@@ -115,7 +127,7 @@ public static class InventarioRepository
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
             UPDATE llantas_carro
-            SET codigo = @codigo, marca = @marca, tamano = @tamano, capacidad_maxima = @cap, psi = @psi, precio = @precio, stock = @stock
+            SET codigo = @codigo, marca = @marca, tamano = @tamano, capacidad_maxima = @cap, psi = @psi, precio = @precio, stock = @stock, imagen = @imagen
             WHERE id = @id;";
         cmd.Parameters.AddWithValue("@codigo", item.Codigo);
         cmd.Parameters.AddWithValue("@marca", item.Marca);
@@ -124,6 +136,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@psi", item.Psi);
         cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
         cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
         cmd.Parameters.AddWithValue("@id", item.Id);
         cmd.ExecuteNonQuery();
         NotifyInventoryChanged();
@@ -138,7 +151,7 @@ public static class InventarioRepository
         var list = new List<LlantaMoto>();
         using var conn = OpenConnection();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT id, producto_id, codigo, marca, tamano, numero_capas, modelo, precio, stock FROM llantas_motocicleta ORDER BY id;";
+        cmd.CommandText = "SELECT id, producto_id, codigo, marca, tamano, numero_capas, modelo, precio, stock, imagen FROM llantas_motocicleta ORDER BY id;";
         using var r = cmd.ExecuteReader();
         while (r.Read())
         {
@@ -152,7 +165,8 @@ public static class InventarioRepository
                 NumeroCapas = r.IsDBNull(5) ? "" : r.GetString(5),
                 Modelo = r.IsDBNull(6) ? "" : r.GetString(6),
                 Precio = r.IsDBNull(7) ? 0m : Convert.ToDecimal(r.GetDouble(7)),
-                Stock = r.IsDBNull(8) ? 1 : r.GetInt32(8)
+                Stock = r.IsDBNull(8) ? 1 : r.GetInt32(8),
+                Imagen = r.IsDBNull(9) ? "" : r.GetString(9)
             });
         }
         return list;
@@ -166,8 +180,8 @@ public static class InventarioRepository
         using var cmd = conn.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = @"
-            INSERT INTO llantas_motocicleta (producto_id, codigo, marca, tamano, numero_capas, modelo, precio, stock)
-            VALUES (@pid, @codigo, @marca, @tamano, @capas, @modelo, @precio, @stock);";
+            INSERT INTO llantas_motocicleta (producto_id, codigo, marca, tamano, numero_capas, modelo, precio, stock, imagen)
+            VALUES (@pid, @codigo, @marca, @tamano, @capas, @modelo, @precio, @stock, @imagen);";
         cmd.Parameters.AddWithValue("@pid", pid);
         cmd.Parameters.AddWithValue("@codigo", item.Codigo);
         cmd.Parameters.AddWithValue("@marca", item.Marca);
@@ -176,6 +190,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@modelo", item.Modelo);
         cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
         cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
         cmd.ExecuteNonQuery();
         tx.Commit();
         NotifyInventoryChanged();
@@ -187,7 +202,7 @@ public static class InventarioRepository
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
             UPDATE llantas_motocicleta
-            SET codigo = @codigo, marca = @marca, tamano = @tamano, numero_capas = @capas, modelo = @modelo, precio = @precio, stock = @stock
+            SET codigo = @codigo, marca = @marca, tamano = @tamano, numero_capas = @capas, modelo = @modelo, precio = @precio, stock = @stock, imagen = @imagen
             WHERE id = @id;";
         cmd.Parameters.AddWithValue("@codigo", item.Codigo);
         cmd.Parameters.AddWithValue("@marca", item.Marca);
@@ -196,6 +211,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@modelo", item.Modelo);
         cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
         cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
         cmd.Parameters.AddWithValue("@id", item.Id);
         cmd.ExecuteNonQuery();
         NotifyInventoryChanged();
@@ -210,7 +226,7 @@ public static class InventarioRepository
         var list = new List<LlantaBici>();
         using var conn = OpenConnection();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT id, producto_id, codigo, marca, tipo, medida, precio, stock FROM llantas_bicicleta ORDER BY id;";
+        cmd.CommandText = "SELECT id, producto_id, codigo, marca, tipo, medida, precio, stock, imagen FROM llantas_bicicleta ORDER BY id;";
         using var r = cmd.ExecuteReader();
         while (r.Read())
         {
@@ -223,7 +239,8 @@ public static class InventarioRepository
                 Tipo = r.IsDBNull(4) ? "Circular" : r.GetString(4),
                 Medida = r.IsDBNull(5) ? "" : r.GetString(5),
                 Precio = r.IsDBNull(6) ? 0m : Convert.ToDecimal(r.GetDouble(6)),
-                Stock = r.IsDBNull(7) ? 1 : r.GetInt32(7)
+                Stock = r.IsDBNull(7) ? 1 : r.GetInt32(7),
+                Imagen = r.IsDBNull(8) ? "" : r.GetString(8)
             });
         }
         return list;
@@ -237,8 +254,8 @@ public static class InventarioRepository
         using var cmd = conn.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = @"
-            INSERT INTO llantas_bicicleta (producto_id, codigo, marca, tipo, medida, precio, stock)
-            VALUES (@pid, @codigo, @marca, @tipo, @medida, @precio, @stock);";
+            INSERT INTO llantas_bicicleta (producto_id, codigo, marca, tipo, medida, precio, stock, imagen)
+            VALUES (@pid, @codigo, @marca, @tipo, @medida, @precio, @stock, @imagen);";
         cmd.Parameters.AddWithValue("@pid", pid);
         cmd.Parameters.AddWithValue("@codigo", item.Codigo);
         cmd.Parameters.AddWithValue("@marca", item.Marca);
@@ -246,6 +263,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@medida", item.Medida);
         cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
         cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
         cmd.ExecuteNonQuery();
         tx.Commit();
         NotifyInventoryChanged();
@@ -257,7 +275,7 @@ public static class InventarioRepository
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
             UPDATE llantas_bicicleta
-            SET codigo = @codigo, marca = @marca, tipo = @tipo, medida = @medida, precio = @precio, stock = @stock
+            SET codigo = @codigo, marca = @marca, tipo = @tipo, medida = @medida, precio = @precio, stock = @stock, imagen = @imagen
             WHERE id = @id;";
         cmd.Parameters.AddWithValue("@codigo", item.Codigo);
         cmd.Parameters.AddWithValue("@marca", item.Marca);
@@ -265,6 +283,7 @@ public static class InventarioRepository
         cmd.Parameters.AddWithValue("@medida", item.Medida);
         cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
         cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
         cmd.Parameters.AddWithValue("@id", item.Id);
         cmd.ExecuteNonQuery();
         NotifyInventoryChanged();
@@ -273,13 +292,82 @@ public static class InventarioRepository
     public static void DeleteLlantaBici(LlantaBici item) =>
         DeleteProductoAndOrChild("llantas_bicicleta", item.Id, item.ProductoId);
 
+    // ==================== CAMARAS CARRO ====================
+    public static List<CamaraCarro> GetCamarasCarro()
+    {
+        var list = new List<CamaraCarro>();
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT id, producto_id, codigo, marca, rin, precio, stock, imagen FROM camaras_carro ORDER BY id;";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            list.Add(new CamaraCarro
+            {
+                Id = r.GetInt32(0),
+                ProductoId = r.IsDBNull(1) ? null : r.GetInt32(1),
+                Codigo = r.IsDBNull(2) ? "" : r.GetString(2),
+                Marca = r.IsDBNull(3) ? "" : r.GetString(3),
+                Rin = r.IsDBNull(4) ? "" : r.GetString(4),
+                Precio = r.IsDBNull(5) ? 0m : Convert.ToDecimal(r.GetDouble(5)),
+                Stock = r.IsDBNull(6) ? 1 : r.GetInt32(6),
+                Imagen = r.IsDBNull(7) ? "" : r.GetString(7)
+            });
+        }
+        return list;
+    }
+
+    public static void AddCamaraCarro(CamaraCarro item)
+    {
+        using var conn = OpenConnection();
+        using var tx = conn.BeginTransaction();
+        int pid = InsertProducto(conn, tx, "Camara", "Carro");
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = @"
+            INSERT INTO camaras_carro (producto_id, codigo, marca, rin, precio, stock, imagen)
+            VALUES (@pid, @codigo, @marca, @rin, @precio, @stock, @imagen);";
+        cmd.Parameters.AddWithValue("@pid", pid);
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@marca", item.Marca);
+        cmd.Parameters.AddWithValue("@rin", item.Rin);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.ExecuteNonQuery();
+        tx.Commit();
+        NotifyInventoryChanged();
+    }
+
+    public static void UpdateCamaraCarro(CamaraCarro item)
+    {
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            UPDATE camaras_carro
+            SET codigo = @codigo, marca = @marca, rin = @rin, precio = @precio, stock = @stock, imagen = @imagen
+            WHERE id = @id;";
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@marca", item.Marca);
+        cmd.Parameters.AddWithValue("@rin", item.Rin);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.Parameters.AddWithValue("@id", item.Id);
+        cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
+    }
+
+    public static void DeleteCamaraCarro(CamaraCarro item) =>
+        DeleteProductoAndOrChild("camaras_carro", item.Id, item.ProductoId);
+
     // ==================== CAMARAS MOTOCICLETA ====================
     public static List<CamaraMoto> GetCamarasMoto()
     {
         var list = new List<CamaraMoto>();
         using var conn = OpenConnection();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT id, producto_id, codigo, marca, tamano, precio, stock FROM camaras_motocicleta ORDER BY id;";
+        cmd.CommandText = "SELECT id, producto_id, codigo, marca, tamano, precio, stock, imagen FROM camaras_motocicleta ORDER BY id;";
         using var r = cmd.ExecuteReader();
         while (r.Read())
         {
@@ -291,7 +379,8 @@ public static class InventarioRepository
                 Marca = r.IsDBNull(3) ? "" : r.GetString(3),
                 Tamano = r.IsDBNull(4) ? "" : r.GetString(4),
                 Precio = r.IsDBNull(5) ? 0m : Convert.ToDecimal(r.GetDouble(5)),
-                Stock = r.IsDBNull(6) ? 1 : r.GetInt32(6)
+                Stock = r.IsDBNull(6) ? 1 : r.GetInt32(6),
+                Imagen = r.IsDBNull(7) ? "" : r.GetString(7)
             });
         }
         return list;
@@ -305,14 +394,15 @@ public static class InventarioRepository
         using var cmd = conn.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = @"
-            INSERT INTO camaras_motocicleta (producto_id, codigo, marca, tamano, precio, stock)
-            VALUES (@pid, @codigo, @marca, @tamano, @precio, @stock);";
+            INSERT INTO camaras_motocicleta (producto_id, codigo, marca, tamano, precio, stock, imagen)
+            VALUES (@pid, @codigo, @marca, @tamano, @precio, @stock, @imagen);";
         cmd.Parameters.AddWithValue("@pid", pid);
         cmd.Parameters.AddWithValue("@codigo", item.Codigo);
         cmd.Parameters.AddWithValue("@marca", item.Marca);
         cmd.Parameters.AddWithValue("@tamano", item.Tamano);
         cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
         cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
         cmd.ExecuteNonQuery();
         tx.Commit();
         NotifyInventoryChanged();
@@ -324,13 +414,14 @@ public static class InventarioRepository
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
             UPDATE camaras_motocicleta
-            SET codigo = @codigo, marca = @marca, tamano = @tamano, precio = @precio, stock = @stock
+            SET codigo = @codigo, marca = @marca, tamano = @tamano, precio = @precio, stock = @stock, imagen = @imagen
             WHERE id = @id;";
         cmd.Parameters.AddWithValue("@codigo", item.Codigo);
         cmd.Parameters.AddWithValue("@marca", item.Marca);
         cmd.Parameters.AddWithValue("@tamano", item.Tamano);
         cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
         cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
         cmd.Parameters.AddWithValue("@id", item.Id);
         cmd.ExecuteNonQuery();
         NotifyInventoryChanged();
@@ -345,7 +436,7 @@ public static class InventarioRepository
         var list = new List<CamaraBici>();
         using var conn = OpenConnection();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = "SELECT id, producto_id, codigo, marca, tamano, precio, stock FROM camaras_bicicleta ORDER BY id;";
+        cmd.CommandText = "SELECT id, producto_id, codigo, marca, tamano, precio, stock, imagen FROM camaras_bicicleta ORDER BY id;";
         using var r = cmd.ExecuteReader();
         while (r.Read())
         {
@@ -357,7 +448,8 @@ public static class InventarioRepository
                 Marca = r.IsDBNull(3) ? "" : r.GetString(3),
                 Tamano = r.IsDBNull(4) ? "" : r.GetString(4),
                 Precio = r.IsDBNull(5) ? 0m : Convert.ToDecimal(r.GetDouble(5)),
-                Stock = r.IsDBNull(6) ? 1 : r.GetInt32(6)
+                Stock = r.IsDBNull(6) ? 1 : r.GetInt32(6),
+                Imagen = r.IsDBNull(7) ? "" : r.GetString(7)
             });
         }
         return list;
@@ -371,14 +463,15 @@ public static class InventarioRepository
         using var cmd = conn.CreateCommand();
         cmd.Transaction = tx;
         cmd.CommandText = @"
-            INSERT INTO camaras_bicicleta (producto_id, codigo, marca, tamano, precio, stock)
-            VALUES (@pid, @codigo, @marca, @tamano, @precio, @stock);";
+            INSERT INTO camaras_bicicleta (producto_id, codigo, marca, tamano, precio, stock, imagen)
+            VALUES (@pid, @codigo, @marca, @tamano, @precio, @stock, @imagen);";
         cmd.Parameters.AddWithValue("@pid", pid);
         cmd.Parameters.AddWithValue("@codigo", item.Codigo);
         cmd.Parameters.AddWithValue("@marca", item.Marca);
         cmd.Parameters.AddWithValue("@tamano", item.Tamano);
         cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
         cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
         cmd.ExecuteNonQuery();
         tx.Commit();
         NotifyInventoryChanged();
@@ -390,13 +483,14 @@ public static class InventarioRepository
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
             UPDATE camaras_bicicleta
-            SET codigo = @codigo, marca = @marca, tamano = @tamano, precio = @precio, stock = @stock
+            SET codigo = @codigo, marca = @marca, tamano = @tamano, precio = @precio, stock = @stock, imagen = @imagen
             WHERE id = @id;";
         cmd.Parameters.AddWithValue("@codigo", item.Codigo);
         cmd.Parameters.AddWithValue("@marca", item.Marca);
         cmd.Parameters.AddWithValue("@tamano", item.Tamano);
         cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
         cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
         cmd.Parameters.AddWithValue("@id", item.Id);
         cmd.ExecuteNonQuery();
         NotifyInventoryChanged();
@@ -519,6 +613,7 @@ public static class InventarioRepository
             LlantasCarro = Count("llantas_carro"),
             LlantasMoto = Count("llantas_motocicleta"),
             LlantasBici = Count("llantas_bicicleta"),
+            CamarasCarro = Count("camaras_carro"),
             CamarasMoto = Count("camaras_motocicleta"),
             CamarasBici = Count("camaras_bicicleta"),
             Usuarios = Count("Usuarios"),

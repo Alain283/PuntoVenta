@@ -11,6 +11,7 @@ public class LlantaCarro
     public int Psi { get; set; }
     public decimal Precio { get; set; }
     public int Stock { get; set; }
+    public string Imagen { get; set; } = string.Empty;
 }
 
 public class LlantaMoto
@@ -24,6 +25,7 @@ public class LlantaMoto
     public string Modelo { get; set; } = string.Empty;
     public decimal Precio { get; set; }
     public int Stock { get; set; }
+    public string Imagen { get; set; } = string.Empty;
 }
 
 public class LlantaBici
@@ -36,6 +38,19 @@ public class LlantaBici
     public string Medida { get; set; } = string.Empty;
     public decimal Precio { get; set; }
     public int Stock { get; set; }
+    public string Imagen { get; set; } = string.Empty;
+}
+
+public class CamaraCarro
+{
+    public int Id { get; set; }
+    public int? ProductoId { get; set; }
+    public string Codigo { get; set; } = string.Empty;
+    public string Marca { get; set; } = string.Empty;
+    public string Rin { get; set; } = string.Empty;
+    public decimal Precio { get; set; }
+    public int Stock { get; set; }
+    public string Imagen { get; set; } = string.Empty;
 }
 
 public class CamaraMoto
@@ -47,6 +62,7 @@ public class CamaraMoto
     public string Tamano { get; set; } = string.Empty;
     public decimal Precio { get; set; }
     public int Stock { get; set; }
+    public string Imagen { get; set; } = string.Empty;
 }
 
 public class CamaraBici
@@ -58,6 +74,7 @@ public class CamaraBici
     public string Tamano { get; set; } = string.Empty;
     public decimal Precio { get; set; }
     public int Stock { get; set; }
+    public string Imagen { get; set; } = string.Empty;
 }
 
 public class Usuario
@@ -123,6 +140,7 @@ public class DashboardSummary
     public int LlantasCarro { get; set; }
     public int LlantasMoto { get; set; }
     public int LlantasBici { get; set; }
+    public int CamarasCarro { get; set; }
     public int CamarasMoto { get; set; }
     public int CamarasBici { get; set; }
     public int Usuarios { get; set; }

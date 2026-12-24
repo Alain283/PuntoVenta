@@ -1,0 +1,6 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:components="using:PuntoVenta.Views.Components"
+             x:Class="PuntoVenta.Views.Modulos.CamarasCarroView">
+    <components:CrudTableView x:Name="CrudView"/>
+</UserControl>

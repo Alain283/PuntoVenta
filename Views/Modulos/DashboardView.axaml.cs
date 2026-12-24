@@ -43,6 +43,7 @@ public partial class DashboardView : UserControl
         LlantasCarroText.Text = summary.LlantasCarro.ToString();
         LlantasMotoText.Text = summary.LlantasMoto.ToString();
         LlantasBiciText.Text = summary.LlantasBici.ToString();
+        CamarasCarroText.Text = summary.CamarasCarro.ToString();
         CamarasMotoText.Text = summary.CamarasMoto.ToString();
         CamarasBiciText.Text = summary.CamarasBici.ToString();
         UsuariosText.Text = summary.Usuarios.ToString();

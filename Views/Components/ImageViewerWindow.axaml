@@ -1,0 +1,112 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="PuntoVenta.Views.Components.ImageViewerWindow"
+        Width="720" Height="560"
+        MinWidth="400" MinHeight="320"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource AppBgBrush}"
+        Icon="avares://PuntoVenta/Assets/Icon.png"
+        Title="Vista de imagen">
+
+    <Window.Styles>
+        <Style Selector="Button.closeBtn">
+            <Setter Property="Background" Value="{DynamicResource SecondaryBtnBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryBtnFgBrush}"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.closeBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SecondaryBtnHoverBrush}"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto, *, Auto" Margin="20">
+
+        <!-- Encabezado -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderBrushDefault}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="16,12"
+                Margin="0,0,0,14">
+            <Grid ColumnDefinitions="Auto, *">
+                <Border Grid.Column="0"
+                        Background="{DynamicResource BadgeBlueBgBrush}"
+                        CornerRadius="8"
+                        Width="36" Height="36"
+                        Margin="0,0,12,0">
+                    <PathIcon Data="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"
+                              Foreground="{DynamicResource AccentBlueTextBrush}"
+                              Width="18" Height="18"/>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock x:Name="TitleText"
+                               Text="Imagen del producto"
+                               FontSize="15"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="SubtitleText"
+                               Text=""
+                               FontSize="12"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Área de imagen -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderBrushDefault}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="16"
+                ClipToBounds="True">
+            <Grid>
+                <Image x:Name="PreviewImage"
+                       Stretch="Uniform"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       IsVisible="False"/>
+
+                <StackPanel x:Name="EmptyStatePanel"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="12"
+                            IsVisible="False">
+                    <Border Background="{DynamicResource SecondaryBtnBgBrush}"
+                            CornerRadius="14"
+                            Width="68" Height="68"
+                            HorizontalAlignment="Center">
+                        <PathIcon Data="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"
+                                  Foreground="{DynamicResource TextMutedBrush}"
+                                  Width="32" Height="32"/>
+                    </Border>
+                    <TextBlock x:Name="EmptyStateText"
+                               Text="Este producto no tiene una imagen asignada."
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Pie -->
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,14,0,0">
+            <Button Content="Cerrar"
+                    Classes="closeBtn"
+                    Click="CloseButton_Click"/>
+        </StackPanel>
+
+    </Grid>
+</Window>

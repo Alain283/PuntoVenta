@@ -20,6 +20,7 @@ public static class DataBaseConnection
 
     private static readonly string[] ProductTables =
     {
+        "camaras_carro",
         "camaras_motocicleta",
         "camaras_bicicleta",
         "llantas_motocicleta",
@@ -133,7 +134,8 @@ public static class DataBaseConnection
         {
             ("precio", "REAL NOT NULL DEFAULT 0"),
             ("codigo", "VARCHAR NOT NULL DEFAULT ''"),
-            ("stock", "INTEGER NOT NULL DEFAULT 1")
+            ("stock", "INTEGER NOT NULL DEFAULT 1"),
+            ("imagen", "VARCHAR NOT NULL DEFAULT ''")
         };
 
         foreach (var table in ProductTables)

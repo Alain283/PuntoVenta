@@ -2,12 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using PuntoVenta.Services;
 
 namespace PuntoVenta.Views.Components;
@@ -17,7 +22,8 @@ public enum FieldKind
     Text,
     Integer,
     Decimal,
-    Choice
+    Choice,
+    Image
 }
 
 public class CrudColumn
@@ -25,6 +31,10 @@ public class CrudColumn
     public string Header { get; init; } = string.Empty;
     public double WidthStar { get; init; } = 1.0;
     public double? FixedWidth { get; init; }
+    public double? MinWidth { get; init; }
+    public double? MaxWidth { get; init; }
+    public bool AutoFit { get; init; } = false;
+    public bool IsImage { get; init; } = false;
     public Func<object, string> ValueSelector { get; init; } = _ => string.Empty;
 }
 
@@ -34,6 +44,7 @@ public class CrudField
     public string Label { get; init; } = string.Empty;
     public FieldKind Kind { get; init; } = FieldKind.Text;
     public bool Required { get; init; } = true;
+    public bool EnableSuggestions { get; init; } = true;
     public string? DefaultValue { get; init; }
     public string[] Choices { get; init; } = Array.Empty<string>();
     public Func<object, string> Getter { get; init; } = _ => string.Empty;
@@ -72,6 +83,38 @@ public partial class CrudTableView : UserControl
         Delete
     }
 
+    private sealed class SuggestionState
+    {
+        public required CrudField Field { get; init; }
+        public required TextBox TextBox { get; init; }
+        public required Popup Popup { get; init; }
+        public required Border PopupBorder { get; init; }
+        public required ListBox ListBox { get; init; }
+        public List<string> CurrentItems { get; set; } = new();
+        public bool IsApplyingSelection { get; set; }
+    }
+
+    private sealed class ImageFieldState
+    {
+        public string CurrentValue { get; set; } = string.Empty;
+        public required TextBlock FileNameText { get; init; }
+        public required Button ViewButton { get; init; }
+        public required Button ClearButton { get; init; }
+
+        public void RefreshUi()
+        {
+            bool hasVal = !string.IsNullOrWhiteSpace(CurrentValue);
+            FileNameText.Text = hasVal
+                ? ImageStorageService.GetDisplayName(CurrentValue)
+                : "Sin imagen";
+            ViewButton.IsVisible = hasVal;
+            ClearButton.IsVisible = hasVal;
+        }
+    }
+
+    private const string ImageIconGeometry =
+        "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z";
+
     private CrudConfig? _config;
     private List<object> _allItems = new();
     private object? _editingItem;
@@ -83,10 +126,13 @@ public partial class CrudTableView : UserControl
     private int _adminFailedAttempts;
     private bool _isAdminPasswordVisible;
     private readonly Dictionary<string, Control> _fieldControls = new();
+    private readonly Dictionary<string, SuggestionState> _suggestionStates = new();
+    private readonly Dictionary<string, ImageFieldState> _imageFieldStates = new();
 
     public CrudTableView()
     {
         InitializeComponent();
+        DetachedFromVisualTree += (_, _) => CloseAllSuggestionPopups();
     }
 
     public void Configure(CrudConfig config)
@@ -134,16 +180,41 @@ public partial class CrudTableView : UserControl
         _ => "BadgeBlueBgBrush"
     };
 
-    private ColumnDefinitions CreateColumnDefinitions()
+    private ColumnDefinitions CreateColumnDefinitions(IReadOnlyList<object>? items = null)
     {
         var defs = new ColumnDefinitions();
         if (_config == null) return defs;
 
+        var sourceItems = items ?? _allItems;
+
         foreach (var col in _config.Columns)
         {
-            defs.Add(col.FixedWidth.HasValue
-                ? new ColumnDefinition(col.FixedWidth.Value, GridUnitType.Pixel)
-                : new ColumnDefinition(col.WidthStar, GridUnitType.Star));
+            if (col.AutoFit)
+            {
+                double maxTextLen = col.Header.Length;
+                foreach (var item in sourceItems)
+                {
+                    string val = col.ValueSelector(item) ?? string.Empty;
+                    if (val.Length > maxTextLen)
+                        maxTextLen = val.Length;
+                }
+
+                double width = maxTextLen * 8.5 + 24;
+                if (col.MinWidth.HasValue && width < col.MinWidth.Value)
+                    width = col.MinWidth.Value;
+                if (col.MaxWidth.HasValue && width > col.MaxWidth.Value)
+                    width = col.MaxWidth.Value;
+
+                defs.Add(new ColumnDefinition(width, GridUnitType.Pixel));
+            }
+            else if (col.FixedWidth.HasValue)
+            {
+                defs.Add(new ColumnDefinition(col.FixedWidth.Value, GridUnitType.Pixel));
+            }
+            else
+            {
+                defs.Add(new ColumnDefinition(col.WidthStar, GridUnitType.Star));
+            }
         }
 
         if (_config.CanEdit || _config.CanDelete)
@@ -163,12 +234,14 @@ public partial class CrudTableView : UserControl
 
         for (int i = 0; i < _config.Columns.Count; i++)
         {
+            var col = _config.Columns[i];
             var tb = new TextBlock
             {
-                Text = _config.Columns[i].Header.ToUpperInvariant(),
+                Text = col.Header.ToUpperInvariant(),
                 FontSize = 12,
                 FontWeight = FontWeight.Bold,
                 VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = col.IsImage ? HorizontalAlignment.Center : HorizontalAlignment.Left,
                 Margin = new Thickness(4, 0)
             };
             ThemeService.BindResource(tb, TextBlock.ForegroundProperty, "TextMutedBrush");
@@ -197,15 +270,18 @@ public partial class CrudTableView : UserControl
     {
         if (_config == null) return;
 
+        CloseAllSuggestionPopups();
         FormFieldsPanel.Children.Clear();
         _fieldControls.Clear();
+        _suggestionStates.Clear();
+        _imageFieldStates.Clear();
 
         foreach (var field in _config.Fields)
         {
             var container = new StackPanel
             {
                 Spacing = 6,
-                Width = 220,
+                Width = field.Kind == FieldKind.Image ? 330 : 220,
                 Margin = new Thickness(0, 0, 14, 10)
             };
 
@@ -219,7 +295,98 @@ public partial class CrudTableView : UserControl
             container.Children.Add(labelTb);
 
             Control input;
-            if (field.Kind == FieldKind.Choice)
+            if (field.Kind == FieldKind.Image)
+            {
+                var row = new Grid
+                {
+                    ColumnDefinitions = new ColumnDefinitions("Auto, *, Auto, Auto"),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+
+                var pickBtn = new Button
+                {
+                    Content = "Seleccionar...",
+                    Classes = { "secondaryBtn" },
+                    Padding = new Thickness(10, 7),
+                    FontSize = 12.5,
+                    Margin = new Thickness(0, 0, 8, 0)
+                };
+
+                var fileNameTb = new TextBlock
+                {
+                    Text = "Sin imagen",
+                    FontSize = 12.5,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    Margin = new Thickness(0, 0, 6, 0)
+                };
+                ThemeService.BindResource(fileNameTb, TextBlock.ForegroundProperty, "TextMutedBrush");
+
+                var viewBtn = new Button
+                {
+                    Content = "Ver",
+                    Classes = { "editRowBtn" },
+                    Padding = new Thickness(8, 5),
+                    IsVisible = false,
+                    Margin = new Thickness(0, 0, 6, 0)
+                };
+
+                var clearBtn = new Button
+                {
+                    Content = "Quitar",
+                    Classes = { "deleteRowBtn" },
+                    Padding = new Thickness(8, 5),
+                    IsVisible = false
+                };
+
+                var imgState = new ImageFieldState
+                {
+                    FileNameText = fileNameTb,
+                    ViewButton = viewBtn,
+                    ClearButton = clearBtn
+                };
+
+                pickBtn.Click += async (_, _) => await PickImageForFieldAsync(imgState);
+                viewBtn.Click += (_, _) =>
+                {
+                    string title = _editingItem != null
+                        ? _config.DescribeItem(_editingItem)
+                        : "Vista previa de imagen";
+                    OpenImageViewer(title, imgState.CurrentValue);
+                };
+                clearBtn.Click += (_, _) =>
+                {
+                    imgState.CurrentValue = string.Empty;
+                    imgState.RefreshUi();
+                };
+
+                Grid.SetColumn(pickBtn, 0);
+                Grid.SetColumn(fileNameTb, 1);
+                Grid.SetColumn(viewBtn, 2);
+                Grid.SetColumn(clearBtn, 3);
+                row.Children.Add(pickBtn);
+                row.Children.Add(fileNameTb);
+                row.Children.Add(viewBtn);
+                row.Children.Add(clearBtn);
+
+                var boxBorder = new Border
+                {
+                    CornerRadius = new CornerRadius(8),
+                    BorderThickness = new Thickness(1),
+                    Padding = new Thickness(6, 5),
+                    Child = row
+                };
+                ThemeService.BindResource(boxBorder, Border.BackgroundProperty, "InputBgBrush");
+                ThemeService.BindResource(boxBorder, Border.BorderBrushProperty, "BorderBrushStrong");
+
+                _imageFieldStates[field.Key] = imgState;
+                input = boxBorder;
+                _fieldControls[field.Key] = input;
+                container.Children.Add(input);
+                FormFieldsPanel.Children.Add(container);
+                continue;
+            }
+            else if (field.Kind == FieldKind.Choice)
             {
                 var combo = new ComboBox
                 {
@@ -232,6 +399,9 @@ public partial class CrudTableView : UserControl
                 ThemeService.BindResource(combo, ComboBox.BorderBrushProperty, "BorderBrushStrong");
                 ThemeService.BindResource(combo, ComboBox.ForegroundProperty, "TextPrimaryBrush");
                 input = combo;
+                _fieldControls[field.Key] = input;
+                container.Children.Add(input);
+                FormFieldsPanel.Children.Add(container);
             }
             else
             {
@@ -254,11 +424,308 @@ public partial class CrudTableView : UserControl
                     tb.TextChanged += SkuTextBox_TextChanged;
                 }
                 input = tb;
-            }
+                _fieldControls[field.Key] = input;
+                container.Children.Add(input);
 
-            _fieldControls[field.Key] = input;
-            container.Children.Add(input);
-            FormFieldsPanel.Children.Add(container);
+                if (field.EnableSuggestions)
+                {
+                    AttachSuggestions(field, tb, container);
+                }
+
+                FormFieldsPanel.Children.Add(container);
+            }
+        }
+    }
+
+    private void AttachSuggestions(CrudField field, TextBox tb, StackPanel container)
+    {
+        var listBox = new ListBox
+        {
+            Classes = { "suggestionList" },
+            Focusable = false,
+            MaxHeight = 200
+        };
+
+        var popupBorder = new Border
+        {
+            CornerRadius = new CornerRadius(8),
+            BorderThickness = new Thickness(1),
+            MinWidth = 220,
+            Child = listBox,
+            ClipToBounds = true
+        };
+        ThemeService.BindResource(popupBorder, Border.BackgroundProperty, "CardBgBrush");
+        ThemeService.BindResource(popupBorder, Border.BorderBrushProperty, "BorderBrushStrong");
+
+        var popup = new Popup
+        {
+            PlacementTarget = tb,
+            Placement = PlacementMode.Bottom,
+            VerticalOffset = 4,
+            IsLightDismissEnabled = false,
+            Focusable = false,
+            Child = popupBorder
+        };
+
+        var state = new SuggestionState
+        {
+            Field = field,
+            TextBox = tb,
+            Popup = popup,
+            PopupBorder = popupBorder,
+            ListBox = listBox
+        };
+        _suggestionStates[field.Key] = state;
+
+        tb.GotFocus += (_, _) =>
+        {
+            if (!_isAutoFilling && !state.IsApplyingSelection && FormPanel.IsVisible)
+            {
+                UpdateSuggestions(state, openIfMatches: true);
+            }
+        };
+
+        tb.TextChanged += (_, _) =>
+        {
+            if (_isAutoFilling || state.IsApplyingSelection || !tb.IsFocused || !FormPanel.IsVisible)
+                return;
+
+            UpdateSuggestions(state, openIfMatches: true);
+        };
+
+        tb.LostFocus += (_, _) =>
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (!tb.IsFocused && !listBox.IsPointerOver)
+                {
+                    popup.IsOpen = false;
+                }
+            });
+        };
+
+        tb.AddHandler(KeyDownEvent, (_, e) => HandleSuggestionKeyDown(state, e), RoutingStrategies.Tunnel);
+
+        listBox.AddHandler(PointerPressedEvent, (_, e) =>
+        {
+            if (e.Source is Control src)
+            {
+                var itemContainer = src as ListBoxItem ?? src.FindAncestorOfType<ListBoxItem>();
+                string? chosen = itemContainer?.Content as string ?? itemContainer?.DataContext as string;
+                if (!string.IsNullOrEmpty(chosen))
+                {
+                    ApplySuggestion(state, chosen);
+                    tb.Focus();
+                    e.Handled = true;
+                }
+            }
+        }, RoutingStrategies.Tunnel);
+
+        container.Children.Add(popup);
+    }
+
+    private void UpdateSuggestions(SuggestionState state, bool openIfMatches)
+    {
+        if (_config == null || !FormPanel.IsVisible)
+        {
+            state.Popup.IsOpen = false;
+            return;
+        }
+
+        string query = state.TextBox.Text?.Trim() ?? string.Empty;
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var distinctValues = new List<string>();
+
+        foreach (var item in _allItems)
+        {
+            if (_editingItem != null && ReferenceEquals(item, _editingItem))
+                continue;
+
+            string val = state.Field.Getter(item)?.Trim() ?? string.Empty;
+            if (!string.IsNullOrEmpty(val) && seen.Add(val))
+            {
+                distinctValues.Add(val);
+            }
+        }
+
+        List<string> matches;
+        if (string.IsNullOrEmpty(query))
+        {
+            matches = distinctValues
+                .OrderBy(v => v, StringComparer.OrdinalIgnoreCase)
+                .Take(12)
+                .ToList();
+        }
+        else
+        {
+            matches = distinctValues
+                .Where(v => v.Contains(query, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(v => v.StartsWith(query, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                .ThenBy(v => v, StringComparer.OrdinalIgnoreCase)
+                .Take(12)
+                .ToList();
+
+            if (matches.Count == 1 && string.Equals(matches[0], query, StringComparison.OrdinalIgnoreCase))
+            {
+                matches.Clear();
+            }
+        }
+
+        state.CurrentItems = matches;
+        state.ListBox.ItemsSource = matches;
+        state.ListBox.SelectedIndex = -1;
+
+        if (openIfMatches && matches.Count > 0)
+        {
+            state.PopupBorder.Width = Math.Max(state.TextBox.Bounds.Width, 220);
+            state.Popup.IsOpen = true;
+        }
+        else
+        {
+            state.Popup.IsOpen = false;
+        }
+    }
+
+    private void HandleSuggestionKeyDown(SuggestionState state, KeyEventArgs e)
+    {
+        if (e.Key == Key.Down)
+        {
+            if (!state.Popup.IsOpen)
+            {
+                UpdateSuggestions(state, openIfMatches: true);
+                if (state.CurrentItems.Count > 0)
+                {
+                    state.ListBox.SelectedIndex = 0;
+                    state.ListBox.ScrollIntoView(state.CurrentItems[0]);
+                    e.Handled = true;
+                }
+            }
+            else if (state.CurrentItems.Count > 0)
+            {
+                int next = state.ListBox.SelectedIndex < 0
+                    ? 0
+                    : (state.ListBox.SelectedIndex + 1) % state.CurrentItems.Count;
+                state.ListBox.SelectedIndex = next;
+                state.ListBox.ScrollIntoView(state.CurrentItems[next]);
+                e.Handled = true;
+            }
+        }
+        else if (e.Key == Key.Up)
+        {
+            if (!state.Popup.IsOpen)
+            {
+                UpdateSuggestions(state, openIfMatches: true);
+                if (state.CurrentItems.Count > 0)
+                {
+                    int last = state.CurrentItems.Count - 1;
+                    state.ListBox.SelectedIndex = last;
+                    state.ListBox.ScrollIntoView(state.CurrentItems[last]);
+                    e.Handled = true;
+                }
+            }
+            else if (state.CurrentItems.Count > 0)
+            {
+                int prev = state.ListBox.SelectedIndex <= 0
+                    ? state.CurrentItems.Count - 1
+                    : state.ListBox.SelectedIndex - 1;
+                state.ListBox.SelectedIndex = prev;
+                state.ListBox.ScrollIntoView(state.CurrentItems[prev]);
+                e.Handled = true;
+            }
+        }
+        else if (e.Key == Key.Enter)
+        {
+            if (state.Popup.IsOpen && state.ListBox.SelectedIndex >= 0 && state.ListBox.SelectedIndex < state.CurrentItems.Count)
+            {
+                ApplySuggestion(state, state.CurrentItems[state.ListBox.SelectedIndex]);
+                e.Handled = true;
+            }
+            else if (state.Popup.IsOpen)
+            {
+                state.Popup.IsOpen = false;
+            }
+        }
+        else if (e.Key == Key.Tab)
+        {
+            if (state.Popup.IsOpen && state.ListBox.SelectedIndex >= 0 && state.ListBox.SelectedIndex < state.CurrentItems.Count)
+            {
+                ApplySuggestion(state, state.CurrentItems[state.ListBox.SelectedIndex]);
+            }
+            else
+            {
+                state.Popup.IsOpen = false;
+            }
+        }
+        else if (e.Key == Key.Escape)
+        {
+            if (state.Popup.IsOpen)
+            {
+                state.Popup.IsOpen = false;
+                e.Handled = true;
+            }
+        }
+    }
+
+    private void ApplySuggestion(SuggestionState state, string value)
+    {
+        state.IsApplyingSelection = true;
+        try
+        {
+            state.TextBox.Text = value;
+            state.TextBox.CaretIndex = value.Length;
+            state.Popup.IsOpen = false;
+            state.ListBox.SelectedIndex = -1;
+        }
+        finally
+        {
+            state.IsApplyingSelection = false;
+        }
+    }
+
+    private void CloseAllSuggestionPopups()
+    {
+        foreach (var state in _suggestionStates.Values)
+        {
+            state.Popup.IsOpen = false;
+        }
+    }
+
+    private async Task PickImageForFieldAsync(ImageFieldState imgState)
+    {
+        var topLevel = TopLevel.GetTopLevel(this);
+        if (topLevel?.StorageProvider == null) return;
+
+        var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Seleccionar imagen del producto",
+            AllowMultiple = false,
+            FileTypeFilter = new[]
+            {
+                FilePickerFileTypes.ImageAll,
+                new FilePickerFileType("Todos los archivos") { Patterns = new[] { "*.*" } }
+            }
+        });
+
+        if (files.Count == 0) return;
+
+        string? localPath = files[0].TryGetLocalPath();
+        if (!string.IsNullOrWhiteSpace(localPath))
+        {
+            imgState.CurrentValue = localPath;
+            imgState.RefreshUi();
+        }
+    }
+
+    private void OpenImageViewer(string title, string? storedImageValue)
+    {
+        var viewer = new ImageViewerWindow(title, storedImageValue);
+        if (TopLevel.GetTopLevel(this) is Window owner)
+        {
+            _ = viewer.ShowDialog(owner);
+        }
+        else
+        {
+            viewer.Show();
         }
     }
 
@@ -277,7 +744,10 @@ public partial class CrudTableView : UserControl
         var filtered = string.IsNullOrEmpty(filter)
             ? _allItems
             : _allItems.Where(item => _config.Columns.Any(c =>
-                c.ValueSelector(item).Contains(filter, StringComparison.OrdinalIgnoreCase))).ToList();
+                !c.IsImage && c.ValueSelector(item).Contains(filter, StringComparison.OrdinalIgnoreCase))).ToList();
+
+        var columnWidths = CreateColumnDefinitions(filtered);
+        TableHeaderGrid.ColumnDefinitions = columnWidths;
 
         CountText.Text = filtered.Count == 1 ? "1 registro" : $"{filtered.Count} registros";
         RowsContainer.Children.Clear();
@@ -288,23 +758,50 @@ public partial class CrudTableView : UserControl
             var item = filtered[rowIndex];
             var rowGrid = new Grid
             {
-                ColumnDefinitions = CreateColumnDefinitions()
+                ColumnDefinitions = CreateColumnDefinitions(filtered)
             };
 
             for (int colIndex = 0; colIndex < _config.Columns.Count; colIndex++)
             {
-                var cellText = new TextBlock
+                var col = _config.Columns[colIndex];
+                if (col.IsImage)
                 {
-                    Text = _config.Columns[colIndex].ValueSelector(item),
-                    FontSize = 13.5,
-                    FontWeight = FontWeight.SemiBold,
-                    VerticalAlignment = VerticalAlignment.Center,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                    Margin = new Thickness(4, 0)
-                };
-                ThemeService.BindResource(cellText, TextBlock.ForegroundProperty, colIndex == 0 ? "TextMutedBrush" : "TextPrimaryBrush");
-                Grid.SetColumn(cellText, colIndex);
-                rowGrid.Children.Add(cellText);
+                    string imgValue = col.ValueSelector(item);
+                    bool hasImg = ImageStorageService.HasImage(imgValue);
+
+                    var imgBtn = new Button
+                    {
+                        Classes = { hasImg ? "imageCellBtn" : "imageCellBtnEmpty" },
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Content = new PathIcon
+                        {
+                            Data = Geometry.Parse(ImageIconGeometry),
+                            Width = 16,
+                            Height = 16
+                        }
+                    };
+                    ToolTip.SetTip(imgBtn, hasImg ? "Ver imagen" : "Sin imagen (clic para ver)");
+                    imgBtn.Click += (_, _) => OpenImageViewer(_config.DescribeItem(item), imgValue);
+
+                    Grid.SetColumn(imgBtn, colIndex);
+                    rowGrid.Children.Add(imgBtn);
+                }
+                else
+                {
+                    var cellText = new TextBlock
+                    {
+                        Text = col.ValueSelector(item),
+                        FontSize = 13.5,
+                        FontWeight = FontWeight.SemiBold,
+                        VerticalAlignment = VerticalAlignment.Center,
+                        TextTrimming = TextTrimming.CharacterEllipsis,
+                        Margin = new Thickness(4, 0)
+                    };
+                    ThemeService.BindResource(cellText, TextBlock.ForegroundProperty, colIndex == 0 ? "TextMutedBrush" : "TextPrimaryBrush");
+                    Grid.SetColumn(cellText, colIndex);
+                    rowGrid.Children.Add(cellText);
+                }
             }
 
             if (_config.CanEdit || _config.CanDelete)
@@ -370,12 +867,18 @@ public partial class CrudTableView : UserControl
         SkuStatusBorder.IsVisible = false;
         FormTitleText.Text = "Agregar nuevo registro";
 
+        CloseAllSuggestionPopups();
         _isAutoFilling = true;
         try
         {
             foreach (var field in _config.Fields)
             {
-                if (_fieldControls[field.Key] is TextBox tb)
+                if (field.Kind == FieldKind.Image && _imageFieldStates.TryGetValue(field.Key, out var imgState))
+                {
+                    imgState.CurrentValue = string.Empty;
+                    imgState.RefreshUi();
+                }
+                else if (_fieldControls[field.Key] is TextBox tb)
                     tb.Text = field.DefaultValue ?? string.Empty;
                 else if (_fieldControls[field.Key] is ComboBox cb && cb.ItemCount > 0)
                     cb.SelectedIndex = 0;
@@ -403,13 +906,19 @@ public partial class CrudTableView : UserControl
         SkuStatusBorder.IsVisible = false;
         FormTitleText.Text = $"Editar {_config.DescribeItem(item)}";
 
+        CloseAllSuggestionPopups();
         _isAutoFilling = true;
         try
         {
             foreach (var field in _config.Fields)
             {
                 string val = field.Getter(item);
-                if (_fieldControls[field.Key] is TextBox tb)
+                if (field.Kind == FieldKind.Image && _imageFieldStates.TryGetValue(field.Key, out var imgState))
+                {
+                    imgState.CurrentValue = val;
+                    imgState.RefreshUi();
+                }
+                else if (_fieldControls[field.Key] is TextBox tb)
                 {
                     tb.Text = val;
                 }
@@ -457,7 +966,7 @@ public partial class CrudTableView : UserControl
             {
                 foreach (var field in _config.Fields)
                 {
-                    if (field.Key == "codigo" || field.Key == "stock")
+                    if (field.Key == "codigo" || field.Key == "stock" || field.Kind == FieldKind.Image)
                         continue;
 
                     string val = field.Getter(match);
@@ -500,6 +1009,7 @@ public partial class CrudTableView : UserControl
         _pendingDeleteItem = item;
         _pendingAuthAction = PendingAuthAction.None;
         _adminFailedAttempts = 0;
+        CloseAllSuggestionPopups();
         AdminAuthPanel.IsVisible = false;
         NoticeBanner.IsVisible = false;
         FormPanel.IsVisible = false;
@@ -515,6 +1025,7 @@ public partial class CrudTableView : UserControl
 
     private void CancelForm_Click(object? sender, RoutedEventArgs e)
     {
+        CloseAllSuggestionPopups();
         FormPanel.IsVisible = false;
         AdminAuthPanel.IsVisible = false;
         FormErrorBorder.IsVisible = false;
@@ -528,15 +1039,25 @@ public partial class CrudTableView : UserControl
         if (_config == null) return;
         if ((_editingItem == null && !_config.CanAdd) || (_editingItem != null && !_config.CanEdit)) return;
 
+        CloseAllSuggestionPopups();
+
         var values = new Dictionary<string, string>();
         foreach (var field in _config.Fields)
         {
-            string raw = _fieldControls[field.Key] switch
+            string raw;
+            if (field.Kind == FieldKind.Image && _imageFieldStates.TryGetValue(field.Key, out var imgState))
             {
-                TextBox tb => tb.Text?.Trim() ?? string.Empty,
-                ComboBox cb => cb.SelectedItem?.ToString() ?? string.Empty,
-                _ => string.Empty
-            };
+                raw = imgState.CurrentValue?.Trim() ?? string.Empty;
+            }
+            else
+            {
+                raw = _fieldControls[field.Key] switch
+                {
+                    TextBox tb => tb.Text?.Trim() ?? string.Empty,
+                    ComboBox cb => cb.SelectedItem?.ToString() ?? string.Empty,
+                    _ => string.Empty
+                };
+            }
 
             if (field.Required && string.IsNullOrWhiteSpace(raw))
             {
@@ -578,6 +1099,7 @@ public partial class CrudTableView : UserControl
 
     private void OpenAdminAuthPrompt(PendingAuthAction action, string subtitle, string confirmButtonText)
     {
+        CloseAllSuggestionPopups();
         _pendingAuthAction = action;
         _adminFailedAttempts = 0;
         FormErrorBorder.IsVisible = false;
@@ -644,6 +1166,7 @@ public partial class CrudTableView : UserControl
                 _config.SaveItem(_editingItem, values);
             }
 
+            CloseAllSuggestionPopups();
             FormPanel.IsVisible = false;
             AdminAuthPanel.IsVisible = false;
             FormErrorBorder.IsVisible = false;

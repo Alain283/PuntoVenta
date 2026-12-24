@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS camaras_motocicleta (
                                                    tamano VARCHAR,
                                                    precio REAL NOT NULL DEFAULT 0,
                                                    stock INTEGER NOT NULL DEFAULT 1,
+                                                   imagen VARCHAR NOT NULL DEFAULT '',
                                                    FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -26,6 +27,7 @@ CREATE TABLE IF NOT EXISTS camaras_bicicleta (
                                                  tamano VARCHAR,
                                                  precio REAL NOT NULL DEFAULT 0,
                                                  stock INTEGER NOT NULL DEFAULT 1,
+                                                 imagen VARCHAR NOT NULL DEFAULT '',
                                                  FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -40,6 +42,7 @@ CREATE TABLE IF NOT EXISTS llantas_motocicleta (
                                                    modelo VARCHAR,
                                                    precio REAL NOT NULL DEFAULT 0,
                                                    stock INTEGER NOT NULL DEFAULT 1,
+                                                   imagen VARCHAR NOT NULL DEFAULT '',
                                                    FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -54,6 +57,7 @@ CREATE TABLE IF NOT EXISTS llantas_carro (
                                              psi INTEGER,
                                              precio REAL NOT NULL DEFAULT 0,
                                              stock INTEGER NOT NULL DEFAULT 1,
+                                             imagen VARCHAR NOT NULL DEFAULT '',
                                              FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
@@ -67,10 +71,24 @@ CREATE TABLE IF NOT EXISTS llantas_bicicleta (
                                                  medida VARCHAR,
                                                  precio REAL NOT NULL DEFAULT 0,
                                                  stock INTEGER NOT NULL DEFAULT 1,
+                                                 imagen VARCHAR NOT NULL DEFAULT '',
                                                  FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
--- 7. Tabla de Usuarios (Admin y Vendedor)
+-- 7. Cámaras para carro
+CREATE TABLE IF NOT EXISTS camaras_carro (
+                                             id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                             producto_id INTEGER,
+                                             codigo VARCHAR NOT NULL DEFAULT '',
+                                             marca VARCHAR,
+                                             rin VARCHAR,
+                                             precio REAL NOT NULL DEFAULT 0,
+                                             stock INTEGER NOT NULL DEFAULT 1,
+                                             imagen VARCHAR NOT NULL DEFAULT '',
+                                             FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
+);
+
+-- 8. Tabla de Usuarios (Admin y Vendedor)
 CREATE TABLE IF NOT EXISTS Usuarios (
                                         id INTEGER PRIMARY KEY AUTOINCREMENT,
                                         nombre_usuario VARCHAR NOT NULL UNIQUE, -- El UNIQUE evita que haya dos usuarios con el mismo nombre

@@ -13,6 +13,7 @@ public static class VentasRepository
         "llantas_carro",
         "llantas_motocicleta",
         "llantas_bicicleta",
+        "camaras_carro",
         "camaras_motocicleta",
         "camaras_bicicleta"
     };
@@ -74,6 +75,22 @@ public static class VentasRepository
                 Codigo = item.Codigo,
                 Descripcion = $"Llanta Bici {item.Marca} {item.Medida}",
                 Detalle = $"Tipo: {item.Tipo}",
+                Precio = item.Precio,
+                Stock = item.Stock
+            });
+        }
+
+        foreach (var item in InventarioRepository.GetCamarasCarro())
+        {
+            list.Add(new ProductoCatalogoItem
+            {
+                ProductoId = item.ProductoId,
+                TablaOrigen = "camaras_carro",
+                RegistroId = item.Id,
+                Categoria = "Cámaras Carro",
+                Codigo = item.Codigo,
+                Descripcion = $"Cámara Carro {item.Marca} {item.Rin}",
+                Detalle = "Cámara para carro",
                 Precio = item.Precio,
                 Stock = item.Stock
             });

@@ -154,6 +154,15 @@
                     <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"
                             CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
                         <StackPanel Spacing="8">
+                            <TextBlock Text="CÁMARAS CARRO" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock x:Name="CamarasCarroText" Text="0" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentAmberTextBrush}"/>
+                            <TextBlock Text="Tabla: camaras_carro" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtleBrush}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
                             <TextBlock Text="CÁMARAS MOTOCICLETA" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
                             <TextBlock x:Name="CamarasMotoText" Text="0" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentAmberTextBrush}"/>
                             <TextBlock Text="Tabla: camaras_motocicleta" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtleBrush}"/>

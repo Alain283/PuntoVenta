@@ -132,6 +132,7 @@
                                 <ComboBoxItem Content="Llantas Carro"/>
                                 <ComboBoxItem Content="Llantas Moto"/>
                                 <ComboBoxItem Content="Llantas Bici"/>
+                                <ComboBoxItem Content="Cámaras Carro"/>
                                 <ComboBoxItem Content="Cámaras Moto"/>
                                 <ComboBoxItem Content="Cámaras Bici"/>
                             </ComboBox>

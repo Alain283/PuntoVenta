@@ -30,8 +30,8 @@ public partial class UsuariosView : UserControl
             },
             Fields = new List<CrudField>
             {
-                new() { Key = "nombre", Label = "Nombre de Usuario", Getter = x => ((Usuario)x).NombreUsuario },
-                new() { Key = "contrasena", Label = "Contraseña", Getter = x => ((Usuario)x).Contrasena },
+                new() { Key = "nombre", Label = "Nombre de Usuario", EnableSuggestions = false, Getter = x => ((Usuario)x).NombreUsuario },
+                new() { Key = "contrasena", Label = "Contraseña", EnableSuggestions = false, Getter = x => ((Usuario)x).Contrasena },
                 new()
                 {
                     Key = "rol",

@@ -22,6 +22,7 @@ public partial class MenuWindow : Window
             NavLlantasCarroBtn,
             NavLlantasMotoBtn,
             NavLlantasBiciBtn,
+            NavCamarasCarroBtn,
             NavCamarasMotoBtn,
             NavCamarasBiciBtn,
             NavUsuariosBtn
@@ -89,6 +90,7 @@ public partial class MenuWindow : Window
     private void IrLlantasCarro_Click(object? sender, RoutedEventArgs e) => NavigateTo(NavLlantasCarroBtn, new LlantasCarroView());
     private void IrLlantasMoto_Click(object? sender, RoutedEventArgs e)  => NavigateTo(NavLlantasMotoBtn, new LlantasMotoView());
     private void IrLlantasBici_Click(object? sender, RoutedEventArgs e)  => NavigateTo(NavLlantasBiciBtn, new LlantasBiciView());
+    private void IrCamarasCarro_Click(object? sender, RoutedEventArgs e) => NavigateTo(NavCamarasCarroBtn, new CamarasCarroView());
     private void IrCamarasMoto_Click(object? sender, RoutedEventArgs e)  => NavigateTo(NavCamarasMotoBtn, new CamarasMotoView());
     private void IrCamarasBici_Click(object? sender, RoutedEventArgs e)  => NavigateTo(NavCamarasBiciBtn, new CamarasBiciView());
     private void IrUsuarios_Click(object? sender, RoutedEventArgs e)     => NavigateTo(NavUsuariosBtn, new UsuariosView());
