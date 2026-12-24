@@ -32,7 +32,8 @@ public partial class LlantasMotoView : UserControl
                 new() { Header = "Modelo", WidthStar = 1.2, ValueSelector = x => ((LlantaMoto)x).Modelo },
                 new() { Header = "Precio", FixedWidth = 100, ValueSelector = x => $"${((LlantaMoto)x).Precio:N2}" },
                 new() { Header = "Stock", FixedWidth = 70, ValueSelector = x => ((LlantaMoto)x).Stock.ToString() },
-                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((LlantaMoto)x).Imagen }
+                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((LlantaMoto)x).Imagen },
+                new() { Header = "Carrito", FixedWidth = 70, IsCart = true }
             },
             Fields = new List<CrudField>
             {
@@ -91,7 +92,8 @@ public partial class LlantasMotoView : UserControl
                 var item = (LlantaMoto)existing;
                 item.Stock += addedStock;
                 InventarioRepository.UpdateLlantaMoto(item);
-            }
+            },
+            ToCatalogItem = VentasRepository.ToCatalogoItem
         });
     }
 }

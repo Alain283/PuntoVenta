@@ -119,8 +119,28 @@
                         <!-- Ventas (POS) -->
                         <Button x:Name="NavVentasBtn" Click="IrVentas_Click" ToolTip.Tip="Punto de Venta (Ventas) (Ctrl+3)" Classes="navBtn">
                             <StackPanel Orientation="Horizontal" Spacing="16">
-                                <PathIcon Data="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.9 2 1.99 2 2-.9 2-2-.9-2-2-2z"
-                                          Width="20" Height="20" Foreground="{DynamicResource AccentGreenTextBrush}"/>
+                                <Grid Width="24" Height="24">
+                                    <PathIcon Data="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.9 2 1.99 2 2-.9 2-2-.9-2-2-2z"
+                                              Width="20" Height="20" Foreground="{DynamicResource AccentGreenTextBrush}"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border x:Name="CartBadge"
+                                            IsVisible="False"
+                                            Background="#10B981"
+                                            CornerRadius="8"
+                                            MinWidth="16" Height="16"
+                                            Padding="3,0"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Top"
+                                            Margin="0,-4,-4,0">
+                                        <TextBlock x:Name="CartBadgeText"
+                                                   Text="0"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="White"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+                                </Grid>
                                 <TextBlock Text="Ventas" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>

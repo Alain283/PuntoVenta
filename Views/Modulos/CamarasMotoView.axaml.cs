@@ -30,7 +30,8 @@ public partial class CamarasMotoView : UserControl
                 new() { Header = "Tamaño", WidthStar = 1.2, ValueSelector = x => ((CamaraMoto)x).Tamano },
                 new() { Header = "Precio", FixedWidth = 100, ValueSelector = x => $"${((CamaraMoto)x).Precio:N2}" },
                 new() { Header = "Stock", FixedWidth = 70, ValueSelector = x => ((CamaraMoto)x).Stock.ToString() },
-                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((CamaraMoto)x).Imagen }
+                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((CamaraMoto)x).Imagen },
+                new() { Header = "Carrito", FixedWidth = 70, IsCart = true }
             },
             Fields = new List<CrudField>
             {
@@ -83,7 +84,8 @@ public partial class CamarasMotoView : UserControl
                 var item = (CamaraMoto)existing;
                 item.Stock += addedStock;
                 InventarioRepository.UpdateCamaraMoto(item);
-            }
+            },
+            ToCatalogItem = VentasRepository.ToCatalogoItem
         });
     }
 }

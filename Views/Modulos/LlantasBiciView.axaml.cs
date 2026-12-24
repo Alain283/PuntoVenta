@@ -31,7 +31,8 @@ public partial class LlantasBiciView : UserControl
                 new() { Header = "Medida", WidthStar = 1.1, ValueSelector = x => ((LlantaBici)x).Medida },
                 new() { Header = "Precio", FixedWidth = 100, ValueSelector = x => $"${((LlantaBici)x).Precio:N2}" },
                 new() { Header = "Stock", FixedWidth = 70, ValueSelector = x => ((LlantaBici)x).Stock.ToString() },
-                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((LlantaBici)x).Imagen }
+                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((LlantaBici)x).Imagen },
+                new() { Header = "Carrito", FixedWidth = 70, IsCart = true }
             },
             Fields = new List<CrudField>
             {
@@ -94,7 +95,8 @@ public partial class LlantasBiciView : UserControl
                 var item = (LlantaBici)existing;
                 item.Stock += addedStock;
                 InventarioRepository.UpdateLlantaBici(item);
-            }
+            },
+            ToCatalogItem = VentasRepository.ToCatalogoItem
         });
     }
 }

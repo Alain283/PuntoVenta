@@ -30,7 +30,8 @@ public partial class LubricantesMultipropositoView : UserControl
                 new() { Header = "Contenido", FixedWidth = 110, ValueSelector = x => $"{((LubricanteMultiproposito)x).ContenidoMl} ml" },
                 new() { Header = "Precio", FixedWidth = 100, ValueSelector = x => $"${((LubricanteMultiproposito)x).Precio:N2}" },
                 new() { Header = "Stock", FixedWidth = 70, ValueSelector = x => ((LubricanteMultiproposito)x).Stock.ToString() },
-                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((LubricanteMultiproposito)x).Imagen }
+                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((LubricanteMultiproposito)x).Imagen },
+                new() { Header = "Carrito", FixedWidth = 70, IsCart = true }
             },
             Fields = new List<CrudField>
             {
@@ -84,7 +85,8 @@ public partial class LubricantesMultipropositoView : UserControl
                 var item = (LubricanteMultiproposito)existing;
                 item.Stock += addedStock;
                 InventarioRepository.UpdateLubricanteMultiproposito(item);
-            }
+            },
+            ToCatalogItem = VentasRepository.ToCatalogoItem
         });
     }
 }

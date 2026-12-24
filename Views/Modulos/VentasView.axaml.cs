@@ -15,13 +15,11 @@ namespace PuntoVenta.Views.Modulos;
 public partial class VentasView : UserControl
 {
     private List<ProductoCatalogoItem> _catalogo = new();
-    private readonly List<CarritoItem> _carrito = new();
 
     public VentasView()
     {
         InitializeComponent();
         LoadCatalogo();
-        RenderCart();
     }
 
     // ==================== NAVEGACIÓN ENTRE PESTAÑAS ====================
@@ -47,7 +45,9 @@ public partial class VentasView : UserControl
     private void LoadCatalogo()
     {
         _catalogo = VentasRepository.GetCatalogoProductos();
+        CartService.SyncWithCatalog(_catalogo);
         RenderCatalogo();
+        RenderCart();
     }
 
     private void RefreshCatalogo_Click(object? sender, RoutedEventArgs e) => LoadCatalogo();
@@ -192,22 +192,10 @@ public partial class VentasView : UserControl
     private void AddToCart(ProductoCatalogoItem producto)
     {
         StatusBanner.IsVisible = false;
-        var existing = _carrito.FirstOrDefault(c =>
-            c.Producto.TablaOrigen == producto.TablaOrigen &&
-            c.Producto.RegistroId == producto.RegistroId);
-
-        if (existing != null)
+        if (!CartService.TryAdd(producto, out string errorMessage))
         {
-            if (existing.Cantidad >= producto.Stock)
-            {
-                ShowStatus($"Stock máximo alcanzado para {producto.Descripcion} ({producto.Stock} disponibles).", isError: true);
-                return;
-            }
-            existing.Cantidad++;
-        }
-        else
-        {
-            _carrito.Add(new CarritoItem { Producto = producto, Cantidad = 1 });
+            ShowStatus(errorMessage, isError: true);
+            return;
         }
 
         RenderCart();
@@ -215,7 +203,7 @@ public partial class VentasView : UserControl
 
     private void ClearCart_Click(object? sender, RoutedEventArgs e)
     {
-        _carrito.Clear();
+        CartService.Clear();
         DescuentoBox.Text = "0.00";
         MontoRecibidoBox.Text = "0.00";
         StatusBanner.IsVisible = false;
@@ -227,7 +215,7 @@ public partial class VentasView : UserControl
         if (CartContainer == null) return;
         CartContainer.Children.Clear();
 
-        if (_carrito.Count == 0)
+        if (CartService.Items.Count == 0)
         {
             var emptyCart = new TextBlock
             {
@@ -239,7 +227,7 @@ public partial class VentasView : UserControl
         }
         else
         {
-            foreach (var item in _carrito.ToList())
+            foreach (var item in CartService.Items.ToList())
             {
                 var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*, Auto, Auto") };
 
@@ -287,8 +275,7 @@ public partial class VentasView : UserControl
                 ThemeService.BindResource(minusBtn, Button.ForegroundProperty, "SecondaryBtnFgBrush");
                 minusBtn.Click += (_, _) =>
                 {
-                    if (item.Cantidad > 1) item.Cantidad--;
-                    else _carrito.Remove(item);
+                    CartService.DecrementOrRemove(item);
                     RenderCart();
                 };
 
@@ -316,14 +303,13 @@ public partial class VentasView : UserControl
                 ThemeService.BindResource(plusBtn, Button.ForegroundProperty, "SecondaryBtnFgBrush");
                 plusBtn.Click += (_, _) =>
                 {
-                    if (item.Cantidad < item.Producto.Stock)
+                    if (CartService.Increment(item, out string errorMessage))
                     {
-                        item.Cantidad++;
                         RenderCart();
                     }
                     else
                     {
-                        ShowStatus($"Stock máximo disponible: {item.Producto.Stock}", isError: true);
+                        ShowStatus(errorMessage, isError: true);
                     }
                 };
 
@@ -347,7 +333,7 @@ public partial class VentasView : UserControl
                 ThemeService.BindResource(removeBtn, Button.ForegroundProperty, "AccentRedTextBrush");
                 removeBtn.Click += (_, _) =>
                 {
-                    _carrito.Remove(item);
+                    CartService.Remove(item);
                     RenderCart();
                 };
                 Grid.SetColumn(removeBtn, 2);
@@ -377,7 +363,7 @@ public partial class VentasView : UserControl
     {
         if (SubtotalText == null || TotalText == null || CambioText == null) return;
 
-        decimal subtotal = _carrito.Sum(c => c.Subtotal);
+        decimal subtotal = CartService.Items.Sum(c => c.Subtotal);
         decimal descuento = ParseDecimal(DescuentoBox?.Text);
         if (descuento < 0) descuento = 0;
         if (descuento > subtotal) descuento = subtotal;
@@ -405,13 +391,13 @@ public partial class VentasView : UserControl
 
     private void Checkout_Click(object? sender, RoutedEventArgs e)
     {
-        if (_carrito.Count == 0)
+        if (CartService.Items.Count == 0)
         {
             ShowStatus("Agrega al menos un producto al carrito antes de cobrar.", isError: true);
             return;
         }
 
-        decimal subtotal = _carrito.Sum(c => c.Subtotal);
+        decimal subtotal = CartService.Items.Sum(c => c.Subtotal);
         decimal descuento = ParseDecimal(DescuentoBox.Text);
         if (descuento < 0 || descuento > subtotal)
         {
@@ -443,7 +429,7 @@ public partial class VentasView : UserControl
             Estado = "Completada"
         };
 
-        var detalles = _carrito.Select(c => new DetalleVenta
+        var detalles = CartService.Items.Select(c => new DetalleVenta
         {
             ProductoId = c.Producto.ProductoId,
             TablaOrigen = c.Producto.TablaOrigen,
@@ -457,11 +443,10 @@ public partial class VentasView : UserControl
         try
         {
             string folio = VentasRepository.RegistrarVenta(venta, detalles);
-            _carrito.Clear();
+            CartService.Clear();
             DescuentoBox.Text = "0.00";
             MontoRecibidoBox.Text = "0.00";
             LoadCatalogo();
-            RenderCart();
             ShowStatus($"Venta registrada con folio {folio}. Total: ${total:N2} | Cambio: ${cambio:N2}", isError: false);
         }
         catch (Exception ex)

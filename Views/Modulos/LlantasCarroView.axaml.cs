@@ -32,7 +32,8 @@ public partial class LlantasCarroView : UserControl
                 new() { Header = "PSI", FixedWidth = 60, ValueSelector = x => ((LlantaCarro)x).Psi.ToString() },
                 new() { Header = "Precio", FixedWidth = 100, ValueSelector = x => $"${((LlantaCarro)x).Precio:N2}" },
                 new() { Header = "Stock", FixedWidth = 70, ValueSelector = x => ((LlantaCarro)x).Stock.ToString() },
-                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((LlantaCarro)x).Imagen }
+                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((LlantaCarro)x).Imagen },
+                new() { Header = "Carrito", FixedWidth = 70, IsCart = true }
             },
             Fields = new List<CrudField>
             {
@@ -91,7 +92,8 @@ public partial class LlantasCarroView : UserControl
                 var item = (LlantaCarro)existing;
                 item.Stock += addedStock;
                 InventarioRepository.UpdateLlantaCarro(item);
-            }
+            },
+            ToCatalogItem = VentasRepository.ToCatalogoItem
         });
     }
 }

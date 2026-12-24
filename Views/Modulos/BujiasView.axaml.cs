@@ -30,7 +30,8 @@ public partial class BujiasView : UserControl
                 new() { Header = "Número", WidthStar = 1.1, ValueSelector = x => ((Bujia)x).Numero },
                 new() { Header = "Precio", FixedWidth = 100, ValueSelector = x => $"${((Bujia)x).Precio:N2}" },
                 new() { Header = "Stock", FixedWidth = 70, ValueSelector = x => ((Bujia)x).Stock.ToString() },
-                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((Bujia)x).Imagen }
+                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((Bujia)x).Imagen },
+                new() { Header = "Carrito", FixedWidth = 70, IsCart = true }
             },
             Fields = new List<CrudField>
             {
@@ -83,7 +84,8 @@ public partial class BujiasView : UserControl
                 var item = (Bujia)existing;
                 item.Stock += addedStock;
                 InventarioRepository.UpdateBujia(item);
-            }
+            },
+            ToCatalogItem = VentasRepository.ToCatalogoItem
         });
     }
 }

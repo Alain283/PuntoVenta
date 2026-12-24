@@ -31,7 +31,8 @@ public partial class CadenasView : UserControl
                 new() { Header = "Dientes", WidthStar = 1.0, ValueSelector = x => ((Cadena)x).Dientes },
                 new() { Header = "Precio", FixedWidth = 100, ValueSelector = x => $"${((Cadena)x).Precio:N2}" },
                 new() { Header = "Stock", FixedWidth = 70, ValueSelector = x => ((Cadena)x).Stock.ToString() },
-                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((Cadena)x).Imagen }
+                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((Cadena)x).Imagen },
+                new() { Header = "Carrito", FixedWidth = 70, IsCart = true }
             },
             Fields = new List<CrudField>
             {
@@ -87,7 +88,8 @@ public partial class CadenasView : UserControl
                 var item = (Cadena)existing;
                 item.Stock += addedStock;
                 InventarioRepository.UpdateCadena(item);
-            }
+            },
+            ToCatalogItem = VentasRepository.ToCatalogoItem
         });
     }
 }

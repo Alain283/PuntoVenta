@@ -35,217 +35,209 @@ public static class VentasRepository
         return conn;
     }
 
+    public static ProductoCatalogoItem ToCatalogoItem(object item) => item switch
+    {
+        LlantaCarro x => new ProductoCatalogoItem
+        {
+            ProductoId = x.ProductoId,
+            TablaOrigen = "llantas_carro",
+            RegistroId = x.Id,
+            Categoria = "Llantas Carro",
+            Codigo = x.Codigo,
+            Descripcion = $"Llanta Carro {x.Marca} {x.Tamano}",
+            Detalle = $"Cap: {x.CapacidadMaxima} | PSI: {x.Psi}",
+            Precio = x.Precio,
+            Stock = x.Stock
+        },
+        LlantaMoto x => new ProductoCatalogoItem
+        {
+            ProductoId = x.ProductoId,
+            TablaOrigen = "llantas_motocicleta",
+            RegistroId = x.Id,
+            Categoria = "Llantas Moto",
+            Codigo = x.Codigo,
+            Descripcion = $"Llanta Moto {x.Marca} {x.Modelo}",
+            Detalle = $"Tam: {x.Tamano} | Capas: {x.NumeroCapas}",
+            Precio = x.Precio,
+            Stock = x.Stock
+        },
+        LlantaBici x => new ProductoCatalogoItem
+        {
+            ProductoId = x.ProductoId,
+            TablaOrigen = "llantas_bicicleta",
+            RegistroId = x.Id,
+            Categoria = "Llantas Bici",
+            Codigo = x.Codigo,
+            Descripcion = $"Llanta Bici {x.Marca} {x.Medida}",
+            Detalle = $"Tipo: {x.Tipo}",
+            Precio = x.Precio,
+            Stock = x.Stock
+        },
+        CamaraCarro x => new ProductoCatalogoItem
+        {
+            ProductoId = x.ProductoId,
+            TablaOrigen = "camaras_carro",
+            RegistroId = x.Id,
+            Categoria = "Cámaras Carro",
+            Codigo = x.Codigo,
+            Descripcion = $"Cámara Carro {x.Marca} {x.Rin}",
+            Detalle = "Cámara para carro",
+            Precio = x.Precio,
+            Stock = x.Stock
+        },
+        CamaraMoto x => new ProductoCatalogoItem
+        {
+            ProductoId = x.ProductoId,
+            TablaOrigen = "camaras_motocicleta",
+            RegistroId = x.Id,
+            Categoria = "Cámaras Moto",
+            Codigo = x.Codigo,
+            Descripcion = $"Cámara Moto {x.Marca} {x.Tamano}",
+            Detalle = "Cámara para motocicleta",
+            Precio = x.Precio,
+            Stock = x.Stock
+        },
+        CamaraBici x => new ProductoCatalogoItem
+        {
+            ProductoId = x.ProductoId,
+            TablaOrigen = "camaras_bicicleta",
+            RegistroId = x.Id,
+            Categoria = "Cámaras Bici",
+            Codigo = x.Codigo,
+            Descripcion = $"Cámara Bici {x.Marca} {x.Tamano}",
+            Detalle = "Cámara para bicicleta",
+            Precio = x.Precio,
+            Stock = x.Stock
+        },
+        AceiteMoto x => new ProductoCatalogoItem
+        {
+            ProductoId = x.ProductoId,
+            TablaOrigen = "aceites_motocicleta",
+            RegistroId = x.Id,
+            Categoria = "Aceites Moto",
+            Codigo = x.Codigo,
+            Descripcion = $"Aceite Moto {x.Marca} {x.ContenidoMl} ml",
+            Detalle = $"{x.Tiempos} tiempos",
+            Precio = x.Precio,
+            Stock = x.Stock
+        },
+        LiquidoFrenos x => new ProductoCatalogoItem
+        {
+            ProductoId = x.ProductoId,
+            TablaOrigen = "liquidos_frenos",
+            RegistroId = x.Id,
+            Categoria = "Líquidos Frenos",
+            Codigo = x.Codigo,
+            Descripcion = $"Líquido para Frenos {x.Marca} {x.ContenidoMl} ml",
+            Detalle = "Líquido para frenos",
+            Precio = x.Precio,
+            Stock = x.Stock
+        },
+        LubricanteMultiproposito x => new ProductoCatalogoItem
+        {
+            ProductoId = x.ProductoId,
+            TablaOrigen = "lubricantes_multiproposito",
+            RegistroId = x.Id,
+            Categoria = "Lubricantes",
+            Codigo = x.Codigo,
+            Descripcion = $"Lubricante {x.Nombre} {x.ContenidoMl} ml",
+            Detalle = "Lubricante multipropósito",
+            Precio = x.Precio,
+            Stock = x.Stock
+        },
+        Balata x => new ProductoCatalogoItem
+        {
+            ProductoId = x.ProductoId,
+            TablaOrigen = "balatas",
+            RegistroId = x.Id,
+            Categoria = "Balatas",
+            Codigo = x.Codigo,
+            Descripcion = $"Balata {x.Marca} {x.Tamano}",
+            Detalle = $"Tipo: {x.Tipo}",
+            Precio = x.Precio,
+            Stock = x.Stock
+        },
+        Cadena x => new ProductoCatalogoItem
+        {
+            ProductoId = x.ProductoId,
+            TablaOrigen = "cadenas",
+            RegistroId = x.Id,
+            Categoria = "Cadenas",
+            Codigo = x.Codigo,
+            Descripcion = $"Cadena {x.Marca} #{x.Numero}",
+            Detalle = $"Dientes: {x.Dientes}",
+            Precio = x.Precio,
+            Stock = x.Stock
+        },
+        Bujia x => new ProductoCatalogoItem
+        {
+            ProductoId = x.ProductoId,
+            TablaOrigen = "bujias",
+            RegistroId = x.Id,
+            Categoria = "Bujías",
+            Codigo = x.Codigo,
+            Descripcion = $"Bujía {x.Marca} #{x.Numero}",
+            Detalle = "Bujía",
+            Precio = x.Precio,
+            Stock = x.Stock
+        },
+        Balero x => new ProductoCatalogoItem
+        {
+            ProductoId = x.ProductoId,
+            TablaOrigen = "baleros",
+            RegistroId = x.Id,
+            Categoria = "Baleros",
+            Codigo = x.Codigo,
+            Descripcion = $"Balero {x.Marca} #{x.Numero}",
+            Detalle = "Balero",
+            Precio = x.Precio,
+            Stock = x.Stock
+        },
+        _ => throw new ArgumentException($"Tipo de producto no soportado: {item.GetType().Name}", nameof(item))
+    };
+
     public static List<ProductoCatalogoItem> GetCatalogoProductos()
     {
         var list = new List<ProductoCatalogoItem>();
 
         foreach (var item in InventarioRepository.GetLlantasCarro())
-        {
-            list.Add(new ProductoCatalogoItem
-            {
-                ProductoId = item.ProductoId,
-                TablaOrigen = "llantas_carro",
-                RegistroId = item.Id,
-                Categoria = "Llantas Carro",
-                Codigo = item.Codigo,
-                Descripcion = $"Llanta Carro {item.Marca} {item.Tamano}",
-                Detalle = $"Cap: {item.CapacidadMaxima} | PSI: {item.Psi}",
-                Precio = item.Precio,
-                Stock = item.Stock
-            });
-        }
+            list.Add(ToCatalogoItem(item));
 
         foreach (var item in InventarioRepository.GetLlantasMoto())
-        {
-            list.Add(new ProductoCatalogoItem
-            {
-                ProductoId = item.ProductoId,
-                TablaOrigen = "llantas_motocicleta",
-                RegistroId = item.Id,
-                Categoria = "Llantas Moto",
-                Codigo = item.Codigo,
-                Descripcion = $"Llanta Moto {item.Marca} {item.Modelo}",
-                Detalle = $"Tam: {item.Tamano} | Capas: {item.NumeroCapas}",
-                Precio = item.Precio,
-                Stock = item.Stock
-            });
-        }
+            list.Add(ToCatalogoItem(item));
 
         foreach (var item in InventarioRepository.GetLlantasBici())
-        {
-            list.Add(new ProductoCatalogoItem
-            {
-                ProductoId = item.ProductoId,
-                TablaOrigen = "llantas_bicicleta",
-                RegistroId = item.Id,
-                Categoria = "Llantas Bici",
-                Codigo = item.Codigo,
-                Descripcion = $"Llanta Bici {item.Marca} {item.Medida}",
-                Detalle = $"Tipo: {item.Tipo}",
-                Precio = item.Precio,
-                Stock = item.Stock
-            });
-        }
+            list.Add(ToCatalogoItem(item));
 
         foreach (var item in InventarioRepository.GetCamarasCarro())
-        {
-            list.Add(new ProductoCatalogoItem
-            {
-                ProductoId = item.ProductoId,
-                TablaOrigen = "camaras_carro",
-                RegistroId = item.Id,
-                Categoria = "Cámaras Carro",
-                Codigo = item.Codigo,
-                Descripcion = $"Cámara Carro {item.Marca} {item.Rin}",
-                Detalle = "Cámara para carro",
-                Precio = item.Precio,
-                Stock = item.Stock
-            });
-        }
+            list.Add(ToCatalogoItem(item));
 
         foreach (var item in InventarioRepository.GetCamarasMoto())
-        {
-            list.Add(new ProductoCatalogoItem
-            {
-                ProductoId = item.ProductoId,
-                TablaOrigen = "camaras_motocicleta",
-                RegistroId = item.Id,
-                Categoria = "Cámaras Moto",
-                Codigo = item.Codigo,
-                Descripcion = $"Cámara Moto {item.Marca} {item.Tamano}",
-                Detalle = "Cámara para motocicleta",
-                Precio = item.Precio,
-                Stock = item.Stock
-            });
-        }
+            list.Add(ToCatalogoItem(item));
 
         foreach (var item in InventarioRepository.GetCamarasBici())
-        {
-            list.Add(new ProductoCatalogoItem
-            {
-                ProductoId = item.ProductoId,
-                TablaOrigen = "camaras_bicicleta",
-                RegistroId = item.Id,
-                Categoria = "Cámaras Bici",
-                Codigo = item.Codigo,
-                Descripcion = $"Cámara Bici {item.Marca} {item.Tamano}",
-                Detalle = "Cámara para bicicleta",
-                Precio = item.Precio,
-                Stock = item.Stock
-            });
-        }
+            list.Add(ToCatalogoItem(item));
 
         foreach (var item in InventarioRepository.GetAceitesMoto())
-        {
-            list.Add(new ProductoCatalogoItem
-            {
-                ProductoId = item.ProductoId,
-                TablaOrigen = "aceites_motocicleta",
-                RegistroId = item.Id,
-                Categoria = "Aceites Moto",
-                Codigo = item.Codigo,
-                Descripcion = $"Aceite Moto {item.Marca} {item.ContenidoMl} ml",
-                Detalle = $"{item.Tiempos} tiempos",
-                Precio = item.Precio,
-                Stock = item.Stock
-            });
-        }
+            list.Add(ToCatalogoItem(item));
 
         foreach (var item in InventarioRepository.GetLiquidosFrenos())
-        {
-            list.Add(new ProductoCatalogoItem
-            {
-                ProductoId = item.ProductoId,
-                TablaOrigen = "liquidos_frenos",
-                RegistroId = item.Id,
-                Categoria = "Líquidos Frenos",
-                Codigo = item.Codigo,
-                Descripcion = $"Líquido para Frenos {item.Marca} {item.ContenidoMl} ml",
-                Detalle = "Líquido para frenos",
-                Precio = item.Precio,
-                Stock = item.Stock
-            });
-        }
+            list.Add(ToCatalogoItem(item));
 
         foreach (var item in InventarioRepository.GetLubricantesMultiproposito())
-        {
-            list.Add(new ProductoCatalogoItem
-            {
-                ProductoId = item.ProductoId,
-                TablaOrigen = "lubricantes_multiproposito",
-                RegistroId = item.Id,
-                Categoria = "Lubricantes",
-                Codigo = item.Codigo,
-                Descripcion = $"Lubricante {item.Nombre} {item.ContenidoMl} ml",
-                Detalle = "Lubricante multipropósito",
-                Precio = item.Precio,
-                Stock = item.Stock
-            });
-        }
+            list.Add(ToCatalogoItem(item));
 
         foreach (var item in InventarioRepository.GetBalatas())
-        {
-            list.Add(new ProductoCatalogoItem
-            {
-                ProductoId = item.ProductoId,
-                TablaOrigen = "balatas",
-                RegistroId = item.Id,
-                Categoria = "Balatas",
-                Codigo = item.Codigo,
-                Descripcion = $"Balata {item.Marca} {item.Tamano}",
-                Detalle = $"Tipo: {item.Tipo}",
-                Precio = item.Precio,
-                Stock = item.Stock
-            });
-        }
+            list.Add(ToCatalogoItem(item));
 
         foreach (var item in InventarioRepository.GetCadenas())
-        {
-            list.Add(new ProductoCatalogoItem
-            {
-                ProductoId = item.ProductoId,
-                TablaOrigen = "cadenas",
-                RegistroId = item.Id,
-                Categoria = "Cadenas",
-                Codigo = item.Codigo,
-                Descripcion = $"Cadena {item.Marca} #{item.Numero}",
-                Detalle = $"Dientes: {item.Dientes}",
-                Precio = item.Precio,
-                Stock = item.Stock
-            });
-        }
+            list.Add(ToCatalogoItem(item));
 
         foreach (var item in InventarioRepository.GetBujias())
-        {
-            list.Add(new ProductoCatalogoItem
-            {
-                ProductoId = item.ProductoId,
-                TablaOrigen = "bujias",
-                RegistroId = item.Id,
-                Categoria = "Bujías",
-                Codigo = item.Codigo,
-                Descripcion = $"Bujía {item.Marca} #{item.Numero}",
-                Detalle = "Bujía",
-                Precio = item.Precio,
-                Stock = item.Stock
-            });
-        }
+            list.Add(ToCatalogoItem(item));
 
         foreach (var item in InventarioRepository.GetBaleros())
-        {
-            list.Add(new ProductoCatalogoItem
-            {
-                ProductoId = item.ProductoId,
-                TablaOrigen = "baleros",
-                RegistroId = item.Id,
-                Categoria = "Baleros",
-                Codigo = item.Codigo,
-                Descripcion = $"Balero {item.Marca} #{item.Numero}",
-                Detalle = "Balero",
-                Precio = item.Precio,
-                Stock = item.Stock
-            });
-        }
+            list.Add(ToCatalogoItem(item));
 
         return list;
     }

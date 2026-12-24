@@ -13,6 +13,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using PuntoVenta.Models;
 using PuntoVenta.Services;
 
 namespace PuntoVenta.Views.Components;
@@ -36,6 +37,7 @@ public class CrudColumn
     public double? MaxWidth { get; init; }
     public bool AutoFit { get; init; } = false;
     public bool IsImage { get; init; } = false;
+    public bool IsCart { get; init; } = false;
     public Func<object, string> ValueSelector { get; init; } = _ => string.Empty;
 }
 
@@ -73,6 +75,7 @@ public class CrudConfig
     public Func<object, string>? SkuSelector { get; init; }
     public Func<object, int>? StockSelector { get; init; }
     public Action<object, int>? AddStockToExisting { get; init; }
+    public Func<object, ProductoCatalogoItem>? ToCatalogItem { get; init; }
 }
 
 public partial class CrudTableView : UserControl
@@ -115,6 +118,9 @@ public partial class CrudTableView : UserControl
 
     private const string ImageIconGeometry =
         "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z";
+    private const string CartIconGeometry =
+        "M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.9 2 1.99 2 2-.9 2-2-.9-2-2-2z";
+    private const int LowStockThreshold = 10;
 
     private CrudConfig? _config;
     private List<object> _allItems = new();
@@ -243,7 +249,7 @@ public partial class CrudTableView : UserControl
                 FontSize = 12,
                 FontWeight = FontWeight.Bold,
                 VerticalAlignment = VerticalAlignment.Center,
-                HorizontalAlignment = col.IsImage ? HorizontalAlignment.Center : HorizontalAlignment.Left,
+                HorizontalAlignment = (col.IsImage || col.IsCart) ? HorizontalAlignment.Center : HorizontalAlignment.Left,
                 Margin = new Thickness(4, 0)
             };
             ThemeService.BindResource(tb, TextBlock.ForegroundProperty, "TextMutedBrush");
@@ -747,7 +753,7 @@ public partial class CrudTableView : UserControl
         var filtered = string.IsNullOrEmpty(filter)
             ? _allItems
             : _allItems.Where(item => _config.Columns.Any(c =>
-                !c.IsImage && c.ValueSelector(item).Contains(filter, StringComparison.OrdinalIgnoreCase))).ToList();
+                !c.IsImage && !c.IsCart && c.ValueSelector(item).Contains(filter, StringComparison.OrdinalIgnoreCase))).ToList();
 
         var columnWidths = CreateColumnDefinitions(filtered);
         TableHeaderGrid.ColumnDefinitions = columnWidths;
@@ -759,6 +765,10 @@ public partial class CrudTableView : UserControl
         for (int rowIndex = 0; rowIndex < filtered.Count; rowIndex++)
         {
             var item = filtered[rowIndex];
+            int? rowStock = _config.StockSelector?.Invoke(item);
+            bool isOutOfStock = rowStock.HasValue && rowStock.Value <= 0;
+            bool isLowStock = rowStock.HasValue && rowStock.Value > 0 && rowStock.Value <= LowStockThreshold;
+
             var rowGrid = new Grid
             {
                 ColumnDefinitions = CreateColumnDefinitions(filtered)
@@ -790,18 +800,99 @@ public partial class CrudTableView : UserControl
                     Grid.SetColumn(imgBtn, colIndex);
                     rowGrid.Children.Add(imgBtn);
                 }
+                else if (col.IsCart && _config.ToCatalogItem != null)
+                {
+                    var catalogItem = _config.ToCatalogItem(item);
+                    bool canAdd = catalogItem.Stock > 0 && catalogItem.Precio > 0;
+
+                    var icon = new PathIcon
+                    {
+                        Data = Geometry.Parse(CartIconGeometry),
+                        Width = 15,
+                        Height = 15,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+
+                    var badgeText = new TextBlock
+                    {
+                        FontSize = 9.5,
+                        FontWeight = FontWeight.Bold,
+                        Foreground = Brushes.White,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+
+                    var badgeBorder = new Border
+                    {
+                        Background = Brush.Parse("#0F766E"),
+                        CornerRadius = new CornerRadius(7),
+                        MinWidth = 15,
+                        Height = 15,
+                        Padding = new Thickness(3, 0),
+                        HorizontalAlignment = HorizontalAlignment.Right,
+                        VerticalAlignment = VerticalAlignment.Top,
+                        Margin = new Thickness(0, 0, 0, 0),
+                        IsHitTestVisible = false,
+                        Child = badgeText
+                    };
+
+                    var cartBtn = new Button
+                    {
+                        IsEnabled = canAdd,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Content = icon
+                    };
+
+                    UpdateCartButtonState(cartBtn, badgeBorder, badgeText, catalogItem);
+
+                    cartBtn.Click += (_, _) =>
+                    {
+                        if (CartService.TryAdd(catalogItem, out string errorMessage))
+                        {
+                            int qty = CartService.GetQuantity(catalogItem);
+                            UpdateCartButtonState(cartBtn, badgeBorder, badgeText, catalogItem);
+                            ShowCartStatus($"Agregado al carrito: {catalogItem.Descripcion} ({qty} en carrito). Ya está en el módulo de Ventas.", isError: false);
+                        }
+                        else
+                        {
+                            ShowCartStatus(errorMessage, isError: true);
+                        }
+                    };
+
+                    var cellHost = new Grid
+                    {
+                        Width = 40,
+                        Height = 34,
+                        HorizontalAlignment = HorizontalAlignment.Center,
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                    cellHost.Children.Add(cartBtn);
+                    cellHost.Children.Add(badgeBorder);
+
+                    Grid.SetColumn(cellHost, colIndex);
+                    rowGrid.Children.Add(cellHost);
+                }
                 else
                 {
                     var cellText = new TextBlock
                     {
                         Text = col.ValueSelector(item),
                         FontSize = 13.5,
-                        FontWeight = FontWeight.SemiBold,
+                        FontWeight = (isOutOfStock || isLowStock) && string.Equals(col.Header, "Stock", StringComparison.OrdinalIgnoreCase)
+                            ? FontWeight.Bold
+                            : FontWeight.SemiBold,
                         VerticalAlignment = VerticalAlignment.Center,
                         TextTrimming = TextTrimming.CharacterEllipsis,
                         Margin = new Thickness(4, 0)
                     };
-                    ThemeService.BindResource(cellText, TextBlock.ForegroundProperty, colIndex == 0 ? "TextMutedBrush" : "TextPrimaryBrush");
+                    string fgKey = string.Equals(col.Header, "Stock", StringComparison.OrdinalIgnoreCase) && isOutOfStock
+                        ? "AccentRedTextBrush"
+                        : string.Equals(col.Header, "Stock", StringComparison.OrdinalIgnoreCase) && isLowStock
+                            ? "AccentAmberTextBrush"
+                            : colIndex == 0 ? "TextMutedBrush" : "TextPrimaryBrush";
+                    ThemeService.BindResource(cellText, TextBlock.ForegroundProperty, fgKey);
                     Grid.SetColumn(cellText, colIndex);
                     rowGrid.Children.Add(cellText);
                 }
@@ -845,12 +936,27 @@ public partial class CrudTableView : UserControl
 
             var rowBorder = new Border
             {
-                BorderThickness = new Thickness(0, 0, 0, 1),
-                Padding = new Thickness(16, 10),
+                BorderThickness = (isOutOfStock || isLowStock) ? new Thickness(4, 0, 0, 1) : new Thickness(0, 0, 0, 1),
+                Padding = (isOutOfStock || isLowStock) ? new Thickness(12, 10, 16, 10) : new Thickness(16, 10),
                 Child = rowGrid
             };
-            ThemeService.BindResource(rowBorder, Border.BackgroundProperty, rowIndex % 2 == 0 ? "CardBgBrush" : "CardAltBgBrush");
-            ThemeService.BindResource(rowBorder, Border.BorderBrushProperty, "BorderBrushSubtle");
+            if (isOutOfStock)
+            {
+                ThemeService.BindResource(rowBorder, Border.BackgroundProperty, "OutOfStockRowBgBrush");
+                ThemeService.BindResource(rowBorder, Border.BorderBrushProperty, "OutOfStockRowBorderBrush");
+                ToolTip.SetTip(rowBorder, $"Producto agotado (stock: {rowStock})");
+            }
+            else if (isLowStock)
+            {
+                ThemeService.BindResource(rowBorder, Border.BackgroundProperty, "LowStockRowBgBrush");
+                ThemeService.BindResource(rowBorder, Border.BorderBrushProperty, "LowStockRowBorderBrush");
+                ToolTip.SetTip(rowBorder, $"Stock bajo ({rowStock} disponibles)");
+            }
+            else
+            {
+                ThemeService.BindResource(rowBorder, Border.BackgroundProperty, rowIndex % 2 == 0 ? "CardBgBrush" : "CardAltBgBrush");
+                ThemeService.BindResource(rowBorder, Border.BorderBrushProperty, "BorderBrushSubtle");
+            }
 
             RowsContainer.Children.Add(rowBorder);
         }
@@ -1265,6 +1371,49 @@ public partial class CrudTableView : UserControl
         _pendingEditValues = null;
         _pendingAuthAction = PendingAuthAction.None;
         _adminFailedAttempts = 0;
+    }
+
+    private static void UpdateCartButtonState(Button cartBtn, Border badgeBorder, TextBlock badgeText, ProductoCatalogoItem catalogItem)
+    {
+        bool canAdd = catalogItem.Stock > 0 && catalogItem.Precio > 0;
+        int qtyInCart = CartService.GetQuantity(catalogItem);
+
+        cartBtn.Classes.Clear();
+        if (!canAdd)
+        {
+            cartBtn.Classes.Add("cartCellBtnDisabled");
+            badgeBorder.IsVisible = false;
+            ToolTip.SetTip(cartBtn, catalogItem.Stock <= 0
+                ? "Sin stock disponible"
+                : "Sin precio válido para vender");
+        }
+        else if (qtyInCart > 0)
+        {
+            cartBtn.Classes.Add("cartCellBtnActive");
+            badgeBorder.IsVisible = true;
+            badgeText.Text = qtyInCart > 99 ? "99+" : qtyInCart.ToString();
+            ToolTip.SetTip(cartBtn, $"En el carrito ({qtyInCart}). Clic para agregar otro.");
+        }
+        else
+        {
+            cartBtn.Classes.Add("cartCellBtn");
+            badgeBorder.IsVisible = false;
+            ToolTip.SetTip(cartBtn, "Agregar al carrito de ventas");
+        }
+    }
+
+    private void ShowCartStatus(string message, bool isError)
+    {
+        ThemeService.BindResource(CartStatusBanner, Border.BackgroundProperty, isError ? "ErrorBannerBgBrush" : "SuccessBannerBgBrush");
+        ThemeService.BindResource(CartStatusBanner, Border.BorderBrushProperty, isError ? "ErrorBorderBrush" : "AccentGreenTextBrush");
+        ThemeService.BindResource(CartStatusBannerText, TextBlock.ForegroundProperty, isError ? "ErrorTextBrush" : "SuccessBannerTextBrush");
+        CartStatusBannerText.Text = message;
+        CartStatusBanner.IsVisible = true;
+    }
+
+    private void CloseCartStatusBanner_Click(object? sender, RoutedEventArgs e)
+    {
+        CartStatusBanner.IsVisible = false;
     }
 
     private void CloseNoticeBanner_Click(object? sender, RoutedEventArgs e)

@@ -31,7 +31,8 @@ public partial class BalatasView : UserControl
                 new() { Header = "Tipo", WidthStar = 1.0, ValueSelector = x => ((Balata)x).Tipo },
                 new() { Header = "Precio", FixedWidth = 100, ValueSelector = x => $"${((Balata)x).Precio:N2}" },
                 new() { Header = "Stock", FixedWidth = 70, ValueSelector = x => ((Balata)x).Stock.ToString() },
-                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((Balata)x).Imagen }
+                new() { Header = "Imagen", FixedWidth = 68, IsImage = true, ValueSelector = x => ((Balata)x).Imagen },
+                new() { Header = "Carrito", FixedWidth = 70, IsCart = true }
             },
             Fields = new List<CrudField>
             {
@@ -94,7 +95,8 @@ public partial class BalatasView : UserControl
                 var item = (Balata)existing;
                 item.Stock += addedStock;
                 InventarioRepository.UpdateBalata(item);
-            }
+            },
+            ToCatalogItem = VentasRepository.ToCatalogoItem
         });
     }
 }

@@ -67,6 +67,11 @@
                     <SolidColorBrush x:Key="DeletePanelBgBrush" Color="#2A1215"/>
                     <SolidColorBrush x:Key="DeletePanelFgBrush" Color="#FECACA"/>
 
+                    <SolidColorBrush x:Key="LowStockRowBgBrush" Color="#3A2B0E"/>
+                    <SolidColorBrush x:Key="LowStockRowBorderBrush" Color="#F59E0B"/>
+                    <SolidColorBrush x:Key="OutOfStockRowBgBrush" Color="#3B161B"/>
+                    <SolidColorBrush x:Key="OutOfStockRowBorderBrush" Color="#EF4444"/>
+
                     <SolidColorBrush x:Key="ErrorBgBrush" Color="#291417"/>
                     <SolidColorBrush x:Key="ErrorBannerBgBrush" Color="#3B1219"/>
                     <SolidColorBrush x:Key="ErrorBannerAltBgBrush" Color="#3B1D26"/>
@@ -164,6 +169,11 @@
 
                     <SolidColorBrush x:Key="DeletePanelBgBrush" Color="#FEF2F2"/>
                     <SolidColorBrush x:Key="DeletePanelFgBrush" Color="#991B1B"/>
+
+                    <SolidColorBrush x:Key="LowStockRowBgBrush" Color="#FEF3C7"/>
+                    <SolidColorBrush x:Key="LowStockRowBorderBrush" Color="#F59E0B"/>
+                    <SolidColorBrush x:Key="OutOfStockRowBgBrush" Color="#FEE2E2"/>
+                    <SolidColorBrush x:Key="OutOfStockRowBorderBrush" Color="#EF4444"/>
 
                     <SolidColorBrush x:Key="ErrorBgBrush" Color="#FEF2F2"/>
                     <SolidColorBrush x:Key="ErrorBannerBgBrush" Color="#FEF2F2"/>

@@ -73,9 +73,15 @@ public partial class MenuWindow : Window
         }
 
         InventarioRepository.InventoryChanged += OnInventoryChanged;
-        Closed += (_, _) => InventarioRepository.InventoryChanged -= OnInventoryChanged;
+        CartService.CartChanged += OnCartChanged;
+        Closed += (_, _) =>
+        {
+            InventarioRepository.InventoryChanged -= OnInventoryChanged;
+            CartService.CartChanged -= OnCartChanged;
+        };
 
         UpdateLowStockBadge();
+        UpdateCartBadge();
 
         // Módulo que se muestra inicialmente al abrir el menú
         NavigateTo(NavDashboardBtn, new DashboardView());
@@ -84,6 +90,21 @@ public partial class MenuWindow : Window
     private void OnInventoryChanged()
     {
         Dispatcher.UIThread.Post(UpdateLowStockBadge);
+    }
+
+    private void OnCartChanged()
+    {
+        Dispatcher.UIThread.Post(UpdateCartBadge);
+    }
+
+    private void UpdateCartBadge()
+    {
+        int totalQty = CartService.TotalQuantity;
+        CartBadge.IsVisible = totalQty > 0;
+        CartBadgeText.Text = totalQty > 99 ? "99+" : totalQty.ToString();
+        ToolTip.SetTip(NavVentasBtn, totalQty > 0
+            ? $"Punto de Venta (Ventas) — {totalQty} producto(s) en el carrito (Ctrl+3)"
+            : "Punto de Venta (Ventas) (Ctrl+3)");
     }
 
     private void UpdateLowStockBadge()
@@ -188,6 +209,7 @@ public partial class MenuWindow : Window
     /// </summary>
     private void Logout_Click(object? sender, RoutedEventArgs e)
     {
+        CartService.Clear();
         UserSession.Clear();
         var loginWindow = new MainWindow();
         if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)

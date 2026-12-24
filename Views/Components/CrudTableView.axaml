@@ -91,6 +91,50 @@
             <Setter Property="Background" Value="{DynamicResource SecondaryBtnHoverBrush}"/>
         </Style>
 
+        <Style Selector="Button.cartCellBtn">
+            <Setter Property="Background" Value="{DynamicResource BadgeTealBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentGreenTextBrush}"/>
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.cartCellBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#10B981"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <Style Selector="Button.cartCellBtnActive">
+            <Setter Property="Background" Value="#10B981"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style Selector="Button.cartCellBtnActive:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#059669"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <Style Selector="Button.cartCellBtnDisabled">
+            <Setter Property="Background" Value="{DynamicResource SecondaryBtnBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+            <Setter Property="Opacity" Value="0.45"/>
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
         <Style Selector="ListBox.suggestionList">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -366,6 +410,30 @@
                                 Classes="secondaryBtn"
                                 Margin="12,0,0,0"
                                 Click="CloseNoticeBanner_Click"/>
+                    </Grid>
+                </Border>
+
+                <!-- Aviso de carrito de ventas -->
+                <Border x:Name="CartStatusBanner"
+                        IsVisible="False"
+                        Background="{DynamicResource SuccessBannerBgBrush}"
+                        BorderBrush="#10B981"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="12,10">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <TextBlock x:Name="CartStatusBannerText"
+                                   Grid.Column="0"
+                                   Foreground="{DynamicResource SuccessBannerTextBrush}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"
+                                   TextWrapping="Wrap"/>
+                        <Button Grid.Column="1"
+                                Content="Cerrar"
+                                Classes="secondaryBtn"
+                                Margin="12,0,0,0"
+                                Click="CloseCartStatusBanner_Click"/>
                     </Grid>
                 </Border>
 
