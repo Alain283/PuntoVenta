@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using PuntoVenta.Services;
 
 namespace PuntoVenta.Views.Modulos;
@@ -24,6 +25,7 @@ public partial class CalculadoraView : UserControl
     private string _pendingExpression = string.Empty;
     private bool _resetOnNextDigit;
     private bool _hasError;
+    private bool _isHistoryOpen;
 
     public CalculadoraView()
     {
@@ -32,9 +34,31 @@ public partial class CalculadoraView : UserControl
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
         AddHandler(TextInputEvent, OnPreviewTextInput, RoutingStrategies.Tunnel);
 
-        AttachedToVisualTree += (_, _) => Focus();
+        AttachedToVisualTree += (_, _) => FocusCalculator();
         RenderHistory();
         UpdateDisplay();
+    }
+
+    public void FocusCalculator()
+    {
+        Dispatcher.UIThread.Post(() => Focus());
+    }
+
+    private void SetHistoryOpen(bool open)
+    {
+        _isHistoryOpen = open;
+        HistoryPanel.IsVisible = open;
+        KeypadPanel.IsVisible = !open;
+        if (open)
+            HistoryToggleBtn.Classes.Add("active");
+        else
+            HistoryToggleBtn.Classes.Remove("active");
+    }
+
+    private void ToggleHistory_Click(object? sender, RoutedEventArgs e)
+    {
+        SetHistoryOpen(!_isHistoryOpen);
+        FocusCalculator();
     }
 
     public static void ClearSessionHistory()
@@ -240,6 +264,7 @@ public partial class CalculadoraView : UserControl
     {
         HistoryContainer.Children.Clear();
         HistoryCountText.Text = $"{_sessionHistory.Count} / {MaxHistory} operaciones";
+        HistoryToggleText.Text = $"Historial ({_sessionHistory.Count})";
         EmptyHistoryText.IsVisible = _sessionHistory.Count == 0;
 
         foreach (var entry in _sessionHistory)
@@ -286,7 +311,8 @@ public partial class CalculadoraView : UserControl
                 _currentInput = resultCopy;
                 _resetOnNextDigit = true;
                 UpdateDisplay();
-                Focus();
+                SetHistoryOpen(false);
+                FocusCalculator();
             };
 
             HistoryContainer.Children.Add(itemBtn);
@@ -440,6 +466,13 @@ public partial class CalculadoraView : UserControl
 
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Control) ||
+            e.KeyModifiers.HasFlag(KeyModifiers.Alt) ||
+            e.KeyModifiers.HasFlag(KeyModifiers.Meta))
+        {
+            return;
+        }
+
         switch (e.Key)
         {
             case Key.Enter:

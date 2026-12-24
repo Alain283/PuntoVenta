@@ -1,0 +1,14 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:modulos="using:PuntoVenta.Views.Modulos"
+        x:Class="PuntoVenta.Views.Components.CalculadoraWindow"
+        Width="350" Height="490"
+        MinWidth="310" MinHeight="430"
+        Topmost="True"
+        CanResize="True"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource AppBgBrush}"
+        Icon="avares://PuntoVenta/Assets/Icon.png"
+        Title="Calculadora">
+    <modulos:CalculadoraView x:Name="CalcView"/>
+</Window>

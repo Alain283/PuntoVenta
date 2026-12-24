@@ -68,62 +68,147 @@
         <Style Selector="Button.calcEquals:pointerover /template/ ContentPresenter">
             <Setter Property="Background" Value="#3B82F6"/>
         </Style>
+
+        <Style Selector="Button.historyToggleBtn">
+            <Setter Property="Background" Value="{DynamicResource SecondaryBtnBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryBtnFgBrush}"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.historyToggleBtn:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SecondaryBtnHoverBrush}"/>
+        </Style>
+        <Style Selector="Button.historyToggleBtn.active">
+            <Setter Property="Background" Value="{DynamicResource BadgeBlueBgBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource AccentBlueTextBrush}"/>
+        </Style>
     </UserControl.Styles>
 
-    <Border Padding="24" Background="{DynamicResource AppBgBrush}">
-        <Grid RowDefinitions="Auto, *">
+    <Border Padding="14" Background="{DynamicResource AppBgBrush}">
+        <Grid RowDefinitions="Auto, Auto, *" RowSpacing="12">
 
-            <!-- Encabezado del Módulo -->
-            <Border Grid.Row="0"
+            <!-- Barra superior compacta -->
+            <Grid Grid.Row="0" ColumnDefinitions="*, Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <PathIcon Data="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2zm4 8h-2v-6h2v6zm0-8h-2V7h2v2zm-8 8H6v-2h4v2zm0-4H6v-2h4v2zm0-4H6V7h4v2z"
+                              Foreground="{DynamicResource AccentBlueTextBrush}"
+                              Width="16" Height="16"
+                              VerticalAlignment="Center"/>
+                    <TextBlock Text="Estándar"
+                               FontSize="14"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Text="• Ctrl+2"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSubtleBrush}"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <Button x:Name="HistoryToggleBtn"
+                        Grid.Column="1"
+                        Classes="historyToggleBtn"
+                        ToolTip.Tip="Ver u ocultar el historial de las últimas 16 operaciones"
+                        Click="ToggleHistory_Click">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <PathIcon Data="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"
+                                  Width="14" Height="14"
+                                  Foreground="{DynamicResource AccentBlueTextBrush}"/>
+                        <TextBlock x:Name="HistoryToggleText"
+                                   Text="Historial (0)"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- Pantalla / Display -->
+            <Border Grid.Row="1"
                     Background="{DynamicResource CardBgBrush}"
                     BorderBrush="{DynamicResource BorderBrushDefault}"
                     BorderThickness="1"
                     CornerRadius="12"
-                    Padding="20"
-                    Margin="0,0,0,16">
-                <Grid ColumnDefinitions="Auto, *">
-                    <Border Grid.Column="0"
-                            Background="{DynamicResource BadgeBlueBgBrush}"
-                            CornerRadius="10"
-                            Width="44" Height="44"
-                            Margin="0,0,16,0">
-                        <PathIcon Data="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2zm4 8h-2v-6h2v6zm0-8h-2V7h2v2zm-8 8H6v-2h4v2zm0-4H6v-2h4v2zm0-4H6V7h4v2z"
-                                  Foreground="{DynamicResource AccentBlueTextBrush}"
-                                  Width="20" Height="20"/>
-                    </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
-                        <TextBlock Text="Módulo: Calculadora Básica"
-                                   FontSize="18"
-                                   FontWeight="Bold"
-                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
-                        <TextBlock Text="Usa los botones o el teclado numérico (0-9, +, -, *, /, Enter, Backspace, Esc). Historial de las últimas 16 operaciones en esta sesión."
-                                   FontSize="13"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource TextMutedBrush}"/>
-                    </StackPanel>
-                </Grid>
+                    Padding="16,14">
+                <StackPanel Spacing="4">
+                    <TextBlock x:Name="ExpressionText"
+                               Text=""
+                               FontSize="13.5"
+                               Foreground="{DynamicResource TextSubtleBrush}"
+                               HorizontalAlignment="Right"
+                               TextTrimming="CharacterEllipsis"
+                               MinHeight="20"/>
+                    <TextBlock x:Name="DisplayText"
+                               Text="0"
+                               FontSize="34"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               HorizontalAlignment="Right"
+                               TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
             </Border>
 
-            <!-- Contenido Principal: Historial (Izquierda) + Calculadora (Derecha) -->
-            <Grid Grid.Row="1" ColumnDefinitions="320, *" ColumnSpacing="20">
+            <!-- Área principal: Teclado o Panel de Historial -->
+            <Grid Grid.Row="2">
 
-                <!-- Panel Izquierdo: Historial de la Sesión (últimas 16) -->
-                <Border Grid.Column="0"
+                <!-- Teclado de Botones -->
+                <Grid x:Name="KeypadPanel"
+                      RowDefinitions="*, *, *, *, *"
+                      ColumnDefinitions="*, *, *, *"
+                      RowSpacing="8"
+                      ColumnSpacing="8">
+
+                    <!-- Fila 0 -->
+                    <Button Grid.Row="0" Grid.Column="0" Content="C" Classes="calcUtil" Click="ClearAll_Click"/>
+                    <Button Grid.Row="0" Grid.Column="1" Content="CE" Classes="calcUtil" Click="ClearEntry_Click"/>
+                    <Button Grid.Row="0" Grid.Column="2" Content="⌫" Classes="calcUtil" Click="Backspace_Click"/>
+                    <Button Grid.Row="0" Grid.Column="3" Content="÷" Classes="calcOp" Tag="/" Click="Operator_Click"/>
+
+                    <!-- Fila 1 -->
+                    <Button Grid.Row="1" Grid.Column="0" Content="7" Classes="calcNum" Tag="7" Click="Digit_Click"/>
+                    <Button Grid.Row="1" Grid.Column="1" Content="8" Classes="calcNum" Tag="8" Click="Digit_Click"/>
+                    <Button Grid.Row="1" Grid.Column="2" Content="9" Classes="calcNum" Tag="9" Click="Digit_Click"/>
+                    <Button Grid.Row="1" Grid.Column="3" Content="×" Classes="calcOp" Tag="*" Click="Operator_Click"/>
+
+                    <!-- Fila 2 -->
+                    <Button Grid.Row="2" Grid.Column="0" Content="4" Classes="calcNum" Tag="4" Click="Digit_Click"/>
+                    <Button Grid.Row="2" Grid.Column="1" Content="5" Classes="calcNum" Tag="5" Click="Digit_Click"/>
+                    <Button Grid.Row="2" Grid.Column="2" Content="6" Classes="calcNum" Tag="6" Click="Digit_Click"/>
+                    <Button Grid.Row="2" Grid.Column="3" Content="−" Classes="calcOp" Tag="-" Click="Operator_Click"/>
+
+                    <!-- Fila 3 -->
+                    <Button Grid.Row="3" Grid.Column="0" Content="1" Classes="calcNum" Tag="1" Click="Digit_Click"/>
+                    <Button Grid.Row="3" Grid.Column="1" Content="2" Classes="calcNum" Tag="2" Click="Digit_Click"/>
+                    <Button Grid.Row="3" Grid.Column="2" Content="3" Classes="calcNum" Tag="3" Click="Digit_Click"/>
+                    <Button Grid.Row="3" Grid.Column="3" Content="+" Classes="calcOp" Tag="+" Click="Operator_Click"/>
+
+                    <!-- Fila 4 -->
+                    <Button Grid.Row="4" Grid.Column="0" Content="±" Classes="calcUtil" Click="ToggleSign_Click"/>
+                    <Button Grid.Row="4" Grid.Column="1" Content="0" Classes="calcNum" Tag="0" Click="Digit_Click"/>
+                    <Button Grid.Row="4" Grid.Column="2" Content="." Classes="calcNum" Click="Decimal_Click"/>
+                    <Button Grid.Row="4" Grid.Column="3" Content="=" Classes="calcEquals" Click="Equals_Click"/>
+                </Grid>
+
+                <!-- Panel de Historial (desplegable sobre el teclado) -->
+                <Border x:Name="HistoryPanel"
+                        IsVisible="False"
                         Background="{DynamicResource CardBgBrush}"
                         BorderBrush="{DynamicResource BorderBrushDefault}"
                         BorderThickness="1"
                         CornerRadius="12"
-                        Padding="16">
+                        Padding="12">
                     <Grid RowDefinitions="Auto, *">
-                        <Grid Grid.Row="0" ColumnDefinitions="*, Auto" Margin="0,0,0,12">
-                            <StackPanel Grid.Column="0" Spacing="2">
+                        <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" Margin="0,0,0,10">
+                            <StackPanel Grid.Column="0" Spacing="1" VerticalAlignment="Center">
                                 <TextBlock Text="Historial de Sesión"
-                                           FontSize="15"
+                                           FontSize="13.5"
                                            FontWeight="Bold"
                                            Foreground="{DynamicResource TextPrimaryBrush}"/>
                                 <TextBlock x:Name="HistoryCountText"
                                            Text="0 / 16 operaciones"
-                                           FontSize="12"
+                                           FontSize="11.5"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextSubtleBrush}"/>
                             </StackPanel>
@@ -131,16 +216,28 @@
                                     Content="Limpiar"
                                     Background="{DynamicResource SecondaryBtnBgBrush}"
                                     Foreground="{DynamicResource SecondaryBtnFgBrush}"
-                                    FontSize="12"
-                                    Padding="10,6"
+                                    FontSize="11.5"
+                                    Padding="9,5"
                                     CornerRadius="6"
+                                    Margin="0,0,6,0"
                                     Cursor="Hand"
                                     VerticalAlignment="Center"
                                     Click="ClearHistory_Click"/>
+                            <Button Grid.Column="2"
+                                    Content="Teclado"
+                                    Background="{DynamicResource BadgeBlueBgBrush}"
+                                    Foreground="{DynamicResource AccentBlueTextBrush}"
+                                    FontSize="11.5"
+                                    FontWeight="SemiBold"
+                                    Padding="9,5"
+                                    CornerRadius="6"
+                                    Cursor="Hand"
+                                    VerticalAlignment="Center"
+                                    Click="ToggleHistory_Click"/>
                         </Grid>
 
                         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                            <StackPanel x:Name="HistoryContainer" Spacing="8"/>
+                            <StackPanel x:Name="HistoryContainer" Spacing="6"/>
                         </ScrollViewer>
 
                         <TextBlock x:Name="EmptyHistoryText"
@@ -151,80 +248,6 @@
                                    TextWrapping="Wrap"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"/>
-                    </Grid>
-                </Border>
-
-                <!-- Panel Derecho: Calculadora -->
-                <Border Grid.Column="1"
-                        Background="{DynamicResource CardBgBrush}"
-                        BorderBrush="{DynamicResource BorderBrushDefault}"
-                        BorderThickness="1"
-                        CornerRadius="12"
-                        Padding="24">
-                    <Grid RowDefinitions="Auto, *" RowSpacing="18" MaxWidth="480" HorizontalAlignment="Stretch">
-
-                        <!-- Pantalla / Display -->
-                        <Border Grid.Row="0"
-                                Background="{DynamicResource InputBgBrush}"
-                                BorderBrush="{DynamicResource BorderBrushSubtle}"
-                                BorderThickness="1"
-                                CornerRadius="10"
-                                Padding="18,16">
-                            <StackPanel Spacing="6">
-                                <TextBlock x:Name="ExpressionText"
-                                           Text=""
-                                           FontSize="14"
-                                           Foreground="{DynamicResource TextSubtleBrush}"
-                                           HorizontalAlignment="Right"
-                                           MinHeight="20"/>
-                                <TextBlock x:Name="DisplayText"
-                                           Text="0"
-                                           FontSize="36"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource TextPrimaryBrush}"
-                                           HorizontalAlignment="Right"
-                                           TextTrimming="CharacterEllipsis"/>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Teclado de Botones -->
-                        <Grid Grid.Row="1"
-                              RowDefinitions="*, *, *, *, *"
-                              ColumnDefinitions="*, *, *, *"
-                              RowSpacing="10"
-                              ColumnSpacing="10">
-
-                            <!-- Fila 0 -->
-                            <Button Grid.Row="0" Grid.Column="0" Content="C" Classes="calcUtil" Click="ClearAll_Click"/>
-                            <Button Grid.Row="0" Grid.Column="1" Content="CE" Classes="calcUtil" Click="ClearEntry_Click"/>
-                            <Button Grid.Row="0" Grid.Column="2" Content="⌫" Classes="calcUtil" Click="Backspace_Click"/>
-                            <Button Grid.Row="0" Grid.Column="3" Content="÷" Classes="calcOp" Tag="/" Click="Operator_Click"/>
-
-                            <!-- Fila 1 -->
-                            <Button Grid.Row="1" Grid.Column="0" Content="7" Classes="calcNum" Tag="7" Click="Digit_Click"/>
-                            <Button Grid.Row="1" Grid.Column="1" Content="8" Classes="calcNum" Tag="8" Click="Digit_Click"/>
-                            <Button Grid.Row="1" Grid.Column="2" Content="9" Classes="calcNum" Tag="9" Click="Digit_Click"/>
-                            <Button Grid.Row="1" Grid.Column="3" Content="×" Classes="calcOp" Tag="*" Click="Operator_Click"/>
-
-                            <!-- Fila 2 -->
-                            <Button Grid.Row="2" Grid.Column="0" Content="4" Classes="calcNum" Tag="4" Click="Digit_Click"/>
-                            <Button Grid.Row="2" Grid.Column="1" Content="5" Classes="calcNum" Tag="5" Click="Digit_Click"/>
-                            <Button Grid.Row="2" Grid.Column="2" Content="6" Classes="calcNum" Tag="6" Click="Digit_Click"/>
-                            <Button Grid.Row="2" Grid.Column="3" Content="−" Classes="calcOp" Tag="-" Click="Operator_Click"/>
-
-                            <!-- Fila 3 -->
-                            <Button Grid.Row="3" Grid.Column="0" Content="1" Classes="calcNum" Tag="1" Click="Digit_Click"/>
-                            <Button Grid.Row="3" Grid.Column="1" Content="2" Classes="calcNum" Tag="2" Click="Digit_Click"/>
-                            <Button Grid.Row="3" Grid.Column="2" Content="3" Classes="calcNum" Tag="3" Click="Digit_Click"/>
-                            <Button Grid.Row="3" Grid.Column="3" Content="+" Classes="calcOp" Tag="+" Click="Operator_Click"/>
-
-                            <!-- Fila 4 -->
-                            <Button Grid.Row="4" Grid.Column="0" Content="±" Classes="calcUtil" Click="ToggleSign_Click"/>
-                            <Button Grid.Row="4" Grid.Column="1" Content="0" Classes="calcNum" Tag="0" Click="Digit_Click"/>
-                            <Button Grid.Row="4" Grid.Column="2" Content="." Classes="calcNum" Click="Decimal_Click"/>
-                            <Button Grid.Row="4" Grid.Column="3" Content="=" Classes="calcEquals" Click="Equals_Click"/>
-
-                        </Grid>
                     </Grid>
                 </Border>
 

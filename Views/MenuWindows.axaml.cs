@@ -3,6 +3,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using PuntoVenta.Services;
+using PuntoVenta.Views.Components;
 using PuntoVenta.Views.Modulos;
 
 namespace PuntoVenta.Views;
@@ -12,6 +13,7 @@ public partial class MenuWindow : Window
     private readonly Button[] _navButtons;
     private readonly System.Func<Control>[] _moduleFactories;
     private int _currentModuleIndex;
+    private CalculadoraWindow? _calculadoraWindow;
 
     public MenuWindow()
     {
@@ -20,7 +22,6 @@ public partial class MenuWindow : Window
         _navButtons = new[]
         {
             NavDashboardBtn,
-            NavCalculadoraBtn,
             NavVentasBtn,
             NavLlantasCarroBtn,
             NavLlantasMotoBtn,
@@ -41,7 +42,6 @@ public partial class MenuWindow : Window
         _moduleFactories = new System.Func<Control>[]
         {
             () => new DashboardView(),
-            () => new CalculadoraView(),
             () => new VentasView(),
             () => new LlantasCarroView(),
             () => new LlantasMotoView(),
@@ -78,6 +78,8 @@ public partial class MenuWindow : Window
         {
             InventarioRepository.InventoryChanged -= OnInventoryChanged;
             CartService.CartChanged -= OnCartChanged;
+            _calculadoraWindow?.ForceClose();
+            _calculadoraWindow = null;
         };
 
         UpdateLowStockBadge();
@@ -135,12 +137,12 @@ public partial class MenuWindow : Window
                 break;
             case Key.D2:
             case Key.NumPad2:
-                NavigateToIndex(1);
+                ToggleCalculadoraWindow();
                 e.Handled = true;
                 break;
             case Key.D3:
             case Key.NumPad3:
-                NavigateToIndex(2);
+                NavigateToIndex(1);
                 e.Handled = true;
                 break;
             case Key.Up:
@@ -186,8 +188,34 @@ public partial class MenuWindow : Window
     // ==========================================
     // VINCULACIÓN DIRECTA A CADA MÓDULO
     // ==========================================
+    private void ToggleCalculadoraWindow()
+    {
+        if (_calculadoraWindow == null)
+        {
+            _calculadoraWindow = new CalculadoraWindow();
+            _calculadoraWindow.VisibilityStateChanged += isOpen =>
+            {
+                ToolTip.SetTip(NavCalculadoraBtn, isOpen
+                    ? "Ocultar calculadora flotante (Ctrl+2)"
+                    : "Calculadora flotante (Ctrl+2)");
+            };
+            _calculadoraWindow.Closed += (_, _) =>
+            {
+                _calculadoraWindow = null;
+                ToolTip.SetTip(NavCalculadoraBtn, "Calculadora flotante (Ctrl+2)");
+            };
+            _calculadoraWindow.ShowFloating(this);
+            return;
+        }
+
+        if (_calculadoraWindow.IsVisible)
+            _calculadoraWindow.HideFloating();
+        else
+            _calculadoraWindow.ShowFloating(this);
+    }
+
     private void IrDashboard_Click(object? sender, RoutedEventArgs e)    => NavigateTo(NavDashboardBtn, new DashboardView());
-    private void IrCalculadora_Click(object? sender, RoutedEventArgs e)  => NavigateTo(NavCalculadoraBtn, new CalculadoraView());
+    private void IrCalculadora_Click(object? sender, RoutedEventArgs e)  => ToggleCalculadoraWindow();
     private void IrVentas_Click(object? sender, RoutedEventArgs e)       => NavigateTo(NavVentasBtn, new VentasView());
     private void IrLlantasCarro_Click(object? sender, RoutedEventArgs e) => NavigateTo(NavLlantasCarroBtn, new LlantasCarroView());
     private void IrLlantasMoto_Click(object? sender, RoutedEventArgs e)  => NavigateTo(NavLlantasMotoBtn, new LlantasMotoView());
