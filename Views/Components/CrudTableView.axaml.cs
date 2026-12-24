@@ -21,6 +21,7 @@ public enum FieldKind
 {
     Text,
     Integer,
+    Byte,
     Decimal,
     Choice,
     Image
@@ -177,6 +178,7 @@ public partial class CrudTableView : UserControl
         "#1E3836" => "BadgeGreenBgBrush",
         "#422E1A" => "BadgeAmberBgBrush",
         "#14332B" => "BadgeTealBgBrush",
+        "#451A1A" => "DeleteBtnBgBrush",
         _ => "BadgeBlueBgBrush"
     };
 
@@ -410,6 +412,7 @@ public partial class CrudTableView : UserControl
                     PlaceholderText = field.Kind switch
                     {
                         FieldKind.Integer => "Ej. 32",
+                        FieldKind.Byte => "Ej. 4",
                         FieldKind.Decimal => "Ej. 450.00",
                         _ => $"Ingresa {field.Label.ToLowerInvariant()}"
                     },
@@ -1068,6 +1071,12 @@ public partial class CrudTableView : UserControl
             if (field.Kind == FieldKind.Integer && !int.TryParse(raw, out _))
             {
                 ShowFormError($"El campo \"{field.Label}\" debe ser un número entero válido.");
+                return;
+            }
+
+            if (field.Kind == FieldKind.Byte && !byte.TryParse(raw, out _))
+            {
+                ShowFormError($"El campo \"{field.Label}\" debe ser un número entero entre 0 y 255.");
                 return;
             }
 

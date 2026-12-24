@@ -25,7 +25,14 @@ public static class DataBaseConnection
         "camaras_bicicleta",
         "llantas_motocicleta",
         "llantas_carro",
-        "llantas_bicicleta"
+        "llantas_bicicleta",
+        "aceites_motocicleta",
+        "liquidos_frenos",
+        "lubricantes_multiproposito",
+        "balatas",
+        "cadenas",
+        "bujias",
+        "baleros"
     };
 
     private static string ResolveDatabaseDirectory()

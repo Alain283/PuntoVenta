@@ -46,6 +46,13 @@ public partial class DashboardView : UserControl
         CamarasCarroText.Text = summary.CamarasCarro.ToString();
         CamarasMotoText.Text = summary.CamarasMoto.ToString();
         CamarasBiciText.Text = summary.CamarasBici.ToString();
+        AceitesMotoText.Text = summary.AceitesMoto.ToString();
+        LiquidosFrenosText.Text = summary.LiquidosFrenos.ToString();
+        LubricantesText.Text = summary.LubricantesMultiproposito.ToString();
+        BalatasText.Text = summary.Balatas.ToString();
+        CadenasText.Text = summary.Cadenas.ToString();
+        BujiasText.Text = summary.Bujias.ToString();
+        BalerosText.Text = summary.Baleros.ToString();
         UsuariosText.Text = summary.Usuarios.ToString();
         TotalVentasText.Text = summary.TotalVentas.ToString();
         IngresosTotalesText.Text = $"${summary.IngresosTotales:N2}";

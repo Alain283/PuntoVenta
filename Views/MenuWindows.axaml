@@ -79,7 +79,7 @@
                     <StackPanel Spacing="6">
 
                         <!-- Panel Principal -->
-                        <Button x:Name="NavDashboardBtn" Click="IrDashboard_Click" ToolTip.Tip="Panel Principal" Classes="navBtn active">
+                        <Button x:Name="NavDashboardBtn" Click="IrDashboard_Click" ToolTip.Tip="Panel Principal (Ctrl+1)" Classes="navBtn active">
                             <StackPanel Orientation="Horizontal" Spacing="16">
                                 <Grid Width="24" Height="24">
                                     <PathIcon Data="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"
@@ -108,7 +108,7 @@
                         </Button>
 
                         <!-- Calculadora -->
-                        <Button x:Name="NavCalculadoraBtn" Click="IrCalculadora_Click" ToolTip.Tip="Calculadora" Classes="navBtn">
+                        <Button x:Name="NavCalculadoraBtn" Click="IrCalculadora_Click" ToolTip.Tip="Calculadora (Ctrl+2)" Classes="navBtn">
                             <StackPanel Orientation="Horizontal" Spacing="16">
                                 <PathIcon Data="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2zm4 8h-2v-6h2v6zm0-8h-2V7h2v2zm-8 8H6v-2h4v2zm0-4H6v-2h4v2zm0-4H6V7h4v2z"
                                           Width="20" Height="20" Foreground="{DynamicResource AccentBlueTextBrush}"/>
@@ -117,7 +117,7 @@
                         </Button>
 
                         <!-- Ventas (POS) -->
-                        <Button x:Name="NavVentasBtn" Click="IrVentas_Click" ToolTip.Tip="Punto de Venta (Ventas)" Classes="navBtn">
+                        <Button x:Name="NavVentasBtn" Click="IrVentas_Click" ToolTip.Tip="Punto de Venta (Ventas) (Ctrl+3)" Classes="navBtn">
                             <StackPanel Orientation="Horizontal" Spacing="16">
                                 <PathIcon Data="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.9 2 1.99 2 2-.9 2-2-.9-2-2-2z"
                                           Width="20" Height="20" Foreground="{DynamicResource AccentGreenTextBrush}"/>
@@ -176,6 +176,69 @@
                                 <PathIcon Data="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 16c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm0-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
                                           Width="20" Height="20" Foreground="{DynamicResource AccentAmberTextBrush}"/>
                                 <TextBlock Text="Cámaras Bici" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Aceites Moto -->
+                        <Button x:Name="NavAceitesMotoBtn" Click="IrAceitesMoto_Click" ToolTip.Tip="Aceites para Moto" Classes="navBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <PathIcon Data="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentAmberTextBrush}"/>
+                                <TextBlock Text="Aceites Moto" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Líquido para Frenos -->
+                        <Button x:Name="NavLiquidosFrenosBtn" Click="IrLiquidosFrenos_Click" ToolTip.Tip="Líquido para Frenos" Classes="navBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <PathIcon Data="M9 3v2h1v4.27L5.1 18.08A2 2 0 0 0 6.85 21h10.3a2 2 0 0 0 1.75-2.92L14 9.27V5h1V3H9zm3 8.5l2.75 5h-5.5L12 11.5z"
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentRedTextBrush}"/>
+                                <TextBlock Text="Líquido Frenos" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Lubricante Multipropósito -->
+                        <Button x:Name="NavLubricantesBtn" Click="IrLubricantes_Click" ToolTip.Tip="Lubricante Multipropósito" Classes="navBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <PathIcon Data="M7 2h6v2H7V2zm1 3h4l1 2h3a1 1 0 0 1 1 1v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a1 1 0 0 1 1-1h2l1-2zm-1 5v9h8v-9H7z"
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentGreenTextBrush}"/>
+                                <TextBlock Text="Lubricantes" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Balatas -->
+                        <Button x:Name="NavBalatasBtn" Click="IrBalatas_Click" ToolTip.Tip="Balatas" Classes="navBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <PathIcon Data="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 16a6 6 0 1 1 6-6 6 6 0 0 1-6 6zm5.5-10.5l-2 2A4 4 0 0 1 16 12a4 4 0 0 1-.5 1.9l2 2A7 7 0 0 0 19 12a7 7 0 0 0-1.5-4.5z"
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentPurpleTextBrush}"/>
+                                <TextBlock Text="Balatas" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Cadenas -->
+                        <Button x:Name="NavCadenasBtn" Click="IrCadenas_Click" ToolTip.Tip="Cadenas" Classes="navBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <PathIcon Data="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentBlueTextBrush}"/>
+                                <TextBlock Text="Cadenas" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Bujías -->
+                        <Button x:Name="NavBujiasBtn" Click="IrBujias_Click" ToolTip.Tip="Bujías" Classes="navBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <PathIcon Data="M7 2v11h3v9l7-12h-4l4-8z"
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentAmberTextBrush}"/>
+                                <TextBlock Text="Bujías" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Baleros -->
+                        <Button x:Name="NavBalerosBtn" Click="IrBaleros_Click" ToolTip.Tip="Baleros" Classes="navBtn">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <PathIcon Data="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 3a7 7 0 1 1-7 7 7 7 0 0 1 7-7zm0 3a4 4 0 1 0 4 4 4 4 0 0 0-4-4zm0 2.5a1.5 1.5 0 1 1-1.5 1.5A1.5 1.5 0 0 1 12 10.5z"
+                                          Width="20" Height="20" Foreground="{DynamicResource AccentGreenTextBrush}"/>
+                                <TextBlock Text="Baleros" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
 

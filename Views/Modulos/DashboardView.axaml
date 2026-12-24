@@ -181,6 +181,69 @@
                     <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"
                             CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
                         <StackPanel Spacing="8">
+                            <TextBlock Text="ACEITES MOTO" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock x:Name="AceitesMotoText" Text="0" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentAmberTextBrush}"/>
+                            <TextBlock Text="Tabla: aceites_motocicleta" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtleBrush}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="LÍQUIDO FRENOS" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock x:Name="LiquidosFrenosText" Text="0" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentRedTextBrush}"/>
+                            <TextBlock Text="Tabla: liquidos_frenos" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtleBrush}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="LUBRICANTE MULTI." FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock x:Name="LubricantesText" Text="0" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentGreenTextBrush}"/>
+                            <TextBlock Text="Tabla: lubricantes_multiproposito" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtleBrush}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="BALATAS" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock x:Name="BalatasText" Text="0" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentPurpleTextBrush}"/>
+                            <TextBlock Text="Tabla: balatas" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtleBrush}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="CADENAS" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock x:Name="CadenasText" Text="0" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentBlueTextBrush}"/>
+                            <TextBlock Text="Tabla: cadenas" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtleBrush}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="BUJÍAS" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock x:Name="BujiasText" Text="0" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentAmberTextBrush}"/>
+                            <TextBlock Text="Tabla: bujias" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtleBrush}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="BALEROS" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBlock x:Name="BalerosText" Text="0" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentGreenTextBrush}"/>
+                            <TextBlock Text="Tabla: baleros" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtleBrush}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrushDefault}" BorderThickness="1"
+                            CornerRadius="12" Padding="20" Width="220" Margin="0,0,16,16">
+                        <StackPanel Spacing="8">
                             <TextBlock Text="USUARIOS" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextMutedBrush}"/>
                             <TextBlock x:Name="UsuariosText" Text="0" FontSize="28" FontWeight="Bold" Foreground="{DynamicResource AccentBlueTextBrush}"/>
                             <TextBlock Text="Tabla: Usuarios" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSubtleBrush}"/>

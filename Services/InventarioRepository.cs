@@ -499,6 +499,498 @@ public static class InventarioRepository
     public static void DeleteCamaraBici(CamaraBici item) =>
         DeleteProductoAndOrChild("camaras_bicicleta", item.Id, item.ProductoId);
 
+    // ==================== ACEITES MOTOCICLETA ====================
+    public static List<AceiteMoto> GetAceitesMoto()
+    {
+        var list = new List<AceiteMoto>();
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT id, producto_id, codigo, marca, contenido_ml, tiempos, precio, stock, imagen FROM aceites_motocicleta ORDER BY id;";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            list.Add(new AceiteMoto
+            {
+                Id = r.GetInt32(0),
+                ProductoId = r.IsDBNull(1) ? null : r.GetInt32(1),
+                Codigo = r.IsDBNull(2) ? "" : r.GetString(2),
+                Marca = r.IsDBNull(3) ? "" : r.GetString(3),
+                ContenidoMl = r.IsDBNull(4) ? 0 : r.GetInt32(4),
+                Tiempos = r.IsDBNull(5) ? (byte)4 : Convert.ToByte(r.GetInt32(5)),
+                Precio = r.IsDBNull(6) ? 0m : Convert.ToDecimal(r.GetDouble(6)),
+                Stock = r.IsDBNull(7) ? 1 : r.GetInt32(7),
+                Imagen = r.IsDBNull(8) ? "" : r.GetString(8)
+            });
+        }
+        return list;
+    }
+
+    public static void AddAceiteMoto(AceiteMoto item)
+    {
+        using var conn = OpenConnection();
+        using var tx = conn.BeginTransaction();
+        int pid = InsertProducto(conn, tx, "Aceite", "Motocicleta");
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = @"
+            INSERT INTO aceites_motocicleta (producto_id, codigo, marca, contenido_ml, tiempos, precio, stock, imagen)
+            VALUES (@pid, @codigo, @marca, @contenido, @tiempos, @precio, @stock, @imagen);";
+        cmd.Parameters.AddWithValue("@pid", pid);
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@marca", item.Marca);
+        cmd.Parameters.AddWithValue("@contenido", item.ContenidoMl);
+        cmd.Parameters.AddWithValue("@tiempos", (int)item.Tiempos);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.ExecuteNonQuery();
+        tx.Commit();
+        NotifyInventoryChanged();
+    }
+
+    public static void UpdateAceiteMoto(AceiteMoto item)
+    {
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            UPDATE aceites_motocicleta
+            SET codigo = @codigo, marca = @marca, contenido_ml = @contenido, tiempos = @tiempos, precio = @precio, stock = @stock, imagen = @imagen
+            WHERE id = @id;";
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@marca", item.Marca);
+        cmd.Parameters.AddWithValue("@contenido", item.ContenidoMl);
+        cmd.Parameters.AddWithValue("@tiempos", (int)item.Tiempos);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.Parameters.AddWithValue("@id", item.Id);
+        cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
+    }
+
+    public static void DeleteAceiteMoto(AceiteMoto item) =>
+        DeleteProductoAndOrChild("aceites_motocicleta", item.Id, item.ProductoId);
+
+    // ==================== LIQUIDOS PARA FRENOS ====================
+    public static List<LiquidoFrenos> GetLiquidosFrenos()
+    {
+        var list = new List<LiquidoFrenos>();
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT id, producto_id, codigo, marca, contenido_ml, precio, stock, imagen FROM liquidos_frenos ORDER BY id;";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            list.Add(new LiquidoFrenos
+            {
+                Id = r.GetInt32(0),
+                ProductoId = r.IsDBNull(1) ? null : r.GetInt32(1),
+                Codigo = r.IsDBNull(2) ? "" : r.GetString(2),
+                Marca = r.IsDBNull(3) ? "" : r.GetString(3),
+                ContenidoMl = r.IsDBNull(4) ? 0 : r.GetInt32(4),
+                Precio = r.IsDBNull(5) ? 0m : Convert.ToDecimal(r.GetDouble(5)),
+                Stock = r.IsDBNull(6) ? 1 : r.GetInt32(6),
+                Imagen = r.IsDBNull(7) ? "" : r.GetString(7)
+            });
+        }
+        return list;
+    }
+
+    public static void AddLiquidoFrenos(LiquidoFrenos item)
+    {
+        using var conn = OpenConnection();
+        using var tx = conn.BeginTransaction();
+        int pid = InsertProducto(conn, tx, "LiquidoFrenos", "General");
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = @"
+            INSERT INTO liquidos_frenos (producto_id, codigo, marca, contenido_ml, precio, stock, imagen)
+            VALUES (@pid, @codigo, @marca, @contenido, @precio, @stock, @imagen);";
+        cmd.Parameters.AddWithValue("@pid", pid);
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@marca", item.Marca);
+        cmd.Parameters.AddWithValue("@contenido", item.ContenidoMl);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.ExecuteNonQuery();
+        tx.Commit();
+        NotifyInventoryChanged();
+    }
+
+    public static void UpdateLiquidoFrenos(LiquidoFrenos item)
+    {
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            UPDATE liquidos_frenos
+            SET codigo = @codigo, marca = @marca, contenido_ml = @contenido, precio = @precio, stock = @stock, imagen = @imagen
+            WHERE id = @id;";
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@marca", item.Marca);
+        cmd.Parameters.AddWithValue("@contenido", item.ContenidoMl);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.Parameters.AddWithValue("@id", item.Id);
+        cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
+    }
+
+    public static void DeleteLiquidoFrenos(LiquidoFrenos item) =>
+        DeleteProductoAndOrChild("liquidos_frenos", item.Id, item.ProductoId);
+
+    // ==================== LUBRICANTES MULTIPROPOSITO ====================
+    public static List<LubricanteMultiproposito> GetLubricantesMultiproposito()
+    {
+        var list = new List<LubricanteMultiproposito>();
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT id, producto_id, codigo, nombre, contenido_ml, precio, stock, imagen FROM lubricantes_multiproposito ORDER BY id;";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            list.Add(new LubricanteMultiproposito
+            {
+                Id = r.GetInt32(0),
+                ProductoId = r.IsDBNull(1) ? null : r.GetInt32(1),
+                Codigo = r.IsDBNull(2) ? "" : r.GetString(2),
+                Nombre = r.IsDBNull(3) ? "" : r.GetString(3),
+                ContenidoMl = r.IsDBNull(4) ? 0 : r.GetInt32(4),
+                Precio = r.IsDBNull(5) ? 0m : Convert.ToDecimal(r.GetDouble(5)),
+                Stock = r.IsDBNull(6) ? 1 : r.GetInt32(6),
+                Imagen = r.IsDBNull(7) ? "" : r.GetString(7)
+            });
+        }
+        return list;
+    }
+
+    public static void AddLubricanteMultiproposito(LubricanteMultiproposito item)
+    {
+        using var conn = OpenConnection();
+        using var tx = conn.BeginTransaction();
+        int pid = InsertProducto(conn, tx, "LubricanteMultiproposito", "General");
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = @"
+            INSERT INTO lubricantes_multiproposito (producto_id, codigo, nombre, contenido_ml, precio, stock, imagen)
+            VALUES (@pid, @codigo, @nombre, @contenido, @precio, @stock, @imagen);";
+        cmd.Parameters.AddWithValue("@pid", pid);
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@nombre", item.Nombre);
+        cmd.Parameters.AddWithValue("@contenido", item.ContenidoMl);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.ExecuteNonQuery();
+        tx.Commit();
+        NotifyInventoryChanged();
+    }
+
+    public static void UpdateLubricanteMultiproposito(LubricanteMultiproposito item)
+    {
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            UPDATE lubricantes_multiproposito
+            SET codigo = @codigo, nombre = @nombre, contenido_ml = @contenido, precio = @precio, stock = @stock, imagen = @imagen
+            WHERE id = @id;";
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@nombre", item.Nombre);
+        cmd.Parameters.AddWithValue("@contenido", item.ContenidoMl);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.Parameters.AddWithValue("@id", item.Id);
+        cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
+    }
+
+    public static void DeleteLubricanteMultiproposito(LubricanteMultiproposito item) =>
+        DeleteProductoAndOrChild("lubricantes_multiproposito", item.Id, item.ProductoId);
+
+    // ==================== BALATAS ====================
+    public static List<Balata> GetBalatas()
+    {
+        var list = new List<Balata>();
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT id, producto_id, codigo, marca, tamano, tipo, precio, stock, imagen FROM balatas ORDER BY id;";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            list.Add(new Balata
+            {
+                Id = r.GetInt32(0),
+                ProductoId = r.IsDBNull(1) ? null : r.GetInt32(1),
+                Codigo = r.IsDBNull(2) ? "" : r.GetString(2),
+                Marca = r.IsDBNull(3) ? "" : r.GetString(3),
+                Tamano = r.IsDBNull(4) ? "" : r.GetString(4),
+                Tipo = r.IsDBNull(5) ? "Liso" : r.GetString(5),
+                Precio = r.IsDBNull(6) ? 0m : Convert.ToDecimal(r.GetDouble(6)),
+                Stock = r.IsDBNull(7) ? 1 : r.GetInt32(7),
+                Imagen = r.IsDBNull(8) ? "" : r.GetString(8)
+            });
+        }
+        return list;
+    }
+
+    public static void AddBalata(Balata item)
+    {
+        using var conn = OpenConnection();
+        using var tx = conn.BeginTransaction();
+        int pid = InsertProducto(conn, tx, "Balata", "General");
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = @"
+            INSERT INTO balatas (producto_id, codigo, marca, tamano, tipo, precio, stock, imagen)
+            VALUES (@pid, @codigo, @marca, @tamano, @tipo, @precio, @stock, @imagen);";
+        cmd.Parameters.AddWithValue("@pid", pid);
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@marca", item.Marca);
+        cmd.Parameters.AddWithValue("@tamano", item.Tamano);
+        cmd.Parameters.AddWithValue("@tipo", item.Tipo);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.ExecuteNonQuery();
+        tx.Commit();
+        NotifyInventoryChanged();
+    }
+
+    public static void UpdateBalata(Balata item)
+    {
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            UPDATE balatas
+            SET codigo = @codigo, marca = @marca, tamano = @tamano, tipo = @tipo, precio = @precio, stock = @stock, imagen = @imagen
+            WHERE id = @id;";
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@marca", item.Marca);
+        cmd.Parameters.AddWithValue("@tamano", item.Tamano);
+        cmd.Parameters.AddWithValue("@tipo", item.Tipo);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.Parameters.AddWithValue("@id", item.Id);
+        cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
+    }
+
+    public static void DeleteBalata(Balata item) =>
+        DeleteProductoAndOrChild("balatas", item.Id, item.ProductoId);
+
+    // ==================== CADENAS ====================
+    public static List<Cadena> GetCadenas()
+    {
+        var list = new List<Cadena>();
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT id, producto_id, codigo, marca, numero, dientes, precio, stock, imagen FROM cadenas ORDER BY id;";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            list.Add(new Cadena
+            {
+                Id = r.GetInt32(0),
+                ProductoId = r.IsDBNull(1) ? null : r.GetInt32(1),
+                Codigo = r.IsDBNull(2) ? "" : r.GetString(2),
+                Marca = r.IsDBNull(3) ? "" : r.GetString(3),
+                Numero = r.IsDBNull(4) ? "" : r.GetString(4),
+                Dientes = r.IsDBNull(5) ? "" : r.GetString(5),
+                Precio = r.IsDBNull(6) ? 0m : Convert.ToDecimal(r.GetDouble(6)),
+                Stock = r.IsDBNull(7) ? 1 : r.GetInt32(7),
+                Imagen = r.IsDBNull(8) ? "" : r.GetString(8)
+            });
+        }
+        return list;
+    }
+
+    public static void AddCadena(Cadena item)
+    {
+        using var conn = OpenConnection();
+        using var tx = conn.BeginTransaction();
+        int pid = InsertProducto(conn, tx, "Cadena", "General");
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = @"
+            INSERT INTO cadenas (producto_id, codigo, marca, numero, dientes, precio, stock, imagen)
+            VALUES (@pid, @codigo, @marca, @numero, @dientes, @precio, @stock, @imagen);";
+        cmd.Parameters.AddWithValue("@pid", pid);
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@marca", item.Marca);
+        cmd.Parameters.AddWithValue("@numero", item.Numero);
+        cmd.Parameters.AddWithValue("@dientes", item.Dientes);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.ExecuteNonQuery();
+        tx.Commit();
+        NotifyInventoryChanged();
+    }
+
+    public static void UpdateCadena(Cadena item)
+    {
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            UPDATE cadenas
+            SET codigo = @codigo, marca = @marca, numero = @numero, dientes = @dientes, precio = @precio, stock = @stock, imagen = @imagen
+            WHERE id = @id;";
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@marca", item.Marca);
+        cmd.Parameters.AddWithValue("@numero", item.Numero);
+        cmd.Parameters.AddWithValue("@dientes", item.Dientes);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.Parameters.AddWithValue("@id", item.Id);
+        cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
+    }
+
+    public static void DeleteCadena(Cadena item) =>
+        DeleteProductoAndOrChild("cadenas", item.Id, item.ProductoId);
+
+    // ==================== BUJIAS ====================
+    public static List<Bujia> GetBujias()
+    {
+        var list = new List<Bujia>();
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT id, producto_id, codigo, marca, numero, precio, stock, imagen FROM bujias ORDER BY id;";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            list.Add(new Bujia
+            {
+                Id = r.GetInt32(0),
+                ProductoId = r.IsDBNull(1) ? null : r.GetInt32(1),
+                Codigo = r.IsDBNull(2) ? "" : r.GetString(2),
+                Marca = r.IsDBNull(3) ? "" : r.GetString(3),
+                Numero = r.IsDBNull(4) ? "" : r.GetString(4),
+                Precio = r.IsDBNull(5) ? 0m : Convert.ToDecimal(r.GetDouble(5)),
+                Stock = r.IsDBNull(6) ? 1 : r.GetInt32(6),
+                Imagen = r.IsDBNull(7) ? "" : r.GetString(7)
+            });
+        }
+        return list;
+    }
+
+    public static void AddBujia(Bujia item)
+    {
+        using var conn = OpenConnection();
+        using var tx = conn.BeginTransaction();
+        int pid = InsertProducto(conn, tx, "Bujia", "General");
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = @"
+            INSERT INTO bujias (producto_id, codigo, marca, numero, precio, stock, imagen)
+            VALUES (@pid, @codigo, @marca, @numero, @precio, @stock, @imagen);";
+        cmd.Parameters.AddWithValue("@pid", pid);
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@marca", item.Marca);
+        cmd.Parameters.AddWithValue("@numero", item.Numero);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.ExecuteNonQuery();
+        tx.Commit();
+        NotifyInventoryChanged();
+    }
+
+    public static void UpdateBujia(Bujia item)
+    {
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            UPDATE bujias
+            SET codigo = @codigo, marca = @marca, numero = @numero, precio = @precio, stock = @stock, imagen = @imagen
+            WHERE id = @id;";
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@marca", item.Marca);
+        cmd.Parameters.AddWithValue("@numero", item.Numero);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.Parameters.AddWithValue("@id", item.Id);
+        cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
+    }
+
+    public static void DeleteBujia(Bujia item) =>
+        DeleteProductoAndOrChild("bujias", item.Id, item.ProductoId);
+
+    // ==================== BALEROS ====================
+    public static List<Balero> GetBaleros()
+    {
+        var list = new List<Balero>();
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT id, producto_id, codigo, marca, numero, precio, stock, imagen FROM baleros ORDER BY id;";
+        using var r = cmd.ExecuteReader();
+        while (r.Read())
+        {
+            list.Add(new Balero
+            {
+                Id = r.GetInt32(0),
+                ProductoId = r.IsDBNull(1) ? null : r.GetInt32(1),
+                Codigo = r.IsDBNull(2) ? "" : r.GetString(2),
+                Marca = r.IsDBNull(3) ? "" : r.GetString(3),
+                Numero = r.IsDBNull(4) ? 0 : r.GetInt32(4),
+                Precio = r.IsDBNull(5) ? 0m : Convert.ToDecimal(r.GetDouble(5)),
+                Stock = r.IsDBNull(6) ? 1 : r.GetInt32(6),
+                Imagen = r.IsDBNull(7) ? "" : r.GetString(7)
+            });
+        }
+        return list;
+    }
+
+    public static void AddBalero(Balero item)
+    {
+        using var conn = OpenConnection();
+        using var tx = conn.BeginTransaction();
+        int pid = InsertProducto(conn, tx, "Balero", "General");
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = @"
+            INSERT INTO baleros (producto_id, codigo, marca, numero, precio, stock, imagen)
+            VALUES (@pid, @codigo, @marca, @numero, @precio, @stock, @imagen);";
+        cmd.Parameters.AddWithValue("@pid", pid);
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@marca", item.Marca);
+        cmd.Parameters.AddWithValue("@numero", item.Numero);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.ExecuteNonQuery();
+        tx.Commit();
+        NotifyInventoryChanged();
+    }
+
+    public static void UpdateBalero(Balero item)
+    {
+        using var conn = OpenConnection();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            UPDATE baleros
+            SET codigo = @codigo, marca = @marca, numero = @numero, precio = @precio, stock = @stock, imagen = @imagen
+            WHERE id = @id;";
+        cmd.Parameters.AddWithValue("@codigo", item.Codigo);
+        cmd.Parameters.AddWithValue("@marca", item.Marca);
+        cmd.Parameters.AddWithValue("@numero", item.Numero);
+        cmd.Parameters.AddWithValue("@precio", Convert.ToDouble(item.Precio));
+        cmd.Parameters.AddWithValue("@stock", item.Stock);
+        cmd.Parameters.AddWithValue("@imagen", item.Imagen);
+        cmd.Parameters.AddWithValue("@id", item.Id);
+        cmd.ExecuteNonQuery();
+        NotifyInventoryChanged();
+    }
+
+    public static void DeleteBalero(Balero item) =>
+        DeleteProductoAndOrChild("baleros", item.Id, item.ProductoId);
+
     // ==================== USUARIOS ====================
     public static List<Usuario> GetUsuarios()
     {
@@ -616,6 +1108,13 @@ public static class InventarioRepository
             CamarasCarro = Count("camaras_carro"),
             CamarasMoto = Count("camaras_motocicleta"),
             CamarasBici = Count("camaras_bicicleta"),
+            AceitesMoto = Count("aceites_motocicleta"),
+            LiquidosFrenos = Count("liquidos_frenos"),
+            LubricantesMultiproposito = Count("lubricantes_multiproposito"),
+            Balatas = Count("balatas"),
+            Cadenas = Count("cadenas"),
+            Bujias = Count("bujias"),
+            Baleros = Count("baleros"),
             Usuarios = Count("Usuarios"),
             TotalVentas = Count("ventas"),
             IngresosTotales = ingresosTotales

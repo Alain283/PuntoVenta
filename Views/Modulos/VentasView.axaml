@@ -135,6 +135,13 @@
                                 <ComboBoxItem Content="Cámaras Carro"/>
                                 <ComboBoxItem Content="Cámaras Moto"/>
                                 <ComboBoxItem Content="Cámaras Bici"/>
+                                <ComboBoxItem Content="Aceites Moto"/>
+                                <ComboBoxItem Content="Líquidos Frenos"/>
+                                <ComboBoxItem Content="Lubricantes"/>
+                                <ComboBoxItem Content="Balatas"/>
+                                <ComboBoxItem Content="Cadenas"/>
+                                <ComboBoxItem Content="Bujías"/>
+                                <ComboBoxItem Content="Baleros"/>
                             </ComboBox>
                         </Grid>
 

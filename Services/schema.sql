@@ -88,7 +88,101 @@ CREATE TABLE IF NOT EXISTS camaras_carro (
                                              FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
 );
 
--- 8. Tabla de Usuarios (Admin y Vendedor)
+-- 8. Aceites para motocicleta
+CREATE TABLE IF NOT EXISTS aceites_motocicleta (
+                                                   id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                                   producto_id INTEGER,
+                                                   codigo VARCHAR NOT NULL DEFAULT '',
+                                                   marca VARCHAR,
+                                                   contenido_ml INTEGER NOT NULL DEFAULT 0,
+                                                   tiempos INTEGER NOT NULL DEFAULT 4,
+                                                   precio REAL NOT NULL DEFAULT 0,
+                                                   stock INTEGER NOT NULL DEFAULT 1,
+                                                   imagen VARCHAR NOT NULL DEFAULT '',
+                                                   FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
+);
+
+-- 9. Líquido para frenos
+CREATE TABLE IF NOT EXISTS liquidos_frenos (
+                                               id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                               producto_id INTEGER,
+                                               codigo VARCHAR NOT NULL DEFAULT '',
+                                               marca VARCHAR,
+                                               contenido_ml INTEGER NOT NULL DEFAULT 0,
+                                               precio REAL NOT NULL DEFAULT 0,
+                                               stock INTEGER NOT NULL DEFAULT 1,
+                                               imagen VARCHAR NOT NULL DEFAULT '',
+                                               FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
+);
+
+-- 10. Lubricante multipropósito
+CREATE TABLE IF NOT EXISTS lubricantes_multiproposito (
+                                                          id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                                          producto_id INTEGER,
+                                                          codigo VARCHAR NOT NULL DEFAULT '',
+                                                          nombre VARCHAR,
+                                                          contenido_ml INTEGER NOT NULL DEFAULT 0,
+                                                          precio REAL NOT NULL DEFAULT 0,
+                                                          stock INTEGER NOT NULL DEFAULT 1,
+                                                          imagen VARCHAR NOT NULL DEFAULT '',
+                                                          FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
+);
+
+-- 11. Balatas
+CREATE TABLE IF NOT EXISTS balatas (
+                                       id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                       producto_id INTEGER,
+                                       codigo VARCHAR NOT NULL DEFAULT '',
+                                       marca VARCHAR,
+                                       tamano VARCHAR,
+                                       tipo VARCHAR CHECK (tipo IN ('Liso', 'Cruzado', 'Codo')),
+                                       precio REAL NOT NULL DEFAULT 0,
+                                       stock INTEGER NOT NULL DEFAULT 1,
+                                       imagen VARCHAR NOT NULL DEFAULT '',
+                                       FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
+);
+
+-- 12. Cadenas
+CREATE TABLE IF NOT EXISTS cadenas (
+                                       id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                       producto_id INTEGER,
+                                       codigo VARCHAR NOT NULL DEFAULT '',
+                                       marca VARCHAR,
+                                       numero VARCHAR,
+                                       dientes VARCHAR,
+                                       precio REAL NOT NULL DEFAULT 0,
+                                       stock INTEGER NOT NULL DEFAULT 1,
+                                       imagen VARCHAR NOT NULL DEFAULT '',
+                                       FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
+);
+
+-- 13. Bujías
+CREATE TABLE IF NOT EXISTS bujias (
+                                      id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                      producto_id INTEGER,
+                                      codigo VARCHAR NOT NULL DEFAULT '',
+                                      marca VARCHAR,
+                                      numero VARCHAR,
+                                      precio REAL NOT NULL DEFAULT 0,
+                                      stock INTEGER NOT NULL DEFAULT 1,
+                                      imagen VARCHAR NOT NULL DEFAULT '',
+                                      FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
+);
+
+-- 14. Baleros
+CREATE TABLE IF NOT EXISTS baleros (
+                                       id INTEGER PRIMARY KEY AUTOINCREMENT,
+                                       producto_id INTEGER,
+                                       codigo VARCHAR NOT NULL DEFAULT '',
+                                       marca VARCHAR,
+                                       numero INTEGER NOT NULL DEFAULT 0,
+                                       precio REAL NOT NULL DEFAULT 0,
+                                       stock INTEGER NOT NULL DEFAULT 1,
+                                       imagen VARCHAR NOT NULL DEFAULT '',
+                                       FOREIGN KEY (producto_id) REFERENCES productos(id) ON DELETE CASCADE
+);
+
+-- 15. Tabla de Usuarios (Admin y Vendedor)
 CREATE TABLE IF NOT EXISTS Usuarios (
                                         id INTEGER PRIMARY KEY AUTOINCREMENT,
                                         nombre_usuario VARCHAR NOT NULL UNIQUE, -- El UNIQUE evita que haya dos usuarios con el mismo nombre

@@ -15,7 +15,14 @@ public static class VentasRepository
         "llantas_bicicleta",
         "camaras_carro",
         "camaras_motocicleta",
-        "camaras_bicicleta"
+        "camaras_bicicleta",
+        "aceites_motocicleta",
+        "liquidos_frenos",
+        "lubricantes_multiproposito",
+        "balatas",
+        "cadenas",
+        "bujias",
+        "baleros"
     };
 
     private static SqliteConnection OpenConnection()
@@ -123,6 +130,118 @@ public static class VentasRepository
                 Codigo = item.Codigo,
                 Descripcion = $"Cámara Bici {item.Marca} {item.Tamano}",
                 Detalle = "Cámara para bicicleta",
+                Precio = item.Precio,
+                Stock = item.Stock
+            });
+        }
+
+        foreach (var item in InventarioRepository.GetAceitesMoto())
+        {
+            list.Add(new ProductoCatalogoItem
+            {
+                ProductoId = item.ProductoId,
+                TablaOrigen = "aceites_motocicleta",
+                RegistroId = item.Id,
+                Categoria = "Aceites Moto",
+                Codigo = item.Codigo,
+                Descripcion = $"Aceite Moto {item.Marca} {item.ContenidoMl} ml",
+                Detalle = $"{item.Tiempos} tiempos",
+                Precio = item.Precio,
+                Stock = item.Stock
+            });
+        }
+
+        foreach (var item in InventarioRepository.GetLiquidosFrenos())
+        {
+            list.Add(new ProductoCatalogoItem
+            {
+                ProductoId = item.ProductoId,
+                TablaOrigen = "liquidos_frenos",
+                RegistroId = item.Id,
+                Categoria = "Líquidos Frenos",
+                Codigo = item.Codigo,
+                Descripcion = $"Líquido para Frenos {item.Marca} {item.ContenidoMl} ml",
+                Detalle = "Líquido para frenos",
+                Precio = item.Precio,
+                Stock = item.Stock
+            });
+        }
+
+        foreach (var item in InventarioRepository.GetLubricantesMultiproposito())
+        {
+            list.Add(new ProductoCatalogoItem
+            {
+                ProductoId = item.ProductoId,
+                TablaOrigen = "lubricantes_multiproposito",
+                RegistroId = item.Id,
+                Categoria = "Lubricantes",
+                Codigo = item.Codigo,
+                Descripcion = $"Lubricante {item.Nombre} {item.ContenidoMl} ml",
+                Detalle = "Lubricante multipropósito",
+                Precio = item.Precio,
+                Stock = item.Stock
+            });
+        }
+
+        foreach (var item in InventarioRepository.GetBalatas())
+        {
+            list.Add(new ProductoCatalogoItem
+            {
+                ProductoId = item.ProductoId,
+                TablaOrigen = "balatas",
+                RegistroId = item.Id,
+                Categoria = "Balatas",
+                Codigo = item.Codigo,
+                Descripcion = $"Balata {item.Marca} {item.Tamano}",
+                Detalle = $"Tipo: {item.Tipo}",
+                Precio = item.Precio,
+                Stock = item.Stock
+            });
+        }
+
+        foreach (var item in InventarioRepository.GetCadenas())
+        {
+            list.Add(new ProductoCatalogoItem
+            {
+                ProductoId = item.ProductoId,
+                TablaOrigen = "cadenas",
+                RegistroId = item.Id,
+                Categoria = "Cadenas",
+                Codigo = item.Codigo,
+                Descripcion = $"Cadena {item.Marca} #{item.Numero}",
+                Detalle = $"Dientes: {item.Dientes}",
+                Precio = item.Precio,
+                Stock = item.Stock
+            });
+        }
+
+        foreach (var item in InventarioRepository.GetBujias())
+        {
+            list.Add(new ProductoCatalogoItem
+            {
+                ProductoId = item.ProductoId,
+                TablaOrigen = "bujias",
+                RegistroId = item.Id,
+                Categoria = "Bujías",
+                Codigo = item.Codigo,
+                Descripcion = $"Bujía {item.Marca} #{item.Numero}",
+                Detalle = "Bujía",
+                Precio = item.Precio,
+                Stock = item.Stock
+            });
+        }
+
+        foreach (var item in InventarioRepository.GetBaleros())
+        {
+            list.Add(new ProductoCatalogoItem
+            {
+                ProductoId = item.ProductoId,
+                TablaOrigen = "baleros",
+                RegistroId = item.Id,
+                Categoria = "Baleros",
+                Codigo = item.Codigo,
+                Descripcion = $"Balero {item.Marca} #{item.Numero}",
+                Detalle = "Balero",
                 Precio = item.Precio,
                 Stock = item.Stock
             });

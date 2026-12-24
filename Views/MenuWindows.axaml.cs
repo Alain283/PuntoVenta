@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using PuntoVenta.Services;
@@ -9,6 +10,8 @@ namespace PuntoVenta.Views;
 public partial class MenuWindow : Window
 {
     private readonly Button[] _navButtons;
+    private readonly System.Func<Control>[] _moduleFactories;
+    private int _currentModuleIndex;
 
     public MenuWindow()
     {
@@ -25,8 +28,38 @@ public partial class MenuWindow : Window
             NavCamarasCarroBtn,
             NavCamarasMotoBtn,
             NavCamarasBiciBtn,
+            NavAceitesMotoBtn,
+            NavLiquidosFrenosBtn,
+            NavLubricantesBtn,
+            NavBalatasBtn,
+            NavCadenasBtn,
+            NavBujiasBtn,
+            NavBalerosBtn,
             NavUsuariosBtn
         };
+
+        _moduleFactories = new System.Func<Control>[]
+        {
+            () => new DashboardView(),
+            () => new CalculadoraView(),
+            () => new VentasView(),
+            () => new LlantasCarroView(),
+            () => new LlantasMotoView(),
+            () => new LlantasBiciView(),
+            () => new CamarasCarroView(),
+            () => new CamarasMotoView(),
+            () => new CamarasBiciView(),
+            () => new AceitesMotoView(),
+            () => new LiquidosFrenosView(),
+            () => new LubricantesMultipropositoView(),
+            () => new BalatasView(),
+            () => new CadenasView(),
+            () => new BujiasView(),
+            () => new BalerosView(),
+            () => new UsuariosView()
+        };
+
+        AddHandler(KeyDownEvent, OnMenuKeyDown, RoutingStrategies.Tunnel);
 
         if (UserSession.CurrentUser != null)
         {
@@ -59,17 +92,65 @@ public partial class MenuWindow : Window
         LowStockBadge.IsVisible = lowCount > 0;
         LowStockBadgeText.Text = lowCount > 99 ? "99+" : lowCount.ToString();
         ToolTip.SetTip(NavDashboardBtn, lowCount > 0
-            ? $"Panel Principal ({lowCount} producto(s) con stock bajo)"
-            : "Panel Principal");
+            ? $"Panel Principal ({lowCount} producto(s) con stock bajo) (Ctrl+1)"
+            : "Panel Principal (Ctrl+1)");
+    }
+
+    private void OnMenuKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (!e.KeyModifiers.HasFlag(KeyModifiers.Control) ||
+            e.KeyModifiers.HasFlag(KeyModifiers.Alt) ||
+            e.KeyModifiers.HasFlag(KeyModifiers.Meta))
+        {
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case Key.D1:
+            case Key.NumPad1:
+                NavigateToIndex(0);
+                e.Handled = true;
+                break;
+            case Key.D2:
+            case Key.NumPad2:
+                NavigateToIndex(1);
+                e.Handled = true;
+                break;
+            case Key.D3:
+            case Key.NumPad3:
+                NavigateToIndex(2);
+                e.Handled = true;
+                break;
+            case Key.Up:
+                NavigateToIndex((_currentModuleIndex - 1 + _navButtons.Length) % _navButtons.Length);
+                e.Handled = true;
+                break;
+            case Key.Down:
+                NavigateToIndex((_currentModuleIndex + 1) % _navButtons.Length);
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private void NavigateToIndex(int index)
+    {
+        if (index < 0 || index >= _navButtons.Length) return;
+        NavigateTo(_navButtons[index], _moduleFactories[index]());
     }
 
     private void NavigateTo(Button navButton, Control moduleView)
     {
-        foreach (var btn in _navButtons)
+        for (int i = 0; i < _navButtons.Length; i++)
         {
-            btn.Classes.Remove("active");
+            _navButtons[i].Classes.Remove("active");
+            if (_navButtons[i] == navButton)
+            {
+                _currentModuleIndex = i;
+            }
         }
         navButton.Classes.Add("active");
+        navButton.BringIntoView();
         ModuleContainer.Content = moduleView;
     }
 
@@ -93,7 +174,14 @@ public partial class MenuWindow : Window
     private void IrCamarasCarro_Click(object? sender, RoutedEventArgs e) => NavigateTo(NavCamarasCarroBtn, new CamarasCarroView());
     private void IrCamarasMoto_Click(object? sender, RoutedEventArgs e)  => NavigateTo(NavCamarasMotoBtn, new CamarasMotoView());
     private void IrCamarasBici_Click(object? sender, RoutedEventArgs e)  => NavigateTo(NavCamarasBiciBtn, new CamarasBiciView());
-    private void IrUsuarios_Click(object? sender, RoutedEventArgs e)     => NavigateTo(NavUsuariosBtn, new UsuariosView());
+    private void IrAceitesMoto_Click(object? sender, RoutedEventArgs e)     => NavigateTo(NavAceitesMotoBtn, new AceitesMotoView());
+    private void IrLiquidosFrenos_Click(object? sender, RoutedEventArgs e)  => NavigateTo(NavLiquidosFrenosBtn, new LiquidosFrenosView());
+    private void IrLubricantes_Click(object? sender, RoutedEventArgs e)     => NavigateTo(NavLubricantesBtn, new LubricantesMultipropositoView());
+    private void IrBalatas_Click(object? sender, RoutedEventArgs e)         => NavigateTo(NavBalatasBtn, new BalatasView());
+    private void IrCadenas_Click(object? sender, RoutedEventArgs e)         => NavigateTo(NavCadenasBtn, new CadenasView());
+    private void IrBujias_Click(object? sender, RoutedEventArgs e)          => NavigateTo(NavBujiasBtn, new BujiasView());
+    private void IrBaleros_Click(object? sender, RoutedEventArgs e)         => NavigateTo(NavBalerosBtn, new BalerosView());
+    private void IrUsuarios_Click(object? sender, RoutedEventArgs e)        => NavigateTo(NavUsuariosBtn, new UsuariosView());
 
     /// <summary>
     /// Cierra el menú y regresa a la ventana de login.

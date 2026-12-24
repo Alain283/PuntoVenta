@@ -77,6 +77,93 @@ public class CamaraBici
     public string Imagen { get; set; } = string.Empty;
 }
 
+public class AceiteMoto
+{
+    public int Id { get; set; }
+    public int? ProductoId { get; set; }
+    public string Codigo { get; set; } = string.Empty;
+    public string Marca { get; set; } = string.Empty;
+    public int ContenidoMl { get; set; }
+    public byte Tiempos { get; set; }
+    public decimal Precio { get; set; }
+    public int Stock { get; set; }
+    public string Imagen { get; set; } = string.Empty;
+}
+
+public class LiquidoFrenos
+{
+    public int Id { get; set; }
+    public int? ProductoId { get; set; }
+    public string Codigo { get; set; } = string.Empty;
+    public string Marca { get; set; } = string.Empty;
+    public int ContenidoMl { get; set; }
+    public decimal Precio { get; set; }
+    public int Stock { get; set; }
+    public string Imagen { get; set; } = string.Empty;
+}
+
+public class LubricanteMultiproposito
+{
+    public int Id { get; set; }
+    public int? ProductoId { get; set; }
+    public string Codigo { get; set; } = string.Empty;
+    public string Nombre { get; set; } = string.Empty;
+    public int ContenidoMl { get; set; }
+    public decimal Precio { get; set; }
+    public int Stock { get; set; }
+    public string Imagen { get; set; } = string.Empty;
+}
+
+public class Balata
+{
+    public int Id { get; set; }
+    public int? ProductoId { get; set; }
+    public string Codigo { get; set; } = string.Empty;
+    public string Marca { get; set; } = string.Empty;
+    public string Tamano { get; set; } = string.Empty;
+    public string Tipo { get; set; } = "Liso";
+    public decimal Precio { get; set; }
+    public int Stock { get; set; }
+    public string Imagen { get; set; } = string.Empty;
+}
+
+public class Cadena
+{
+    public int Id { get; set; }
+    public int? ProductoId { get; set; }
+    public string Codigo { get; set; } = string.Empty;
+    public string Marca { get; set; } = string.Empty;
+    public string Numero { get; set; } = string.Empty;
+    public string Dientes { get; set; } = string.Empty;
+    public decimal Precio { get; set; }
+    public int Stock { get; set; }
+    public string Imagen { get; set; } = string.Empty;
+}
+
+public class Bujia
+{
+    public int Id { get; set; }
+    public int? ProductoId { get; set; }
+    public string Codigo { get; set; } = string.Empty;
+    public string Marca { get; set; } = string.Empty;
+    public string Numero { get; set; } = string.Empty;
+    public decimal Precio { get; set; }
+    public int Stock { get; set; }
+    public string Imagen { get; set; } = string.Empty;
+}
+
+public class Balero
+{
+    public int Id { get; set; }
+    public int? ProductoId { get; set; }
+    public string Codigo { get; set; } = string.Empty;
+    public string Marca { get; set; } = string.Empty;
+    public int Numero { get; set; }
+    public decimal Precio { get; set; }
+    public int Stock { get; set; }
+    public string Imagen { get; set; } = string.Empty;
+}
+
 public class Usuario
 {
     public int Id { get; set; }
@@ -143,6 +230,13 @@ public class DashboardSummary
     public int CamarasCarro { get; set; }
     public int CamarasMoto { get; set; }
     public int CamarasBici { get; set; }
+    public int AceitesMoto { get; set; }
+    public int LiquidosFrenos { get; set; }
+    public int LubricantesMultiproposito { get; set; }
+    public int Balatas { get; set; }
+    public int Cadenas { get; set; }
+    public int Bujias { get; set; }
+    public int Baleros { get; set; }
     public int Usuarios { get; set; }
     public int TotalVentas { get; set; }
     public decimal IngresosTotales { get; set; }
